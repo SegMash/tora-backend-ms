@@ -1,0 +1,17 @@
+target/
+*.class
+ *.jar
+ *.war
+ *.ear
+ *.zip
+ *.tar.gz
+ *.rar
+
+ # IntelliJ
+ *.iml
+ .idea/
+
+ # eclipse
+ .settings
+ .project
+ .classpath
