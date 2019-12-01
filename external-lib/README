@@ -1,0 +1,3 @@
+mvn install:install-file -Dfile=opencsv-2.3.jar -DgroupId=com.nn -DartifactId=opencsv -Dversion=2.3 -Dpackaging=jar -DgeneratePom=true
+mvn install:install-file -Dfile=mtj-1.0-snapshot.jar -DgroupId=com.nn -DartifactId=mjt -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true
+mvn install:install-file -Dfile=NeuralNetwork.jar -DgroupId=com.nn -DartifactId=neural-network -Dversion=1.0 -Dpackaging=jar -DgeneratePom=true

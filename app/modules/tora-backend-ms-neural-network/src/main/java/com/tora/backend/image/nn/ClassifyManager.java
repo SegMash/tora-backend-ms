@@ -1,0 +1,550 @@
+package com.tora.backend.image.nn;
+
+import amten.ml.NeuralNetwork;
+import amten.ml.matrix.Matrix;
+import com.tora.backend.common.CommonMethods;
+import com.tora.backend.content.managers.api.ToraDataManager;
+import com.tora.backend.domain.local.UserProfileHolder;
+import com.tora.backend.domain.model.ComparableImageData;
+import com.tora.backend.domain.model.LetterIndication;
+import com.tora.backend.domain.model.TORAProfile;
+import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
+import com.tora.backend.domain.model.enums.ResponseLetterReasonEnum;
+import com.tora.backend.domain.model.enums.ToraCharacterType;
+import com.tora.backend.domain.model.image.ImageHolder;
+import com.tora.backend.domain.response.LetterPlaceResponse;
+import com.tora.backend.domain.response.LetterResponse;
+import com.tora.backend.repositories.api.ToraRepository;
+import org.apache.tomcat.util.codec.binary.Base64;
+import org.opencv.core.Core;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import javax.imageio.ImageIO;
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+
+/**
+ * Created by SEGEVM on 11/9/2019.
+ */
+@Service
+public class ClassifyManager {
+    private static final int MAX_CHECK_FORWARD_FACTOR=6; //5 לא מספיק טוב בגלל "בוא תבואתה
+    private static final int MIN_CHECK_FORWARD_FACTOR=3;
+    private static final int CHECK_FORWARD_STEPS=4; //support up to 3 missing or extra letters
+    private static final float CHECK_FORWARD_CORRECT_PERCENT=0.9f;
+    private final float IGNORE_ON_CORRECT_CHANCE=0.06f;
+    private final float MAX_LETTER_RESPONSES=100;
+    private final float IGNORE_ON_CORRECT_HE_QUF_CHANCE=0.03f;
+    private final float MIN_VALUE_FOR_TRUST_LETTER=0.8f;
+    private final ToraRepository toraRepository;
+    private final ToraDataManager toraDataManager;
+    private final UserProfileHolder userProfileHolder;
+
+    @Autowired
+    public ClassifyManager(final ToraRepository toraRepository,final ToraDataManager toraDataManager,final UserProfileHolder userProfileHolder) {
+        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
+        this.toraRepository=toraRepository;
+        this.toraDataManager=toraDataManager;
+        this.userProfileHolder=userProfileHolder;
+    }
+
+    public List<LetterResponse> classify(TORAProfile toraProfile, int psn, ImageHolder imageHolder, List<ComparableImageData> comparableImageDataList) throws Exception {
+        LetterResponseHelper letterResponseHelper = new LetterResponseHelper(imageHolder, psn, toraProfile);
+
+        Matrix classifyMatrix = NNClassifyHelper.buildMatrix(comparableImageDataList, false);
+
+        // First column contains the classification label. The rest are the indata.
+        Matrix xCV = classifyMatrix.getColumns(1, -1);
+        Matrix yCV = classifyMatrix.getColumns(0, 0);
+
+        NeuralNetwork nn = toraRepository.getNeuralNetwork(NeuralNetworkEnum.TORA_LETTERS);
+        return classify(letterResponseHelper,nn,xCV,yCV,comparableImageDataList,true);
+    }
+
+    private List<LetterResponse> classify(LetterResponseHelper letterResponseHelper, NeuralNetwork nn, Matrix xCV, Matrix yCV, List<ComparableImageData> comparableImageDataList, boolean stepInto) throws Exception {
+        List<LetterResponse> letterResponses = new LinkedList<>();
+        double[][] predictedClasses = getFirstThreePredictedClasses(nn, xCV);
+        int correct = 0;
+        int indent=0;
+        int numOfCheckedLetters=0;
+        ComparableImageData prevComparableImageData=null;
+        for (int i = 0; i < predictedClasses.length && i+indent<yCV.numRows(); i++) {
+            //System.out.println("i="+i);
+            if (letterResponses.size()>MAX_LETTER_RESPONSES) {
+                break;
+            }
+            ComparableImageData currentComparableImageData=comparableImageDataList.get(i);
+            int shouldBeLetter=(int) yCV.get(i+indent, 0);
+            if (shouldBeLetter==-1) {
+                break;
+            }
+            numOfCheckedLetters++;
+            double maxValue = -1.0D;
+            int maxCol = 0;
+            for (int c = 0; c < 27; c++) {
+                if (predictedClasses[i][c] > maxValue) {
+                    maxValue = predictedClasses[i][c];
+                    maxCol = c;
+                }
+            }
+            double correctChance=predictedClasses[i][shouldBeLetter];
+            ResponseLetterReasonEnum attachedLetterEnum=checkForAttachedLetters(currentComparableImageData);
+            if (!(ToraCharacterType.HE.getLetterIndex()==shouldBeLetter) && !(ToraCharacterType.QOF.getLetterIndex()==shouldBeLetter)) {
+                if (maxCol != shouldBeLetter) {
+                    if (!CommonMethods.isEmpty(currentComparableImageData.getLetterIndications())) {
+                        LetterIndicationAnswer letterIndicationAnswer=matchLetterIndications(nn,currentComparableImageData.getLetterIndications(),maxCol, correctChance,shouldBeLetter);
+                        if (letterIndicationAnswer!=null && letterIndicationAnswer.correctChance>MIN_VALUE_FOR_TRUST_LETTER) { //וודאות לאות חתוכה
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, letterIndicationAnswer.correctChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString() + "(" + letterIndicationAnswer.letterIndication.getMinDistanceOfLetters() + ")"));
+                            i += (letterIndicationAnswer.letterIndication.getLetters().length - 1);
+                            indent -= (letterIndicationAnswer.letterIndication.getLetters().length - 1);
+                            prevComparableImageData = letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0);
+                            continue;
+                        }
+                        /*} else if (i+1<xCV.numRows()
+                                && (isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1], ToraCharacterType.HE.getLetterIndex())
+                                    ||
+                                    isHeOrQufIdentified(predictedClasses[i],maxCol, predictedClasses[i+1],ToraCharacterType.QOF.getLetterIndex()))
+                                && currentComparableImageData.getLetterIndications().get(0).getCommonPercent()>=0.24f //0.24 זה היחס שממנו אני אומר שזה ה או ק. נתון לשינויים
+                                && attachedLetterEnum==null
+                                && getChanceToBeHeOrQuf(predictedClasses[i],predictedClasses[i+1])>correctChance
+                                ) {  //הסיכוי שזה כן ה/ק חייב להיות גדול מהסיכוי שהאיבר הראשון דומה למה שהוא אמור להיות
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, 0, currentComparableImageData.getLetterIndications().get(0).getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.WRONG_LETTER.toString()));
+                            i++;
+                            indent--;
+                            continue;*/
+
+/*
+                         else { //אין וודאות לאות חתוכה עדיין
+                            if (letterIndicationAnswer!=null) {
+                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, letterIndicationAnswer.correctChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationAnswer.letterIndication.getMinDistanceOfLetters()+")"));
+                                i+=(letterIndicationAnswer.letterIndication.getLetters().length-1);
+                                indent-=(letterIndicationAnswer.letterIndication.getLetters().length-1);
+                                prevComparableImageData=letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0);
+                                continue;
+                            }
+                        }
+*/
+                    }// else { //המקרה הפשוט של אות בודדת שלא זוהתה כראוי
+                    int step=0;
+                    if (stepInto) {
+                        for (int currentStep : getListOfSteps(CHECK_FORWARD_STEPS, stepInto)) {
+                            Matrix subXCV;
+                            Matrix subYCV;
+                            List<ComparableImageData> subList;
+                            if (currentStep>0) { //בודקים אם אותיות מיותרות
+                                if (i + currentStep>= xCV.numRows()) {
+                                    break;
+                                }
+                                subYCV = getSubMatrix(yCV, i + indent, MAX_CHECK_FORWARD_FACTOR);
+                                subXCV = getSubMatrix(xCV, i + currentStep, MAX_CHECK_FORWARD_FACTOR);
+                                subList = getSubComparableImageDataList(comparableImageDataList,i + currentStep, i + currentStep + MAX_CHECK_FORWARD_FACTOR);
+                                /* int heQufFollowDaletResh=isHeQufFollowDaletResh(subYCV,currentStep);
+                                if (heQufFollowDaletResh>-1) {
+                                    subYCV = getSubMatrix(yCV, i + indent+1, MAX_CHECK_FORWARD_FACTOR);
+                                    subXCV = getSubMatrix(xCV, i + currentStep+2, MAX_CHECK_FORWARD_FACTOR);
+                                    subList = getSubComparableImageDataList(comparableImageDataList,i + currentStep+2, i + currentStep + 2 + MAX_CHECK_FORWARD_FACTOR);
+                                }*/
+                            } else { //בודקים אם חסרים אותיות
+                                subXCV = getSubMatrix(xCV, i , MAX_CHECK_FORWARD_FACTOR);
+                                subYCV = getSubMatrix(yCV, i + indent-currentStep, MAX_CHECK_FORWARD_FACTOR);
+                                //תיקון עבור סרק בסוף עמוד
+                                if (subYCV.get(MIN_CHECK_FORWARD_FACTOR+1,0)==-1) {
+                                    continue;
+                                }
+                                subList = getSubComparableImageDataList(comparableImageDataList,i, i + MAX_CHECK_FORWARD_FACTOR);
+                            }
+                            if (subXCV!=null && subXCV.numRows()>0 && subYCV.numRows()>=MIN_CHECK_FORWARD_FACTOR && subYCV.get(0,0)!=-1) { // && subXCV.numRows()>=MIN_CHECK_FORWARD_FACTOR) {
+                                List<LetterResponse> checkLetterResponses = classify(letterResponseHelper, nn, subXCV, subYCV, subList, false);
+                                if (CommonMethods.isEmpty(checkLetterResponses)) {
+                                    step = currentStep;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (step==0) {
+                        if (correctChance<IGNORE_ON_CORRECT_CHANCE) {
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), ResponseLetterReasonEnum.WRONG_LETTER.toString()));
+                        }
+                        if (attachedLetterEnum!=null) {
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), attachedLetterEnum.toString()));
+                        }
+                        if (i+1<xCV.numRows()
+                                &&      (isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1], ToraCharacterType.HE.getLetterIndex())
+                                        ||
+                                        isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1], ToraCharacterType.QOF.getLetterIndex()))
+                                && getLerrerIndicationMaxNum(currentComparableImageData,true)!=null) {
+                            int numOfExtraPieces=getLerrerIndicationHeQofPieces(currentComparableImageData)-1;
+                            if (numOfExtraPieces>1) {
+                                LetterIndication letterIndicationMaxNum=getLerrerIndicationMaxNum(currentComparableImageData, true);
+                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, predictedClasses[i+1][shouldBeLetter], letterIndicationMaxNum.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationMaxNum.getMinDistanceOfLetters()+")"));
+                                prevComparableImageData=letterIndicationMaxNum.getComparableImageDataList().get(0);
+                            } else {
+                                prevComparableImageData=currentComparableImageData;
+                            }
+                            i+=numOfExtraPieces;
+                            indent-=numOfExtraPieces;
+                        } else {
+                            prevComparableImageData=currentComparableImageData;
+                        }
+                        continue;
+                    }
+                    String letterResponseText;
+                    if (step>0) { //אות או יותר מיותר
+                        indent-=step;
+                        letterResponseText=String.format(ResponseLetterReasonEnum.EXTRA_LETTERS.toString(),(step));
+                        if (step==1) {
+                            letterResponseText=ResponseLetterReasonEnum.EXTRA_LETTER.toString();
+                        }
+                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol,shouldBeLetter,0,comparableImageDataList.get(i),i, (i+indent+step),letterResponseText));
+                    } else { //אות או יותרת חסרות
+                        letterResponseText=String.format(ResponseLetterReasonEnum.MISSING_LETTERS.toString(),(Math.abs(step)));
+                        if (step==-1) {
+                            letterResponseText=ResponseLetterReasonEnum.MISSING_LETTER.toString();
+                        }
+                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol,shouldBeLetter,0,comparableImageDataList.get(i),i, (i+indent),letterResponseText));
+                        indent-=step;
+                        i--; //במקרה של אות חסרה אני רוצה לבדוק שוב את אותה האות הפעם בהזחה המתאימה
+                    }
+
+                    prevComparableImageData=comparableImageDataList.get(i);
+                    continue;
+                    //}
+                } else {
+                    if (!CommonMethods.isEmpty(currentComparableImageData.getLetterIndications())) { //בדיקה לאות חתוכה במקרה שגם החלק החתוך מזוהה כמו שצריך
+                        LetterIndicationAnswer letterIndicationAnswer = matchLetterIndications(nn, currentComparableImageData.getLetterIndications(), maxCol, correctChance, shouldBeLetter);
+                        if (letterIndicationAnswer!=null
+                                && letterIndicationAnswer.correctChance>IGNORE_ON_CORRECT_CHANCE
+                                //&& letterIndicationAnswer.correctChance>correctChance
+                                && letterIndicationAnswer.letterIndication.getCommonPercent()>0.67f) {//TODO need to check also gap between 2 parts. if the gap is small it's a CUT LETTER otherwise it's a COVER LETER
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, letterIndicationAnswer.correctChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationAnswer.letterIndication.getMinDistanceOfLetters()+")"));
+                            i+=(letterIndicationAnswer.letterIndication.getLetters().length-1);
+                            indent-=(letterIndicationAnswer.letterIndication.getLetters().length-1);
+                            prevComparableImageData=letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0);
+                            continue;
+                        }
+                    }
+                    if (correctChance>IGNORE_ON_CORRECT_CHANCE) {
+                       if (attachedLetterEnum!=null) {
+                           letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), attachedLetterEnum.toString()));
+                       }
+                       correct++;
+                       prevComparableImageData=currentComparableImageData;
+                       continue; //אות נכונה ממשיכים הלאה
+                    } else {
+                        throw new RuntimeException("Should not be here!");
+                    }
+                }
+            } else { //אמור להיות כאן ה או ק
+                if (i+1>=xCV.numRows() && !stepInto) {
+                    break;
+                }
+                if (i+1<xCV.numRows() && isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1],shouldBeLetter)) {
+                    int numOfExtraPieces=getLerrerIndicationHeQofPieces(currentComparableImageData)-1;
+                    if (numOfExtraPieces>1) {
+                        LetterIndication letterIndicationMaxNum=getLerrerIndicationMaxNum(currentComparableImageData, true);
+                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, predictedClasses[i+1][shouldBeLetter], letterIndicationMaxNum.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationMaxNum.getMinDistanceOfLetters()+")"));
+                        prevComparableImageData=letterIndicationMaxNum.getComparableImageDataList().get(0);
+                    } else {
+                        prevComparableImageData=currentComparableImageData;
+                    }
+                    if (attachedLetterEnum!=null) {
+                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), attachedLetterEnum.toString()));
+                    }
+                    i+=numOfExtraPieces;
+                    indent-=numOfExtraPieces;
+                    correct++;
+
+                    continue;
+                } else {
+                    //TODO - איך ייתכן שלא זוהתה האות. ייתכן שצריך לאמן את האותיות ה/ק גם בשלמותן
+                    //או שמדובר באות אחת שגויה או בה/ק שלא זוהו
+                    if (i+1<xCV.numRows()
+                            && !CommonMethods.isEmpty(currentComparableImageData.getLetterIndications()) //כנראה שמדובר בה/ק
+                            && currentComparableImageData.getLetterIndications().get(0).getCommonPercent()>0.34f) { //don't increase this value
+                        i++;
+                        indent--;
+                        currentComparableImageData=currentComparableImageData.getLetterIndications().get(0).getComparableImageDataList().get(0);
+                    }
+                    //אפשרות נוספת אות חסרה או מיותרת!
+                    int step=0;
+                    if (stepInto) {
+                        for (int currentStep : getListOfSteps(CHECK_FORWARD_STEPS, stepInto)) {
+                            Matrix subXCV;
+                            Matrix subYCV;
+                            List<ComparableImageData> subList;
+                            if (currentStep>0) { //בודקים אם אותיות מיותרות
+                                if (i + currentStep>= xCV.numRows()) {
+                                    break;
+                                }
+                                subXCV = getSubMatrix(xCV, i + currentStep, MAX_CHECK_FORWARD_FACTOR);
+                                subYCV = getSubMatrix(yCV, i + indent, MAX_CHECK_FORWARD_FACTOR);
+                                subList = getSubComparableImageDataList(comparableImageDataList,i + currentStep, i + currentStep + MAX_CHECK_FORWARD_FACTOR);
+                            } else { //בודקים אם חסרים אותיות
+                                subXCV = getSubMatrix(xCV, i , MAX_CHECK_FORWARD_FACTOR);
+                                subYCV = getSubMatrix(yCV, i + indent-currentStep, MAX_CHECK_FORWARD_FACTOR);
+                                subList = getSubComparableImageDataList(comparableImageDataList,i, i + MAX_CHECK_FORWARD_FACTOR);
+                            }
+                            List<LetterResponse> checkLetterResponses = classify(letterResponseHelper, nn, subXCV, subYCV, subList, false);
+                            if (subXCV!=null && subXCV.numRows()>0 && subYCV.numRows()>=MIN_CHECK_FORWARD_FACTOR && subXCV.numRows()>=MIN_CHECK_FORWARD_FACTOR) {
+                                if (CommonMethods.isEmpty(checkLetterResponses)) {
+                                    step = currentStep;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (step==0) {
+                        if (correctChance<IGNORE_ON_CORRECT_CHANCE
+                                || //בדיקה למקרה שאנחנו נמצאים בעצם בחלק השני של ה/ק
+                                (i+1<xCV.numRows() && !isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1],shouldBeLetter))) {
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), ResponseLetterReasonEnum.WRONG_LETTER.toString()));
+                        }
+                        prevComparableImageData=currentComparableImageData;
+                        continue;
+                    }
+                    String letterResponseText;
+                    if (step>0) { //אות או יותר מיותר
+                        indent-=step;
+                        letterResponseText=String.format(ResponseLetterReasonEnum.EXTRA_LETTERS.toString(),(step));
+                        if (step==1) {
+                            letterResponseText=ResponseLetterReasonEnum.EXTRA_LETTER.toString();
+                        }
+                    } else { //אות או יותרת חסרות
+                        indent-=step;
+                        letterResponseText=String.format(ResponseLetterReasonEnum.MISSING_LETTERS.toString(),(Math.abs(step)));
+                        if (step==-1) {
+                            letterResponseText=ResponseLetterReasonEnum.MISSING_LETTER.toString();
+                        }
+                    }
+                    letterResponses.add(letterResponseHelper.createLetterResponse(maxCol,shouldBeLetter,0,currentComparableImageData,i, (i+indent+step),letterResponseText));
+                    prevComparableImageData=currentComparableImageData;
+                    continue;
+                }
+            }
+            //System.out.println("****** Process: "+i+" Of "+xCV.numRows()+" letters.******");
+        }
+        //System.out.println("****** Correct: "+correct+" Of "+numOfCheckedLetters+" letters.******");
+        return letterResponses;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    private ResponseLetterReasonEnum checkForAttachedLetters(ComparableImageData comparableImageData) {
+        if (CommonMethods.isEmpty(comparableImageData.getLetterIndications())) {
+            return null;
+        }
+        for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
+            if (letterIndication.getReasonEnum()==ResponseLetterReasonEnum.DOWN_ATTACHED_LETTERS || letterIndication.getReasonEnum()==ResponseLetterReasonEnum.UP_ATTACHED_LETTERS) {
+                return letterIndication.getReasonEnum();
+            }
+        }
+        return null;
+    }
+    private LetterIndicationAnswer matchLetterIndications(NeuralNetwork nn, List<LetterIndication> letterIndicationList, int maxCol, double correctChance, int shouldBeLetter) throws Exception {
+        int secondaryMaxCol=0;
+        int bestSecondaryMaxCol=0;
+        double maxLetterIndicationValue=correctChance;
+        LetterIndication bestLetterIndication=null;
+        boolean otherLetterFound=false;
+        for (LetterIndication letterIndication : letterIndicationList) {
+            if (!CommonMethods.isEmpty(letterIndication.getComparableImageDataList())) {
+                Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), false);
+                Matrix secondaryXCV = secondaryClassifyMatrix.getColumns(1, -1);
+                double[][] secondaryPredictedClasses = getFirstThreePredictedClasses(nn, secondaryXCV);
+                double secondaryMaxValue = -1.0D;
+                secondaryMaxCol = 0;
+                for (int c = 0; c < 27; c++) {
+                    if (secondaryPredictedClasses[0][c] > secondaryMaxValue) {
+                        secondaryMaxValue = secondaryPredictedClasses[0][c];
+                        secondaryMaxCol = c;
+                    }
+                }
+                if ((correctChance < secondaryPredictedClasses[0][shouldBeLetter] ||  secondaryPredictedClasses[0][shouldBeLetter] > MIN_VALUE_FOR_TRUST_LETTER)
+                        && secondaryPredictedClasses[0][shouldBeLetter]>IGNORE_ON_CORRECT_CHANCE) { //נמצאה אינדיקציה מתאימה בסבירות גבוהה
+                    maxLetterIndicationValue = secondaryMaxValue;
+                    bestSecondaryMaxCol = secondaryMaxCol;
+                    bestLetterIndication = letterIndication;
+                    correctChance=secondaryPredictedClasses[0][shouldBeLetter];
+                } else if (bestSecondaryMaxCol!=0 && secondaryMaxValue > MIN_VALUE_FOR_TRUST_LETTER && secondaryMaxValue > correctChance && secondaryMaxCol!=shouldBeLetter && maxCol!=shouldBeLetter) { //זזהתה אות אחרת אבל בוודאות שזו האות. יש להחזיר טעות באות
+                    bestLetterIndication = letterIndication;
+                    otherLetterFound=true;
+                }
+            }
+        }
+        if (bestLetterIndication!=null) {
+            if (bestSecondaryMaxCol == shouldBeLetter) { //אות אחת - בהכרח מדובר באות חתוכה ולא 2 אותיות
+                return new LetterIndicationAnswer(bestLetterIndication,correctChance);
+            }
+        }
+        return null;
+    }
+    private boolean isHeOrQufIdentified(double[] predictedClasses, int maxCol, double[] nextPredictedClasses, int shouldBeLetter) {
+        return ((ToraCharacterType.RESH.getLetterIndex()==maxCol
+                || ToraCharacterType.DALET.getLetterIndex()==maxCol
+                || ToraCharacterType.LAMED.getLetterIndex()==maxCol
+                || ToraCharacterType.VAV.getLetterIndex()==maxCol
+                || predictedClasses[ToraCharacterType.DALET.getLetterIndex()]>IGNORE_ON_CORRECT_HE_QUF_CHANCE
+                || predictedClasses[ToraCharacterType.RESH.getLetterIndex()]>IGNORE_ON_CORRECT_HE_QUF_CHANCE
+                || predictedClasses[ToraCharacterType.LAMED.getLetterIndex()]>IGNORE_ON_CORRECT_HE_QUF_CHANCE
+                || predictedClasses[ToraCharacterType.VAV.getLetterIndex()]>IGNORE_ON_CORRECT_HE_QUF_CHANCE
+                || predictedClasses[ToraCharacterType.ZAYIN.getLetterIndex()]>IGNORE_ON_CORRECT_HE_QUF_CHANCE)
+                //&& (nextPredictedClasses[shouldBeLetter]>IGNORE_ON_CORRECT_CHANCE || nextPredictedClasses[ToraCharacterType.YOD.getLetterIndex()]>IGNORE_ON_CORRECT_CHANCE));
+                && ((nextPredictedClasses[ToraCharacterType.HE.getLetterIndex()]>IGNORE_ON_CORRECT_CHANCE && shouldBeLetter==ToraCharacterType.HE.getLetterIndex())
+                    || (nextPredictedClasses[ToraCharacterType.QOF.getLetterIndex()]>IGNORE_ON_CORRECT_CHANCE && shouldBeLetter==ToraCharacterType.QOF.getLetterIndex())));
+                    //|| nextPredictedClasses[ToraCharacterType.YOD.getLetterIndex()]>0.9f && (shouldBeLetter==ToraCharacterType.HE.getLetterIndex() || shouldBeLetter==ToraCharacterType.QOF.getLetterIndex())));
+    }
+
+    private double getChanceToBeHeOrQuf(double[] predictedClasses,double[] nextPredictedClasses) {
+        double firstLetterChance1=Math.max(predictedClasses[ToraCharacterType.DALET.getLetterIndex()],predictedClasses[ToraCharacterType.RESH.getLetterIndex()]);
+        double firstLetterChance2=Math.max(predictedClasses[ToraCharacterType.LAMED.getLetterIndex()],predictedClasses[ToraCharacterType.VAV.getLetterIndex()]);
+        double firstLetterChance=Math.max(firstLetterChance1,firstLetterChance2);
+        double secondLetter=Math.max(nextPredictedClasses[ToraCharacterType.HE.getLetterIndex()],nextPredictedClasses[ToraCharacterType.QOF.getLetterIndex()]);
+        return (firstLetterChance * secondLetter);
+    }
+
+
+    private double[][] getFirstThreePredictedClasses(NeuralNetwork nn, Matrix x) throws Exception {
+        Matrix y = nn.getPredictions(x);
+        double[][] predictedClasses = new double[x.numRows()][27];
+
+
+        for(int row = 0; row < y.numRows(); ++row) {
+            for(int col = 0; col < y.numColumns(); ++col) {
+                predictedClasses[row][col] = y.get(row, col);
+            }
+        }
+        return predictedClasses;
+    }
+
+    class LetterResponseHelper {
+        private int psn;
+        private ImageHolder imageHolder;
+        private TORAProfile toraProfile;
+        private LetterResponseHelper(ImageHolder imageHolder, int psn, TORAProfile toraProfile) {
+            this.psn=psn;
+            this.imageHolder=imageHolder;
+            this.toraProfile=toraProfile;
+        }
+        private LetterResponse createLetterResponse(int classifiedCol, int shouldBeCol, double correctChange, ComparableImageData comparableImageData, int xIndex, int yIndex, String letterReasonText) throws Exception {
+
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            ImageIO.write(comparableImageData.getImage(), "png", bos);
+            String comparableImageString = new String(Base64.encodeBase64(bos.toByteArray()));
+            LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(toraProfile.getNosachType(), psn, yIndex);
+            LetterResponse letterResponse = new LetterResponse.LetterResponseBuilder()
+                    .classified(ToraCharacterType.forindexNumber(classifiedCol))
+                    .trained(ToraCharacterType.forindexNumber(shouldBeCol))
+                    .correctChance(correctChange)
+                    .psn(psn)
+                    .lineNum(comparableImageData.getLineNum())
+                    .imageUUID(comparableImageData.getUuid())
+                    .encodedLetter(comparableImageString)
+                    .encodedGridWord(NNClassifyHelper.getGridWordImageAsString(comparableImageData, imageHolder, toraProfile.getLetterAvgWidth()))
+                    .letterPlaceResponse(letterPlaceResponse)
+                    .responseLetterReasonText(letterReasonText)
+                    .letterIndications(null) //כרגע לא צריך
+                    .letterImage(comparableImageData.getImage())
+                    .letterIndex(xIndex)
+                    .build();
+            return letterResponse;
+        }
+    }
+
+    private LetterIndication getLerrerIndicationMaxNum(ComparableImageData comparableImageData, boolean onlyCutLetter) {
+        int maxIndications=1;
+        LetterIndication letterIndicationWithMaxNum=null;
+        if (!CommonMethods.isEmpty(comparableImageData.getLetterIndications())) {
+            for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
+                if (maxIndications<letterIndication.getLetters().length &&
+                        (letterIndication.getCommonPercent()>0.25f || !onlyCutLetter)) { //TODO - this is not good for cut letters with 3 parts and also wrong letter
+                    maxIndications=letterIndication.getLetters().length;
+                    letterIndicationWithMaxNum=letterIndication;
+                }
+            }
+        }
+        return letterIndicationWithMaxNum;
+    }
+
+    private int getLerrerIndicationHeQofPieces(ComparableImageData comparableImageData) {
+        int maxIndications=2;
+        if (!CommonMethods.isEmpty(comparableImageData.getLetterIndications())) {
+            for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
+                if (maxIndications<letterIndication.getLetters().length &&
+                        (letterIndication.getCommonPercent()>0.8f)) {
+                    maxIndications=letterIndication.getLetters().length;
+                }
+            }
+        }
+        return maxIndications;
+    }
+
+    private List<Integer> getListOfSteps(int size, boolean stepInto) {
+        List<Integer> listOfSteps=new ArrayList<>();
+        //listOfSteps.add(0);
+        if (!stepInto) {
+            return listOfSteps;
+        }
+        for (int i=1;i<=size;i++) {
+            listOfSteps.add(i);
+            listOfSteps.add(i*-1);
+        }
+        return listOfSteps;
+    }
+
+    private Matrix getSubMatrix(Matrix mat, int start, int maxNumOfRows) {
+        if (start>mat.numRows()-1) {
+            return null;
+        }
+        if (mat.numRows()<start+maxNumOfRows) {
+            maxNumOfRows=mat.numRows()-start;
+        }
+        return mat.getRows(start,start+maxNumOfRows-1);
+    }
+
+    private List<ComparableImageData> getSubComparableImageDataList(List<ComparableImageData> comparableImageDataList, int startIndex, int toIndex ) {
+        if (startIndex>comparableImageDataList.size()-1) {
+            return null;
+        }
+        if (toIndex>comparableImageDataList.size()) {
+            toIndex=comparableImageDataList.size();
+        }
+        return comparableImageDataList.subList(startIndex,toIndex);
+    }
+
+    private int isHeQufFollowDaletResh(Matrix yCV, int step) {
+        if (step>0) {
+            for (int row = 0; row < yCV.numRows()-step; row++) {
+                if (yCV.get(row, 0) == ToraCharacterType.DALET.getLetterIndex() || yCV.get(row, 0) == ToraCharacterType.RESH.getLetterIndex()) {
+                    if (yCV.get(row + step,0)==ToraCharacterType.HE.getLetterIndex() || yCV.get(row + step,0)==ToraCharacterType.QOF.getLetterIndex()) {
+                        return row;
+                    }
+                }
+            }
+        }
+        return -1;
+    }
+    class LetterIndicationAnswer {
+        LetterIndication letterIndication;
+        double correctChance;
+
+        public LetterIndicationAnswer(LetterIndication letterIndication, double correctChance) {
+            this.letterIndication = letterIndication;
+            this.correctChance = correctChance;
+        }
+    }
+}

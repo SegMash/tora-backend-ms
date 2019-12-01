@@ -1,0 +1,77 @@
+{
+  "numOfLines" : 42,
+  "pages" : [
+    {
+      "page":"1",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "א",
+        "pasuk" : "א",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"2",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "א",
+        "pasuk" : "כה",
+        "word" : "10"
+      }
+    },
+    {
+      "page":"3",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ב",
+        "pasuk" : "יח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"4",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ג",
+        "pasuk" : "טז",
+        "word" : "16"
+      }
+    },
+    {
+      "page":"5",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ד",
+        "pasuk" : "יח",
+        "word" : "13"
+      }
+    },
+    {
+      "page":"6",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ה",
+        "pasuk" : "כא",
+        "word" : "6"
+      }
+    },
+    {
+      "page":"7",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ו",
+        "pasuk" : "טו",
+        "word" : "13"
+      }
+    },
+    {
+      "page":"8",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ז",
+        "pasuk" : "יח",
+        "word" : "7"
+      }
+    }
+  ]
+}

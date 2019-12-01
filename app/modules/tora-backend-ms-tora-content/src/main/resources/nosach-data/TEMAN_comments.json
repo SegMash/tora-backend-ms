@@ -1,0 +1,960 @@
+{
+  "numOfLines" : 51,
+  "pages" : [
+    {
+      "page":"1",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "א",
+        "pasuk" : "א",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"2",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "א",
+        "pasuk" : "כז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"3",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ב",
+        "pasuk" : "כא",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"4",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ג",
+        "pasuk" : "כב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"5",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ה",
+        "pasuk" : "ב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"6",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ה",
+        "pasuk" : "לא",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"7",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ז",
+        "pasuk" : "ג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"8",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ח",
+        "pasuk" : "ז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"9",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ט",
+        "pasuk" : "יב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"10",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "י",
+        "pasuk" : "יח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"11",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "יא",
+        "pasuk" : "יט",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"12",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "יב",
+        "pasuk" : "יד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"13",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "יד",
+        "pasuk" : "ד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"14",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "טו",
+        "pasuk" : "ה",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"15",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "טז",
+        "pasuk" : "יג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"16",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "יז",
+        "pasuk" : "כד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"17",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "יח",
+        "pasuk" : "כו",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"18",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "יט",
+        "pasuk" : "יז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"19",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כ",
+        "pasuk" : "ו",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"20",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כא",
+        "pasuk" : "יד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"21",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כב",
+        "pasuk" : "ה",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"22",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כג",
+        "pasuk" : "ו",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"23",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כד",
+        "pasuk" : "י",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"24",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כד",
+        "pasuk" : "לז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"25",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כד",
+        "pasuk" : "סד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"26",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כה",
+        "pasuk" : "כד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"27",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כו",
+        "pasuk" : "יח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"28",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כז",
+        "pasuk" : "י",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"29",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כז",
+        "pasuk" : "לח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"30",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כח",
+        "pasuk" : "טז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"31",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "כט",
+        "pasuk" : "כג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"32",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "ל",
+        "pasuk" : "יח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"33",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לא",
+        "pasuk" : "ב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"34",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לא",
+        "pasuk" : "לא",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"35",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לב",
+        "pasuk" : "ג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"36",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לב",
+        "pasuk" : "כט",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"37",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לד",
+        "pasuk" : "ד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"38",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לד",
+        "pasuk" : "לא",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"39",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לה",
+        "pasuk" : "כז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"40",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לו",
+        "pasuk" : "כח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"41",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לז",
+        "pasuk" : "יד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"42",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לח",
+        "pasuk" : "ו",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"43",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "לט",
+        "pasuk" : "ב", /* יש המתחילים מפסוק א*/
+        "word" : "1"
+      }
+    },
+    {
+      "page":"44",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מ",
+        "pasuk" : "ב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"45",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מא",
+        "pasuk" : "ה",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"46",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מא",
+        "pasuk" : "לא",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"47",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מא",
+        "pasuk" : "נז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"48",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מב",
+        "pasuk" : "כח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"49",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מג",
+        "pasuk" : "יג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"50",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מד",
+        "pasuk" : "ג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"51",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מד",
+        "pasuk" : "ל",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"52",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מה",
+        "pasuk" : "כב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"53",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מו",
+        "pasuk" : "כו",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"54",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מז",
+        "pasuk" : "טז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"55",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מח",
+        "pasuk" : "ו",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"56",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "מט",
+        "pasuk" : "ח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"57",
+      "data" : {
+        "humash" : "בראשית",
+        "perek" : "נ",
+        "pasuk" : "ד",
+        "word" : "1",
+        "numOfLines" : 47
+      }
+    },
+    {
+      "page":"58",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "א",
+        "pasuk" : "א",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"59",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ב",
+        "pasuk" : "ט",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"60",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ג",
+        "pasuk" : "ח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"61",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ד",
+        "pasuk" : "ו",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"62",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ד",
+        "pasuk" : "ל",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"63",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ו",
+        "pasuk" : "ג" /* יש מתחילים מפסוק ב*/,
+        "word" : "1"
+      }
+    },
+    {
+      "page":"64",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ו",
+        "pasuk" : "כז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"65",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ז",
+        "pasuk" : "כא",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"66",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ח",
+        "pasuk" : "יז", /* יש כאלה מתחילים בטז*/
+        "word" : "1"
+      }
+    },
+    {
+      "page":"67",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ט",
+        "pasuk" : "יא",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"68",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ט",
+        "pasuk" : "לה",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"69",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "י",
+        "pasuk" : "כ",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"70",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "יב",
+        "pasuk" : "ה",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"71",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "יב",
+        "pasuk" : "כז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"72",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "יג",
+        "pasuk" : "ג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"73",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "יד",
+        "pasuk" : "ה",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"74",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "יד",
+        "pasuk" : "כט",
+        "word" : "11"
+      }
+    },
+    {
+      "page":"75",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "טז",
+        "pasuk" : "ב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"76",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "טז",
+        "pasuk" : "כו",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"77",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "יז",
+        "pasuk" : "יד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"78",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "יח",
+        "pasuk" : "כב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"79",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "יט",
+        "pasuk" : "כ",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"80",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כ",
+        "pasuk" : "כ", /* יש כאלה מתחילים מ יט*/
+        "word" : "1"
+      }
+    },
+    {
+      "page":"81",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כא",
+        "pasuk" : "כז", /* יש כאלה מתחילים מכו*/
+        "word" : "1"
+      }
+    },
+    {
+      "page":"82",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כב",
+        "pasuk" : "טז", /* יש כאלה מתחילים מטו */
+        "word" : "1"
+      }
+    },
+    {
+      "page":"83",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כג",
+        "pasuk" : "יח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"84",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כד",
+        "pasuk" : "יא",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"85",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כה",
+        "pasuk" : "כג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"86",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כו",
+        "pasuk" : "ט",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"87",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כו",
+        "pasuk" : "לה", /* יש כאלה מתחילים בלד*/
+        "word" : "1"
+      }
+    },
+    {
+      "page":"88",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כח",
+        "pasuk" : "ב", /* יש כאלה מתחילים בא*/
+        "word" : "1"
+      }
+    },
+    {
+      "page":"89",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כח",
+        "pasuk" : "כז",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"90",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כט",
+        "pasuk" : "ח",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"91",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "כט",
+        "pasuk" : "לב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"92",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "ל",
+        "pasuk" : "יג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"93",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לא",
+        "pasuk" : "ד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"94",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לב",
+        "pasuk" : "ט",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"95",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לב",
+        "pasuk" : "לב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"96",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לג",
+        "pasuk" : "כ",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"97",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לד",
+        "pasuk" : "כג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"98",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לה",
+        "pasuk" : "יד",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"99",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לו",
+        "pasuk" : "ג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"100",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לו",
+        "pasuk" : "כו",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"101",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לז",
+        "pasuk" : "טו",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"102",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לח",
+        "pasuk" : "יא",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"103",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לט",
+        "pasuk" : "ב",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"104",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "לט",
+        "pasuk" : "כט",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"105",
+      "data" : {
+        "humash" : "שמות",
+        "perek" : "מ",
+        "pasuk" : "יג",
+        "word" : "1"
+      }
+    },
+    {
+      "page":"106",
+      "data" : {
+        "humash" : "ויקרא",
+        "perek" : "א",
+        "pasuk" : "א",
+        "word" : "1"
+      }
+    }
+  ]
+}

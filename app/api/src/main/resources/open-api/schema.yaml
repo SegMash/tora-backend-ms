@@ -1,0 +1,451 @@
+swagger: '2.0'
+info:
+  description:  >
+      This document describes the REST interfaces used to interact with
+      Tora Backend microservice.
+  version: v1
+  title: Amdocs NCSO 10.3
+  license:
+    name: Amdocs Inc.
+    url: 'https://www.amdocs.com/about/end-user-license-agreement'
+host: ''
+basePath: /api/v1
+tags:
+  - name: Plugin management
+    description: >-
+      The Backend API is used to manage Tora Scan APIs.
+schemes:
+  - https
+consumes:
+  - application/json
+produces:
+  - application/json
+securityDefinitions:
+  UserSecurity:
+    type: apiKey
+    in: header
+    name: X-AUTH-TOKEN
+security:
+  - UserSecurity: []
+paths:
+  /mass-images:
+    post:
+      summary: Upload a certified zip of TORA pages.
+      description: Upload a certified zip images of TORA pages.
+      operationId: uploadZip
+      consumes:
+        - multipart/form-data
+      parameters:
+        - name: processId
+          in: formData
+          required: false
+          description: Process Id to check later
+          type: integer
+          format: int32
+        - name: debug
+          in: formData
+          type: boolean
+          default: false
+        - name: classify
+          in: formData
+          type: boolean
+          default: false
+        - name: nosach
+          in: formData
+          required: true
+          type: string
+          enum:
+            - ASHKENAZ
+            - SFARAD
+            - TEMAN
+            - MEGILA_TEMAN
+        - name: imageWidth
+          in: formData
+          required: false
+          description: Average Size of a letter
+          type: integer
+          format: int32
+        - name: imageHeight
+          in: formData
+          required: false
+          description: Average Size of a letter
+          type: integer
+          format: int32
+        - name: threshold
+          in: formData
+          required: false
+          description: Black-White Threshold of grayscale image
+          type: integer
+          format: int32
+        - name: commonFactor
+          in: formData
+          required: false
+          description: common area factor between 2 parts of lettter
+          type: number
+          format: float
+        - name: dirtySize
+          in: formData
+          required: false
+          description: Max Size of Dirty In Pixels. default 100. (600 DPI)
+          type: integer
+          format: int32
+        - name: zip
+          in: formData
+          required: false
+          type: file
+          x-mimetype: application/zip
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/UploadViewCollection'
+  /mass-images/{processId}:
+    get:
+      summary: .
+      description: .
+      operationId: getStatus
+      parameters:
+        - name: processId
+          in: path
+          required: true
+          description: process id to check
+          type: string
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/UploadViewCollection'
+  /images:
+    post:
+      summary: Upload a certified image of TORA page.
+      description: Upload a certified image of TORA page.
+      operationId: uploadPageImage
+      consumes:
+        - multipart/form-data
+      parameters:
+        - name: debug
+          in: formData
+          type: boolean
+          default: false
+        - name: classify
+          in: formData
+          type: boolean
+          default: false
+        - name: nosach
+          in: formData
+          required: true
+          type: string
+          enum:
+            - ASHKENAZ
+            - SFARAD
+            - TEMAN
+            - MEGILA_TEMAN
+        - name: psn
+          in: formData
+          required: true
+          description: Page Serial Number (1...)
+          type: integer
+          format: int32
+        - name: imageWidth
+          in: formData
+          required: false
+          description: Average Size of a letter
+          type: integer
+          format: int32
+        - name: imageHeight
+          in: formData
+          required: false
+          description: Average Size of a letter
+          type: integer
+          format: int32
+        - name: threshold
+          in: formData
+          required: false
+          description: Black-White Threshold of grayscale image
+          type: integer
+          format: int32
+        - name: tagWidth
+          in: formData
+          required: false
+          description: Width Of Tag On a Letter
+          type: integer
+          format: int32
+        - name: commonFactor
+          in: formData
+          required: false
+          description: common area factor between 2 parts of lettter
+          type: number
+          format: float
+        - name: dirtySize
+          in: formData
+          required: false
+          description: Max Size of Dirty In Pixels. default 100. (600 DPI)
+          type: integer
+          format: int32
+        - name: image
+          in: formData
+          required: false
+          type: file
+        - name: zip
+          in: formData
+          required: false
+          type: file
+          x-mimetype: application/zip
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/UploadViewCollection'
+  /letters:
+    post:
+      summary: Get Letter For Training
+      description: >-
+        Get X First Letters Of One Type For Select Training.
+      operationId: getLetters
+      parameters:
+        - name: LettersSelector
+          in: body
+          required: false
+          schema:
+            $ref: '#/definitions/LettersSelector'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/EncodedImageArray'
+  /train:
+    post:
+      consumes:
+        - application/json
+      summary: Train a set of images.
+      description: Train a set of images. Input - set of image uuid
+      operationId: trainPages
+      parameters:
+        - name: letters
+          in: body
+          required: true
+          schema:
+            $ref: '#/definitions/LettersCollection'
+      responses:
+        '200':
+          description: Successful operation.
+  /classify:
+    post:
+      consumes:
+        - application/json
+      summary: Classify a set of images.
+      description: Classify a set of images.
+      operationId: classifyPages
+      parameters:
+        - name: pages
+          in: body
+          required: true
+          schema:
+            $ref: '#/definitions/PagesCollection'
+      responses:
+        '200':
+          description: Successful operation.
+          schema:
+            $ref: '#/definitions/UploadViewCollection'
+definitions:
+  Response:
+    type: object
+    properties:
+      text:
+        type: string
+  LettersCollection:
+    type: object
+    properties:
+      maxPerLetter:
+        type: integer
+        format: int32
+      uuids:
+        type: array
+        items:
+          type: string
+      excludePages:
+        type: array
+        items:
+          type: integer
+          format: int32
+      includePages:
+        type: array
+        items:
+          type: integer
+          format: int32
+  PagesCollection:
+    type: object
+    properties:
+      pages:
+        type: array
+        items:
+          type: integer
+          format: int32
+      excludePages:
+        type: array
+        items:
+          type: integer
+          format: int32
+      includePages:
+        type: array
+        items:
+          type: integer
+          format: int32
+      fetchOnly:
+        type: boolean
+        default: false
+  LettersSelector:
+      type: object
+      properties:
+        letterId:
+          required: false
+          type: integer
+          minimum: 0
+          maximum: 26
+        letterCount:
+          required: false
+          type: integer
+          minimum: 0
+          maximum: 10000
+        excludePages:
+          type: array
+          items:
+            type: integer
+            format: int32
+        includePages:
+          type: array
+          items:
+            type: integer
+            format: int32
+  UploadViewCollection:
+    type: array
+    items:
+      $ref: '#/definitions/UploadViewResponse'
+  UploadViewResponse:
+    type: object
+    properties:
+      psn:
+        type: integer
+        format: int32
+      numOfExpectedLetters:
+        type: integer
+        format: int32
+      numOfFoundLetters:
+        type: integer
+        format: int32
+      imageWidth:
+        type: integer
+        format: int32
+      imageHeight:
+        type: integer
+        format: int32
+      threshold:
+          type: integer
+          format: int32
+      pagePrefix:
+          type: string
+      classify:
+          $ref: '#/definitions/ClassifyViewResponse'
+  ClassifyViewResponse:
+    type: array
+    items:
+      type: object
+      properties:
+        psn:
+          type: integer
+          format: int32
+        line:
+          type: integer
+          format: int32
+        shouldBe:
+          type: string
+        classified:
+          type: string
+        correctChance:
+          type: number
+          format: double
+        encodedClassifiedLetter:
+          $ref: '#/definitions/EncodedImage'
+        encodedWordGrid:
+          $ref: '#/definitions/EncodedImage'
+        description:
+          type: string
+        letterInfo:
+          type: object
+          properties:
+            letterIdxInPage:
+              type: integer
+              format: int32
+            letterIdxInPasuk:
+              type: integer
+              format: int32
+            humashType:
+              type: string
+            perekType:
+              type: string
+            pasukType:
+              type: string
+            text:
+              type: string
+        letterIndex:
+          type: integer
+          format: int32
+        letterIndications:
+          type: array
+          items:
+            $ref: '#/definitions/LetterIndication'
+  EncodedImage:
+    type: object
+    properties:
+      uuid:
+        type: string
+      imageBytesBase64:
+        type: string
+  ExtendEncodedImage:
+      type: object
+      properties:
+        uuid:
+          type: string
+        imageBytesBase64:
+          type: string
+        letterChar:
+          type: string
+        letterInfo:
+          type: object
+          properties:
+            letterIdxInPage:
+              type: integer
+              format: int32
+            letterIdxInPasuk:
+              type: integer
+              format: int32
+            letterIdxInWord:
+              type: integer
+              format: int32
+            humashType:
+              type: string
+            perekType:
+              type: string
+            pasukType:
+              type: string
+  EncodedImageArray:
+    type: array
+    items:
+      $ref: '#/definitions/ExtendEncodedImage'
+  LetterIndication:
+    type: object
+    properties:
+      startX:
+        type: integer
+        format: int32
+      endX:
+        type: integer
+        format: int32
+      startY:
+        type: integer
+        format: int32
+      endY:
+        type: integer
+        format: int32
+      indicationText:
+        type: string

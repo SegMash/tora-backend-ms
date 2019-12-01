@@ -1,0 +1,141 @@
+package com.tora.backend.content.helpers;
+
+import com.tora.backend.domain.model.*;
+import com.tora.backend.domain.model.enums.SpaceType;
+import com.tora.backend.domain.response.LetterPlaceResponse;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Created by SEGEVM on 7/7/2019.
+ */
+@Component
+public class PageCalculations {
+    public void calculateNumOfWordsInPage(ToraData toraData, Map<Integer,Page> toraPagesMap) {
+        Page currentPage=toraPagesMap.get(1);
+        Page nextPage=toraPagesMap.get(currentPage.getPageIndex()+1);
+        int wordsCounter=0;
+        int lettersCounter=0;
+        for (HumashData humashData : toraData.getHumashDataMap().values()) {
+            for (Perek perek : humashData.getPerekMap().values()) {
+                for (Pasuk pasuk : perek.getPasukMap().values()) {
+                    int countLettersInWholePasuk=countLetters(pasuk.getWordMap().values());
+                    int cutWordsFromPrevPage=0;
+                    if (nextPage!=null) {
+                        if ((nextPage.getPageData().getHumashType().equals(humashData.getHumashType()))
+                            && (nextPage.getPageData().getPerekType().equals(perek.getPerekType()))
+                            && (nextPage.getPageData().getPasukType().equals(pasuk.getPasukType()))) {
+                            wordsCounter+=nextPage.getPageData().getWordIndex()-1;
+                            int lettersOfNextPage=0;
+                            for (Word word : pasuk.getWordMap().values()) {
+                                if (word.getIndex()>=nextPage.getPageData().getWordIndex()-1) {
+                                    lettersOfNextPage+=word.getCountLetters();
+                                } else {
+                                    currentPage.addPageItems(word.getToraItemMap().values());
+                                    currentPage.addPageItem(new ToraSpace(0, SpaceType.REGULAR));
+                                    cutWordsFromPrevPage++;
+                                }
+                            }
+                            lettersCounter+=(countLettersInWholePasuk-lettersOfNextPage);
+                            currentPage.setNumOfWords(wordsCounter);
+                            currentPage.setNumOfLetters(lettersCounter);
+                            currentPage=nextPage;
+                            wordsCounter=1-nextPage.getPageData().getWordIndex();
+                            lettersCounter=lettersOfNextPage-countLettersInWholePasuk;
+                            nextPage=toraPagesMap.get(currentPage.getPageIndex()+1);
+                        }
+                    }
+                    wordsCounter+=pasuk.getRealWords();
+                    lettersCounter+=countLetters(pasuk.getWordMap().values());
+                    for (Word word : pasuk.getWordMap().values()) {
+                        if (cutWordsFromPrevPage>0) {
+                            cutWordsFromPrevPage--;
+                            continue;
+                        }
+                        currentPage.addPageItems(word.getToraItemMap().values());
+                        currentPage.addPageItem(new ToraSpace(0, SpaceType.REGULAR));
+                    }
+                    //System.out.println(pasuk.toString().trim());
+                    //System.out.println(countLettersInWholePasuk+"\t"+pasuk.toString().trim());
+
+                }
+            }
+        }
+        currentPage.setNumOfWords(wordsCounter);
+        currentPage.setNumOfLetters(lettersCounter);
+    }
+
+
+    public LetterPlaceResponse getLetterPlaceResponse(ToraData toraData,PageData pageData, int letterIdxInPage) {
+
+        LetterPlaceResponse letterPlaceResponse;
+        HumashData humashData=toraData.getHumashData(pageData.getHumashType());
+        Perek perek=humashData.getPerek(pageData.getPerekType());
+        Pasuk pasuk=perek.getPasuk(pageData.getPasukType());
+        int startPageWordIndex=pageData.getWordIndex();
+
+        /*HumashData nextHumashData=toraData.getHumashData(nextPageData.getHumashType());
+        Perek nextPerek=nextHumashData.getPerek(nextPageData.getPerekType());
+        Pasuk nextPasuk=nextPerek.getPasuk(nextPageData.getPasukType());
+        int nextStartPageWordIndex=nextPageData.getWordIndex();*/
+
+        int letterIdx=0;
+        boolean startCounting=false;
+        for (Perek prk : humashData.getPerekMap().values()) {
+            for (Pasuk psk : prk.getPasukMap().values()) {
+                if (prk.getPerekType().equals(perek.getPerekType()) &&
+                        psk.getPasukType().equals(pasuk.getPasukType())) {
+                    startCounting=true;
+                }
+                int pasukLetterCount=0;
+                if (startCounting) {
+                    if (letterIdx==0) {
+                        List<Word> list=new ArrayList<>(psk.getWordMap().values());
+                        pasukLetterCount=countLetters(list.subList(startPageWordIndex-1,list.size()));
+                    } else {
+                        pasukLetterCount=countLetters(psk.getWordMap().values());
+                    }
+                }
+                if (letterIdx+pasukLetterCount>letterIdxInPage) {
+                    int letterInPasukIndex=letterIdxInPage-letterIdx+1;
+                    //calculate indexInLastWord
+                    int indexInLastWord=0;
+                    for (Word word : psk.getWordMap().values()) {
+                        if (indexInLastWord+word.getCountLetters()>letterInPasukIndex) {
+                            indexInLastWord=letterInPasukIndex-indexInLastWord;
+                            break;
+                        } else {
+                            indexInLastWord+=word.getCountLetters();
+                        }
+                    }
+                    letterPlaceResponse=new LetterPlaceResponse(
+                            letterIdxInPage,
+                            letterInPasukIndex,
+                            indexInLastWord,
+                            humashData.getHumashType(),
+                            prk.getPerekType(),
+                            psk.getPasukType(),
+                            letterIdx==0?psk.getSubString(startPageWordIndex):psk.toString());
+                    return letterPlaceResponse;
+                } else {
+                    letterIdx+=pasukLetterCount;
+                }
+            }
+        }
+        return null;
+    }
+
+
+
+    private int countLetters(Collection<Word> words) {
+        int countLetters=0;
+        for (Word word : words) {
+            countLetters+=word.getCountLetters();
+        }
+        return countLetters;
+    }
+}
