@@ -13,6 +13,7 @@ public class LetterPlaceResponse implements Serializable{
     int letterIdxInPage;
     int letterIdxInPasuk;
     int letterIdxInWord;
+    int countLetters=1;
     HumashType humashType;
     PerekType perekType;
     PasukType pasukType;
@@ -82,5 +83,13 @@ public class LetterPlaceResponse implements Serializable{
 
     public void setText(String text) {
         this.text = text;
+    }
+
+    public int getCountLetters() {
+        return countLetters;
+    }
+
+    public void setCountLetters(int countLetters) {
+        this.countLetters = countLetters;
     }
 }

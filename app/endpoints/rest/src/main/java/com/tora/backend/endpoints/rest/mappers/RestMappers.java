@@ -69,6 +69,7 @@ public class RestMappers {
             classifyViewResponseInnerLetterInfo.setPasukType(letterResponse.getLetterPlaceResponse().getPasukType().toString());
             classifyViewResponseInnerLetterInfo.setLetterIdxInPage(letterResponse.getLetterPlaceResponse().getLetterIdxInPage());
             classifyViewResponseInnerLetterInfo.setLetterIdxInPasuk(letterResponse.getLetterPlaceResponse().getLetterIdxInPasuk());
+            classifyViewResponseInnerLetterInfo.setCountLetters(letterResponse.getLetterPlaceResponse().getCountLetters());
             classifyViewResponseInnerLetterInfo.setText(letterResponse.getLetterPlaceResponse().getText());
             classifyViewResponseInner.setLetterInfo(classifyViewResponseInnerLetterInfo);
             //Map LetterIndications

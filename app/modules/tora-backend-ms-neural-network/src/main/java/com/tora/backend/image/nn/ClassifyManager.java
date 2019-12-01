@@ -97,7 +97,7 @@ public class ClassifyManager {
                     if (!CommonMethods.isEmpty(currentComparableImageData.getLetterIndications())) {
                         LetterIndicationAnswer letterIndicationAnswer=matchLetterIndications(nn,currentComparableImageData.getLetterIndications(),maxCol, correctChance,shouldBeLetter);
                         if (letterIndicationAnswer!=null && letterIndicationAnswer.correctChance>MIN_VALUE_FOR_TRUST_LETTER) { //וודאות לאות חתוכה
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, letterIndicationAnswer.correctChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString() + "(" + letterIndicationAnswer.letterIndication.getMinDistanceOfLetters() + ")"));
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, letterIndicationAnswer.correctChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString() + "(" + letterIndicationAnswer.letterIndication.getMinDistanceOfLetters() + ")",1));
                             i += (letterIndicationAnswer.letterIndication.getLetters().length - 1);
                             indent -= (letterIndicationAnswer.letterIndication.getLetters().length - 1);
                             prevComparableImageData = letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0);
@@ -167,10 +167,10 @@ public class ClassifyManager {
                     }
                     if (step==0) {
                         if (correctChance<IGNORE_ON_CORRECT_CHANCE) {
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), ResponseLetterReasonEnum.WRONG_LETTER.toString()));
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), ResponseLetterReasonEnum.WRONG_LETTER.toString(),1));
                         }
                         if (attachedLetterEnum!=null) {
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), attachedLetterEnum.toString()));
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), attachedLetterEnum.toString(),1));
                         }
                         if (i+1<xCV.numRows()
                                 &&      (isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1], ToraCharacterType.HE.getLetterIndex())
@@ -180,7 +180,7 @@ public class ClassifyManager {
                             int numOfExtraPieces=getLerrerIndicationHeQofPieces(currentComparableImageData)-1;
                             if (numOfExtraPieces>1) {
                                 LetterIndication letterIndicationMaxNum=getLerrerIndicationMaxNum(currentComparableImageData, true);
-                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, predictedClasses[i+1][shouldBeLetter], letterIndicationMaxNum.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationMaxNum.getMinDistanceOfLetters()+")"));
+                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, predictedClasses[i+1][shouldBeLetter], letterIndicationMaxNum.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationMaxNum.getMinDistanceOfLetters()+")",1));
                                 prevComparableImageData=letterIndicationMaxNum.getComparableImageDataList().get(0);
                             } else {
                                 prevComparableImageData=currentComparableImageData;
@@ -199,13 +199,13 @@ public class ClassifyManager {
                         if (step==1) {
                             letterResponseText=ResponseLetterReasonEnum.EXTRA_LETTER.toString();
                         }
-                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol,shouldBeLetter,0,comparableImageDataList.get(i),i, (i+indent+step),letterResponseText));
+                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol,shouldBeLetter,0,comparableImageDataList.get(i),i, (i+indent+step),letterResponseText,1));
                     } else { //אות או יותרת חסרות
                         letterResponseText=String.format(ResponseLetterReasonEnum.MISSING_LETTERS.toString(),(Math.abs(step)));
                         if (step==-1) {
                             letterResponseText=ResponseLetterReasonEnum.MISSING_LETTER.toString();
                         }
-                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol,shouldBeLetter,0,comparableImageDataList.get(i),i, (i+indent),letterResponseText));
+                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol,shouldBeLetter,0,comparableImageDataList.get(i),i, (i+indent),letterResponseText,Math.abs(step)));
                         indent-=step;
                         i--; //במקרה של אות חסרה אני רוצה לבדוק שוב את אותה האות הפעם בהזחה המתאימה
                     }
@@ -220,7 +220,7 @@ public class ClassifyManager {
                                 && letterIndicationAnswer.correctChance>IGNORE_ON_CORRECT_CHANCE
                                 //&& letterIndicationAnswer.correctChance>correctChance
                                 && letterIndicationAnswer.letterIndication.getCommonPercent()>0.67f) {//TODO need to check also gap between 2 parts. if the gap is small it's a CUT LETTER otherwise it's a COVER LETER
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, letterIndicationAnswer.correctChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationAnswer.letterIndication.getMinDistanceOfLetters()+")"));
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, letterIndicationAnswer.correctChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationAnswer.letterIndication.getMinDistanceOfLetters()+")",1));
                             i+=(letterIndicationAnswer.letterIndication.getLetters().length-1);
                             indent-=(letterIndicationAnswer.letterIndication.getLetters().length-1);
                             prevComparableImageData=letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0);
@@ -229,7 +229,7 @@ public class ClassifyManager {
                     }
                     if (correctChance>IGNORE_ON_CORRECT_CHANCE) {
                        if (attachedLetterEnum!=null) {
-                           letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), attachedLetterEnum.toString()));
+                           letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), attachedLetterEnum.toString(),1));
                        }
                        correct++;
                        prevComparableImageData=currentComparableImageData;
@@ -246,13 +246,13 @@ public class ClassifyManager {
                     int numOfExtraPieces=getLerrerIndicationHeQofPieces(currentComparableImageData)-1;
                     if (numOfExtraPieces>1) {
                         LetterIndication letterIndicationMaxNum=getLerrerIndicationMaxNum(currentComparableImageData, true);
-                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, predictedClasses[i+1][shouldBeLetter], letterIndicationMaxNum.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationMaxNum.getMinDistanceOfLetters()+")"));
+                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, predictedClasses[i+1][shouldBeLetter], letterIndicationMaxNum.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationMaxNum.getMinDistanceOfLetters()+")",1));
                         prevComparableImageData=letterIndicationMaxNum.getComparableImageDataList().get(0);
                     } else {
                         prevComparableImageData=currentComparableImageData;
                     }
                     if (attachedLetterEnum!=null) {
-                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), attachedLetterEnum.toString()));
+                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), attachedLetterEnum.toString(),1));
                     }
                     i+=numOfExtraPieces;
                     indent-=numOfExtraPieces;
@@ -301,7 +301,7 @@ public class ClassifyManager {
                         if (correctChance<IGNORE_ON_CORRECT_CHANCE
                                 || //בדיקה למקרה שאנחנו נמצאים בעצם בחלק השני של ה/ק
                                 (i+1<xCV.numRows() && !isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1],shouldBeLetter))) {
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), ResponseLetterReasonEnum.WRONG_LETTER.toString()));
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, (i + indent), ResponseLetterReasonEnum.WRONG_LETTER.toString(),1));
                         }
                         prevComparableImageData=currentComparableImageData;
                         continue;
@@ -320,7 +320,7 @@ public class ClassifyManager {
                             letterResponseText=ResponseLetterReasonEnum.MISSING_LETTER.toString();
                         }
                     }
-                    letterResponses.add(letterResponseHelper.createLetterResponse(maxCol,shouldBeLetter,0,currentComparableImageData,i, (i+indent+step),letterResponseText));
+                    letterResponses.add(letterResponseHelper.createLetterResponse(maxCol,shouldBeLetter,0,currentComparableImageData,i, (i+indent+step),letterResponseText,1));
                     prevComparableImageData=currentComparableImageData;
                     continue;
                 }
@@ -440,12 +440,13 @@ public class ClassifyManager {
             this.imageHolder=imageHolder;
             this.toraProfile=toraProfile;
         }
-        private LetterResponse createLetterResponse(int classifiedCol, int shouldBeCol, double correctChange, ComparableImageData comparableImageData, int xIndex, int yIndex, String letterReasonText) throws Exception {
+        private LetterResponse createLetterResponse(int classifiedCol, int shouldBeCol, double correctChange, ComparableImageData comparableImageData, int xIndex, int yIndex, String letterReasonText, int countLetters) throws Exception {
 
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             ImageIO.write(comparableImageData.getImage(), "png", bos);
             String comparableImageString = new String(Base64.encodeBase64(bos.toByteArray()));
             LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(toraProfile.getNosachType(), psn, yIndex);
+            letterPlaceResponse.setCountLetters(countLetters);
             LetterResponse letterResponse = new LetterResponse.LetterResponseBuilder()
                     .classified(ToraCharacterType.forindexNumber(classifiedCol))
                     .trained(ToraCharacterType.forindexNumber(shouldBeCol))

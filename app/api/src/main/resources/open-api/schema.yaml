@@ -379,6 +379,9 @@ definitions:
             letterIdxInPasuk:
               type: integer
               format: int32
+            countLetters:
+              type: integer
+              format: int32
             humashType:
               type: string
             perekType:
