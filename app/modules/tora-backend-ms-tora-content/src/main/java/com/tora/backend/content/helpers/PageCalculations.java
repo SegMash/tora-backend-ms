@@ -77,7 +77,7 @@ public class PageCalculations {
         Perek perek=humashData.getPerek(pageData.getPerekType());
         Pasuk pasuk=perek.getPasuk(pageData.getPasukType());
         int startPageWordIndex=pageData.getWordIndex();
-
+        String lineText="";
         /*HumashData nextHumashData=toraData.getHumashData(nextPageData.getHumashType());
         Perek nextPerek=nextHumashData.getPerek(nextPageData.getPerekType());
         Pasuk nextPasuk=nextPerek.getPasuk(nextPageData.getPasukType());
@@ -100,7 +100,7 @@ public class PageCalculations {
                         pasukLetterCount=countLetters(psk.getWordMap().values());
                     }
                 }
-                if (letterIdx+pasukLetterCount>letterIdxInPage) {
+                if (letterIdx+pasukLetterCount>letterIdxInPage) {// && (letterIdx+pasukLetterCount>=indexStartLine) && (letterIdx+pasukLetterCount<=indexEndLine || indexEndLine<0)) {
                     int letterInPasukIndex=letterIdxInPage-letterIdx+1;
                     //calculate indexInLastWord
                     int indexInLastWord=0;
@@ -130,6 +130,54 @@ public class PageCalculations {
     }
 
 
+    public String getSectionText(ToraData toraData,PageData pageData, int idxStart, int idxEnd) {
+
+        LetterPlaceResponse letterPlaceResponse;
+        HumashData humashData=toraData.getHumashData(pageData.getHumashType());
+        Perek perek=humashData.getPerek(pageData.getPerekType());
+        Pasuk pasuk=perek.getPasuk(pageData.getPasukType());
+        int startPageWordIndex=pageData.getWordIndex();
+        String lineText="";
+        /*HumashData nextHumashData=toraData.getHumashData(nextPageData.getHumashType());
+        Perek nextPerek=nextHumashData.getPerek(nextPageData.getPerekType());
+        Pasuk nextPasuk=nextPerek.getPasuk(nextPageData.getPasukType());
+        int nextStartPageWordIndex=nextPageData.getWordIndex();*/
+
+        int letterIdx=0;
+        boolean startCounting=false;
+        boolean inLine=false;
+        StringBuilder sectionText=new StringBuilder();
+        for (Perek prk : humashData.getPerekMap().values()) {
+            for (Pasuk psk : prk.getPasukMap().values()) {
+                if (prk.getPerekType().equals(perek.getPerekType()) &&
+                        psk.getPasukType().equals(pasuk.getPasukType())) {
+                    startCounting=true;
+                }
+                int pasukLetterCount=0;
+                if (startCounting) {
+                    if (letterIdx==0) {
+                        List<Word> list=new ArrayList<>(psk.getWordMap().values());
+                        pasukLetterCount=countLetters(list.subList(startPageWordIndex-1,list.size()));
+                    } else {
+                        pasukLetterCount=countLetters(psk.getWordMap().values());
+                    }
+                }
+                if (inLine && letterIdx>idxEnd) {
+                    return getSubStringNoSpacesPrefix(sectionText.toString(),(idxEnd-idxStart));
+                }
+                if (!inLine && letterIdx+pasukLetterCount>idxStart) {
+                    int diff=idxStart-letterIdx+1;
+                    sectionText=sectionText.append(getSubStringNoSpacesSuffix(psk.toString(),diff));
+                    inLine=true;
+                } else if (inLine) {
+                    sectionText=sectionText.append(' ').append(psk.toString());
+                }
+                letterIdx+=pasukLetterCount;
+            }
+        }
+        return null;
+    }
+
 
     private int countLetters(Collection<Word> words) {
         int countLetters=0;
@@ -138,4 +186,26 @@ public class PageCalculations {
         }
         return countLetters;
     }
+
+    private String getSubStringNoSpacesSuffix(String orig,int index) {
+        int indexWithSpaces=0;
+        int i=0;
+        while (i<orig.length() && indexWithSpaces<index) {
+            if (orig.charAt(i++)!=' ') {
+                indexWithSpaces++;
+            }
+        }
+        return orig.substring(i-1);
+    }
+    private String getSubStringNoSpacesPrefix(String orig,int index) {
+        int indexWithSpaces=0;
+        int i=0;
+        while (i<orig.length() && indexWithSpaces<index) {
+            if (orig.charAt(i++)!=' ') {
+                indexWithSpaces++;
+            }
+        }
+        return orig.substring(0,i+1);
+    }
+
 }

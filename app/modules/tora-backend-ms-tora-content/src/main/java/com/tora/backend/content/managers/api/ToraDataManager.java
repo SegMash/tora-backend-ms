@@ -17,5 +17,6 @@ public interface ToraDataManager {
     Map<Integer,Page> getToraPagesData(NosachType nosachType);
     void printResults(List<LetterResponse> letterResponses);
     LetterPlaceResponse getLetterPlaceResponse(NosachType nosachType, int psn, int letterIdxInPage);
+    String getSectionText(NosachType nosachType, int psn, int idxStart, int idxEnd);
     String getPagePrefix(NosachType nosachType, int psn);
 }

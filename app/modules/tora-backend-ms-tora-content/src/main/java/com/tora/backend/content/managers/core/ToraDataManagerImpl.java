@@ -126,6 +126,13 @@ public class ToraDataManagerImpl implements ToraDataManager {
     }
 
     @Override
+    public String getSectionText(NosachType nosachType, int psn, int idxStart, int idxEnd) {
+        ToraData toraData=this.getToraData(nosachType);
+        PageData pageData=this.getToraPagesData(nosachType).get(psn).getPageData();
+        return pageCalculations.getSectionText(toraData,pageData,idxStart,idxEnd);
+    }
+
+    @Override
     public String getPagePrefix(NosachType nosachType, int psn) {
         ToraData toraData=this.getToraData(nosachType);
         Page page=this.getToraPagesData(nosachType).get(psn);

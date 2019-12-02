@@ -156,6 +156,7 @@ public class ToraServiceImpl implements ToraService {
             if (fetchOnly) {
                 classifyResponse=toraRepository.getClassifyResponse(psn);
             } else {
+                logger.info(String.format("Classify page %d...",psn));
                 UploadResponse uploadResponse = toraRepository.getUploadResponse(psn);
                 if (uploadResponse==null) {
                     //throw new RuntimeException("Missing image data file");
