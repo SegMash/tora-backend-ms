@@ -1,0 +1,1926 @@
+{
+	"info": {
+		"_postman_id": "33377a18-8196-45aa-9342-13c490a146c6",
+		"name": "TORA BOOK EXAMPLE",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Upload zip 1-20",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_1-20.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 21-30",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_21-30.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done 2",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 31-40",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_31-40.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 41-50",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_41-50.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done 2 Copy",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 51-56",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_51-56.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 58-73",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_58-73.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload Image 74 - SHIRAT HAYAM",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/74.jpg"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "psn",
+							"value": "74",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/v1/images",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 75-90",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_75-90.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "59",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "136",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 91-105",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_91-105.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "59",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "136",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 106-120",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_106-120.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "59",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "136",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 121-130",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_121-130.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "59",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "136",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 131-140",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_131-140.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "59",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "136",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 141-150",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_141-150.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "59",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "136",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 151-180",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_151-180.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "59",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "136",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 181-200",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_181-200.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 201-226",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_201-226.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get status when done",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "segev3"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images/1",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images",
+						"1"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"id": "63d8c1bd-c202-4506-97e8-0f770f36f781",
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"id": "42906cda-b38e-4d77-967e-7e5b83c72350",
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"id": "4722ad94-3e09-4814-861b-3c5fe390fdf3",
+			"key": "THRESHOLD",
+			"value": "60",
+			"type": "string"
+		},
+		{
+			"id": "4c87ad0a-6bc5-4a84-8c5c-2c1c99cbe758",
+			"key": "WIDTH",
+			"value": "59",
+			"type": "string"
+		},
+		{
+			"id": "95666954-1cb4-43cd-90c6-2782c4b05d12",
+			"key": "MAX_HEIGHT",
+			"value": "136",
+			"type": "string"
+		},
+		{
+			"id": "d5d1dfd5-ddd6-47fb-a0a4-6349a8d123c2",
+			"key": "DIRTY_SIZE",
+			"value": "160",
+			"type": "string"
+		}
+	],
+	"protocolProfileBehavior": {}
+}
