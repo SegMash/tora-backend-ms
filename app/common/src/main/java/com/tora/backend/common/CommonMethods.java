@@ -3,6 +3,7 @@ package com.tora.backend.common;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -39,5 +40,16 @@ public class CommonMethods {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public static byte[] getImageBytes(BufferedImage bufferedImage) {
+        ByteArrayOutputStream bos=new ByteArrayOutputStream();
+        try {
+            ImageIO.write(bufferedImage, "png", bos);
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new RuntimeException(e);
+        }
+        return bos.toByteArray();
     }
 }

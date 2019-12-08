@@ -4,10 +4,7 @@ import com.tora.backend.common.CommonMethods;
 import com.tora.backend.connectors.amqp.api.StatusConnector;
 import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.local.UserProfileHolder;
-import com.tora.backend.domain.messaging.ClassifyProcessingRequest;
-import com.tora.backend.domain.messaging.StatusUpdateRequest;
-import com.tora.backend.domain.messaging.TrainRequest;
-import com.tora.backend.domain.messaging.TrainResults;
+import com.tora.backend.domain.messaging.*;
 import com.tora.backend.domain.model.*;
 import com.tora.backend.domain.model.enums.*;
 import com.tora.backend.domain.response.ClassifyResponse;
@@ -87,7 +84,13 @@ public class ToraServiceImpl implements ToraService {
     }
 
     @Override
-    public UploadResponse uploadImage(NosachType nosachType, BufferedImage image, int psn, Integer threshold, boolean doClassify) {
+    public UploadResponse uploadImage(ImageProcessingRequest imageProcessingRequest) {
+        NosachType nosachType=imageProcessingRequest.getNosachType();
+        int psn=imageProcessingRequest.getPsn();
+        BufferedImage image=CommonMethods.getBufferedImage(imageProcessingRequest.getImageBytes());
+        Integer threshold=imageProcessingRequest.getThreshold();
+        boolean doClassify=imageProcessingRequest.isDoClassify();
+
         TORAProfile toraProfile=toraRepository.getTORAProfile();
         if (null==toraProfile) {
             toraProfile=new TORAProfile(nosachType,0, userProfileHolder.getUserProfile().getAverageOfLetterWidth());
@@ -105,26 +108,15 @@ public class ToraServiceImpl implements ToraService {
         }
         image=thresholdProcessing.getThresholdImage(grayImage,threshold,currentPage);
 
-        //toraProfile.setImageScale(image.getWidth()/1000+1);
-
-        //remove tags
-        //image=imageProcessing.removeTags(image);
-
         List<ComparableImageData> comparableImageDataList=imageProcessing.getComparableLetters(image,currentPage,false, false);
-        //toraRepository.saveTORAProfile(toraProfile);
+        imageProcessingRequest.setImageBytes(CommonMethods.getImageBytes(image));
+
         UploadResponse uploadResponse=new UploadResponse(psn,comparableImageDataList,currentPage.getNumOfLetters(),threshold);
         logger.info("Save Page "+currentPage.getPageIndex()+" Should has: "+currentPage.getNumOfLetters()+" Letters");
-        //Note: in case of "doClassify" - no need to save images into DB.
-        //ImageHolder imageHolder=new ImageHolder(image);
-        //toraRepository.saveImage(psn, imageHolder,doClassify);
         if (!doClassify) { //לשמור מידע לאימון עתידי
             toraRepository.saveUploadResponse(uploadResponse,psn);
         }
-        /*if (doClassify) {
-            this.classifyPage(psn, comparableImageDataList);
-        }*/
-        return uploadResponse;
-    }
+        return uploadResponse;    }
 
     @Override
     public void trainPages(TrainRequest trainRequest) {

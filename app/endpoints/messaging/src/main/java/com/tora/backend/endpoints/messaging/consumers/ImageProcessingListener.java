@@ -43,12 +43,7 @@ public class ImageProcessingListener {
         userProfileHolder.setUserProfile(imageProcessingRequest.getUserProfile());
         UploadResponse uploadResponse=null;
         try {
-            uploadResponse = toraService.uploadImage(
-                    imageProcessingRequest.getNosachType(),
-                    CommonMethods.getBufferedImage(imageProcessingRequest.getImageBytes()),
-                    imageProcessingRequest.getPsn(),
-                    imageProcessingRequest.getThreshold(),
-                    imageProcessingRequest.isDoClassify());
+            uploadResponse = toraService.uploadImage(imageProcessingRequest);
         } catch (RuntimeException e) {
             toraService.publishStatus(new StatusUpdateRequest(
                     imageProcessingRequest.getNosachType(),

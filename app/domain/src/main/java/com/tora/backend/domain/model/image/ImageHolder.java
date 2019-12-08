@@ -16,7 +16,7 @@ public class ImageHolder implements Serializable {
     transient BufferedImage scaleImageBuffer;
 
     public ImageHolder(BufferedImage image) {
-        this.scale = 1;//image.getWidth()/1000+1;
+        this.scale = image.getWidth()/1000+1;
         int newWidth=image.getWidth()/scale;
         int newHeight=image.getHeight()/scale;
         Image scaleImage=image.getScaledInstance(image.getWidth()/scale, image.getHeight()/scale, Image.SCALE_SMOOTH );
