@@ -60,5 +60,10 @@
             <artifactId>testng</artifactId>
             <version>6.14.3</version>
         </dependency>
+        <dependency>
+            <groupId>com.tora.backend</groupId>
+            <artifactId>tora-backend-ms-amqp</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 </project>

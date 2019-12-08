@@ -24,7 +24,7 @@ public class LetterIndication implements Serializable{
     //boolean showOnlyOnFailedLetter=true;
     boolean hideByDefault=false;
 
-
+    public LetterIndication() {}
     public LetterIndication(ResponseLetterReasonEnum reasonEnum, int startX, int endX, int startY, int endY, int[] letters) {
         this.reasonEnum = reasonEnum;
         this.startX = startX;

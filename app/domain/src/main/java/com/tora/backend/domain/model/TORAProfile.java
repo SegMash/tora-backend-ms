@@ -12,6 +12,7 @@ import java.util.Map;
 /**
  * Created by SEGEVM on 7/17/2019.
  */
+@Deprecated
 public class TORAProfile implements Serializable{
     NosachType nosachType;
     int threshold;

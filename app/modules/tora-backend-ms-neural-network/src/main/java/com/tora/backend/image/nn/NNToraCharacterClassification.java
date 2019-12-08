@@ -7,6 +7,8 @@ import amten.ml.matrix.MatrixUtils;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.repositories.api.ToraRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -25,14 +27,16 @@ public class NNToraCharacterClassification {
     private int numOfColls=COMPARABLE_IMAGE_HEIGHT * COMPARABLE_IMAGE_WIDTH+1;
     private final ToraRepository toraRepository;
 
+    private final Logger logger = LoggerFactory.getLogger(getClass());
     @Autowired
     public NNToraCharacterClassification(final ToraRepository toraRepository) {
         this.toraRepository=toraRepository;
     }
 
-    public void train(List<ComparableImageData> comparableImageDataList) throws Exception {
+    public double train(List<ComparableImageData> comparableImageDataList) throws Exception {
+        logger.info("Build Matrix...");
         Matrix trainMatrix=NNClassifyHelper.buildMatrix(comparableImageDataList, true);
-
+        logger.info("Split Matrix...");
         Matrix[] split = MatrixUtils.split(trainMatrix, crossValidationPercent, 0);
         Matrix dataTrain = split[0];
         Matrix dataCV = split[1];
@@ -60,9 +64,11 @@ public class NNToraCharacterClassification {
         /*for (int i=0;i<matrixXList.size();i++) {
             nn.train(matrixXList.get(i), matrixYList.get(i));
         }*/
+        logger.info("Start Training...");
         nn.train(xTrain,yTrain);
+        logger.info("Done. Save NN...");
         toraRepository.saveNeuralNetwork(NeuralNetworkEnum.TORA_LETTERS, nn);
-        System.out.println("\nTraining time: " + String.format("%.3g", (System.currentTimeMillis() - startTime) / 1000.0) + "s");
+        System.out.println("Done. \nTraining time: " + String.format("%.3g", (System.currentTimeMillis() - startTime) / 1000.0) + "s");
 
         int[] predictedClasses = nn.getPredictedClasses(xTrain);
         int correct = 0;
@@ -82,8 +88,9 @@ public class NNToraCharacterClassification {
                 System.out.println("Classify:"+predictedClasses[i]+" Should be:"+yCV.get(i, 0));
             }
         }
-        System.out.println("Crossvalidation set accuracy: " + String.format("%.3g", (double) correct/predictedClasses.length*100) + "%");
-        //return nn;
+        double crossValidationResult=(double) correct/predictedClasses.length*100;
+        System.out.println("Crossvalidation set accuracy: " + String.format("%.3g", crossValidationResult) + "%");
+        return crossValidationResult;
     }
 
 

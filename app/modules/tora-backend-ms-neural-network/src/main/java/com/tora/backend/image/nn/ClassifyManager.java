@@ -5,10 +5,11 @@ import amten.ml.matrix.Matrix;
 import com.tora.backend.common.CommonMethods;
 import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.local.UserProfileHolder;
+import com.tora.backend.domain.messaging.ClassifyProcessingRequest;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.LetterIndication;
-import com.tora.backend.domain.model.TORAProfile;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
+import com.tora.backend.domain.model.enums.NosachType;
 import com.tora.backend.domain.model.enums.ResponseLetterReasonEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.ImageHolder;
@@ -49,8 +50,12 @@ public class ClassifyManager {
         this.userProfileHolder=userProfileHolder;
     }
 
-    public List<LetterResponse> classify(TORAProfile toraProfile, int psn, ImageHolder imageHolder, List<ComparableImageData> comparableImageDataList) throws Exception {
-        LetterResponseHelper letterResponseHelper = new LetterResponseHelper(imageHolder, psn, toraProfile, comparableImageDataList);
+    public List<LetterResponse> classify(ClassifyProcessingRequest classifyProcessingRequest) throws Exception {
+        int psn=classifyProcessingRequest.getPsn();
+        ImageHolder imageHolder=new ImageHolder(CommonMethods.getBufferedImage(classifyProcessingRequest.getImageBytes()));
+        List<ComparableImageData> comparableImageDataList=classifyProcessingRequest.getComparableImageDataList();
+
+        LetterResponseHelper letterResponseHelper = new LetterResponseHelper(userProfileHolder.getUserProfile().getNosachType(), imageHolder, psn, comparableImageDataList);
         Matrix classifyMatrix = NNClassifyHelper.buildMatrix(comparableImageDataList, false);
 
         // First column contains the classification label. The rest are the indata.
@@ -458,12 +463,12 @@ public class ClassifyManager {
     class LetterResponseHelper {
         private int psn;
         private ImageHolder imageHolder;
-        private TORAProfile toraProfile;
+        private NosachType nosachType;
         private List<ComparableImageData> comparableImageDataList;
-        private LetterResponseHelper(ImageHolder imageHolder, int psn, TORAProfile toraProfile, List<ComparableImageData> comparableImageDataList) {
+        private LetterResponseHelper(NosachType nosachType, ImageHolder imageHolder, int psn, List<ComparableImageData> comparableImageDataList) {
             this.psn=psn;
+            this.nosachType=nosachType;
             this.imageHolder=imageHolder;
-            this.toraProfile=toraProfile;
             this.comparableImageDataList=comparableImageDataList;
         }
         private LetterResponse createLetterResponse(int classifiedCol, int shouldBeCol, double correctChange, ComparableImageData comparableImageData, int xIndex, int yIndent, String letterReasonText, int countLetters, boolean dummyMode) throws Exception {
@@ -473,7 +478,7 @@ public class ClassifyManager {
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             ImageIO.write(comparableImageData.getImage(), "png", bos);
             String comparableImageString = new String(Base64.encodeBase64(bos.toByteArray()));
-            LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(toraProfile.getNosachType(), psn, xIndex+yIndent);
+            LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(nosachType, psn, xIndex+yIndent);
             //LetterPlaceResponse letterPlaceResponse = getLetterPlaceResponse(toraProfile, psn, comparableImageDataList, xIndex, yIndent);
             letterPlaceResponse.setCountLetters(countLetters);
             LetterResponse letterResponse = new LetterResponse.LetterResponseBuilder()
@@ -484,7 +489,7 @@ public class ClassifyManager {
                     .lineNum(comparableImageData.getLineNum())
                     .imageUUID(comparableImageData.getUuid())
                     .encodedLetter(comparableImageString)
-                    .encodedGridWord(NNClassifyHelper.getGridWordImageAsString(comparableImageData, imageHolder, toraProfile.getLetterAvgWidth()))
+                    .encodedGridWord(NNClassifyHelper.getGridWordImageAsString(comparableImageData, imageHolder, userProfileHolder.getUserProfile().getAverageOfLetterWidth()))
                     .letterPlaceResponse(letterPlaceResponse)
                     .responseLetterReasonText(letterReasonText)
                     .letterIndications(null) //כרגע לא צריך
@@ -495,7 +500,7 @@ public class ClassifyManager {
         }
 
         public void updateResponseLetterText(LetterResponse letterResponse, int idxStart, int idxEnd) {
-            String newText=toraDataManager.getSectionText(toraProfile.getNosachType(),psn,idxStart,idxEnd);
+            String newText=toraDataManager.getSectionText(nosachType,psn,idxStart,idxEnd);
             letterResponse.getLetterPlaceResponse().setText(newText);
             letterResponse.getLetterPlaceResponse().setLetterIdxInPasuk(letterResponse.getLetterPlaceResponse().getLetterIdxInPage()-idxStart+1);
         }

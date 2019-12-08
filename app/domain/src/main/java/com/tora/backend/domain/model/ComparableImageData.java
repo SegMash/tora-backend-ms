@@ -1,13 +1,12 @@
 package com.tora.backend.domain.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.Serializable;
+import java.io.*;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,9 +28,11 @@ public class ComparableImageData implements Serializable{
     int itemIdxInPage;
     int psn;
     int lineNum;
-
     List<LetterIndication> letterIndications;
+    @JsonIgnore
     transient BufferedImage image;
+    private byte[] imageBytes;
+
 
     public ComparableImageData() {
         this.uuid= UUID.randomUUID().toString();
@@ -51,11 +52,18 @@ public class ComparableImageData implements Serializable{
     }
 
     public BufferedImage getImage() {
-        return image;
+        return CommonMethods.getBufferedImage(imageBytes);
     }
 
     public void setImage(BufferedImage image) {
         this.image = image;
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try {
+            ImageIO.write(image, "png", bos);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        imageBytes = bos.toByteArray();
     }
 
     public boolean isIgnoreTrain() {
@@ -176,5 +184,9 @@ public class ComparableImageData implements Serializable{
 
     public void setLineNum(int lineNum) {
         this.lineNum = lineNum;
+    }
+
+    public byte[] getImageBytes() {
+        return imageBytes;
     }
 }

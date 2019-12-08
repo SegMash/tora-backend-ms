@@ -75,6 +75,9 @@ public class BoldThinVerticals {
             }
             prevStrip=curruentStrip;
         }
+        if (mapOfSections.size()==0) {
+            mapOfSections.put(0,image.getWidth()-1);
+        }
 
         int maxSectionSize=0;
         int maxSectionStart=0;
@@ -93,7 +96,12 @@ public class BoldThinVerticals {
         if (maxSectionStart>0) {
             subImage1 = image.getSubimage(0, 0, maxSectionStart, image.getHeight());
         }
-        BufferedImage subImage2=image.getSubimage(maxSectionStart,0,(mapOfSections.get(maxSectionStart)-maxSectionStart)+1,image.getHeight());
+        BufferedImage subImage2=null;
+        try {
+            subImage2 = image.getSubimage(maxSectionStart, 0, (mapOfSections.get(maxSectionStart) - maxSectionStart) + 1, image.getHeight());
+        } catch (RuntimeException e) {
+            System.out.println("Check here!");
+        }
         if (mapOfSections.get(maxSectionStart)<image.getWidth()) {
             subImage3 = image.getSubimage(mapOfSections.get(maxSectionStart), 0, image.getWidth() - mapOfSections.get(maxSectionStart), image.getHeight());
         }

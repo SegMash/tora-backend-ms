@@ -1,22 +1,78 @@
 server:
-    port: ${env.server.port}
-    servlet:
-        contextPath: /api/v1
+  port: ${env.server.port}
+  servlet:
+    contextPath: /api/v1
 spring:
-    application:
-        name: tora-backend-ms
-    resources:
-        add-mappings: false
-    mvc:
-      favicon:
-          enabled: false
-    main:
-      banner-mode: "off"
-    servlet:
-      multipart:
-          max-file-size: 1000MB
-          max-request-size: 1000MB
-    jetty:
-      max-http-post-size: 10MB
+  application:
+    name: tora-backend-ms
+  resources:
+    add-mappings: false
+  mvc:
+    favicon:
+      enabled: false
+  main:
+    banner-mode: "off"
+  servlet:
+    multipart:
+      max-file-size: 1000MB
+      max-request-size: 1000MB
+  jetty:
+    max-http-post-size: 10MB
+  cloud:
+    stream:
+      dynamicDestinations: ""
+      integration:
+        message-handler-not-propagated-headers: "amqp_deliveryTag"
+      bindings:
+        ManagerApiOutput:
+          group: ImageProcessQueue
+          destination: ImageProcessing-Exchange
+        ImageProcessingInput:
+          group: ImageProcessQueue
+          destination: ImageProcessing-Exchange
+        ImageProcessingOutput:
+          group: ClassifyProcessQueue
+          destination: ClassifyProcessing-Exchange
+        ClassifyProcessingInput:
+          group: ClassifyProcessQueue
+          destination: ClassifyProcessing-Exchange
+        StatusOutput:
+          destination: Status-Exchange
+        StatusInput:
+          group: StatusQueue
+          destination: Status-Exchange
+        TrainChannelOutput:
+          group: TrainQueue
+          destination: Train-Exchange
+        TrainChannelInput:
+          group: TrainQueue
+          destination: Train-Exchange
+      rabbit:
+        bindings:
+          ManagerApiOutput:
+            producer:
+              exchangeType: topic
+          ImageProcessingInput:
+            consumer:
+              exclusive: false
+              maxConcurrency: 4
+          ImageProcessingOutput:
+            producer:
+              exchangeType: topic
+          ClassifyProcessingInput:
+            consumer:
+              exclusive: false
+          StatusOutput:
+            producer:
+              exchangeType: fanout
+          StatusInput:
+            consumer:
+              exclusive: false
+          TrainChannelOutput:
+            producer:
+              exchangeType: topic
+          TrainChannelInput:
+            consumer:
+              exclusive: false
 app:
-    greeting: Success
+  greeting: Success

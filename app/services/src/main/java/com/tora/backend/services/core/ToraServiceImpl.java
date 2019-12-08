@@ -1,14 +1,15 @@
 package com.tora.backend.services.core;
 
 import com.tora.backend.common.CommonMethods;
+import com.tora.backend.connectors.amqp.api.StatusConnector;
 import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.local.UserProfileHolder;
+import com.tora.backend.domain.messaging.ClassifyProcessingRequest;
+import com.tora.backend.domain.messaging.StatusUpdateRequest;
+import com.tora.backend.domain.messaging.TrainRequest;
+import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.*;
-import com.tora.backend.domain.model.enums.NosachType;
-import com.tora.backend.domain.model.enums.PointEnum;
-import com.tora.backend.domain.model.enums.ResponseLetterReasonEnum;
-import com.tora.backend.domain.model.enums.ToraCharacterType;
-import com.tora.backend.domain.model.image.ImageHolder;
+import com.tora.backend.domain.model.enums.*;
 import com.tora.backend.domain.response.ClassifyResponse;
 import com.tora.backend.domain.response.LetterPlaceResponse;
 import com.tora.backend.domain.response.LetterResponse;
@@ -30,7 +31,6 @@ import org.springframework.stereotype.Service;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.DB_FILES_PATH;
 
@@ -52,6 +52,10 @@ public class ToraServiceImpl implements ToraService {
     private final UserProfileHolder userProfileHolder;
     private final ClassifyHelper classifyHelper;
     private final CorrectChanceHelper correctChanceHelper;
+    private final StatusConnector statusConnector;
+
+    private Map<String,Map<String,StatusUpdateRequest>> imageStatusCache=new HashMap<>();
+    private Map<String,TrainResults> trainStatusCache=new HashMap<>();
 
     @Autowired
     public ToraServiceImpl(final SecurityManagerInt securityManager,
@@ -63,7 +67,8 @@ public class ToraServiceImpl implements ToraService {
                            final ToraRepository toraRepository,
                            final UserProfileHolder userProfileHolder,
                            final ClassifyHelper classifyHelper,
-                           final CorrectChanceHelper correctChanceHelper) {
+                           final CorrectChanceHelper correctChanceHelper,
+                           final StatusConnector statusConnector) {
         this.securityManager=securityManager;
         this.toraDataManager=toraDataManager;
         this.thresholdProcessing=thresholdProcessing;
@@ -74,9 +79,10 @@ public class ToraServiceImpl implements ToraService {
         this.userProfileHolder=userProfileHolder;
         this.classifyHelper=classifyHelper;
         this.correctChanceHelper=correctChanceHelper;
+        this.statusConnector=statusConnector;
     }
 
-    private String getTenant() {
+    private String getUser() {
         return securityManager.getUserName();
     }
 
@@ -105,35 +111,42 @@ public class ToraServiceImpl implements ToraService {
         //image=imageProcessing.removeTags(image);
 
         List<ComparableImageData> comparableImageDataList=imageProcessing.getComparableLetters(image,currentPage,false, false);
-        toraRepository.saveTORAProfile(toraProfile);
+        //toraRepository.saveTORAProfile(toraProfile);
         UploadResponse uploadResponse=new UploadResponse(psn,comparableImageDataList,currentPage.getNumOfLetters(),threshold);
         logger.info("Save Page "+currentPage.getPageIndex()+" Should has: "+currentPage.getNumOfLetters()+" Letters");
         //Note: in case of "doClassify" - no need to save images into DB.
-        ImageHolder imageHolder=new ImageHolder(image);
-        toraRepository.saveImage(psn, imageHolder,doClassify);
-        toraRepository.saveUploadResponse(uploadResponse,psn);
-        if (doClassify) {
-            this.classifyPage(psn, comparableImageDataList);
+        //ImageHolder imageHolder=new ImageHolder(image);
+        //toraRepository.saveImage(psn, imageHolder,doClassify);
+        if (!doClassify) { //לשמור מידע לאימון עתידי
+            toraRepository.saveUploadResponse(uploadResponse,psn);
         }
+        /*if (doClassify) {
+            this.classifyPage(psn, comparableImageDataList);
+        }*/
         return uploadResponse;
     }
 
     @Override
-    public void trainPages(List<String> lettersList, int maxPerLetter, List<Integer> excludePages, List<Integer> includePages) {
-        TORAProfile toraProfile=toraRepository.getTORAProfile();
+    public void trainPages(TrainRequest trainRequest) {
+        //TORAProfile toraProfile=toraRepository.getTORAProfile();
         logger.info("Training...");
         try {
-
-            if (lettersList==null) {
-                List<ComparableImageData> comparableImageDataList=getComparableImageDataList(toraProfile, maxPerLetter,excludePages, includePages);
-                nnToraCharacterClassification.train(comparableImageDataList);
-                //nnToraCharacterClassification.trainHeKuf(comparableImageDataList);
+            List<ComparableImageData> comparableImageDataList=getComparableImageDataList(Integer.MAX_VALUE,null, trainRequest.getIncludePages());
+            double crossValidationResult=nnToraCharacterClassification.train(comparableImageDataList);
+            if (crossValidationResult==100) {
+                this.publishTrainStatus(new TrainResults(
+                        trainRequest.getIncludePages(),
+                        TrainStatusEnum.TRAIN_SUCESS, crossValidationResult));
             } else {
-                //TODO
+                this.publishTrainStatus(new TrainResults(
+                        trainRequest.getIncludePages(),
+                        TrainStatusEnum.TRAIN_FAILED, crossValidationResult));
             }
+                //nnToraCharacterClassification.trainHeKuf(comparableImageDataList);
+
             //Calculate Statistics
-            updateAvgPointsStatistics(toraProfile);
-            toraRepository.saveTORAProfile(toraProfile);
+            //updateAvgPointsStatistics(toraProfile);
+            //toraRepository.saveTORAProfile(toraProfile);
             logger.info("Done Training. Check Results.");
         } catch (Exception e) {
             e.printStackTrace();
@@ -142,45 +155,26 @@ public class ToraServiceImpl implements ToraService {
     }
 
     @Override
-    public List<ClassifyResponse> classifyPages(List<Integer> psnList, boolean fetchOnly) {
-        //TODO - remove this
-        int[] trainPages=new int[] {1,3,4,7,11,13,14,15,17,20,26,29,36,39,40,47,57,211,213,214,217,218,222};
-        List<Integer> pagesList = Arrays.stream(trainPages).boxed().collect(Collectors.toList());
-        List<ClassifyResponse> classifyResponseList=new LinkedList<>();
+    public List<ClassifyResponse> getClassifyResults(List<Integer> psnList) {
+        List<ClassifyResponse> classifyResponseList = new ArrayList<>();
         for (int psn : psnList) {
-            if (pagesList.contains(psn)) {
-                continue;
-            }
-            //if (!CommonMethods.isEmpty(uploadResponse.getListOfLetters()) && CommonMethods.isEmpty(uploadResponse.getLetterResponses())) {
-            ClassifyResponse classifyResponse;
-            if (fetchOnly) {
-                classifyResponse=toraRepository.getClassifyResponse(psn);
-            } else {
-                logger.info(String.format("Classify page %d...",psn));
-                UploadResponse uploadResponse = toraRepository.getUploadResponse(psn);
-                if (uploadResponse==null) {
-                    //throw new RuntimeException("Missing image data file");
-                    continue;
-                }
-                classifyResponse=classifyPage(psn, uploadResponse.getListOfLetters());
-            }
-            if (classifyResponse!=null && !CommonMethods.isEmpty(classifyResponse.getRestResponse())) {
+            ClassifyResponse classifyResponse=toraRepository.getClassifyResponse(psn);
+            if (classifyResponse!=null) {
                 classifyResponseList.add(classifyResponse);
             }
         }
         return classifyResponseList;
     }
 
-
-    public ClassifyResponse classifyPage(int psn, List<ComparableImageData> comparableImageDataList) {
-        TORAProfile toraProfile=toraRepository.getTORAProfile();
-        userProfileHolder.setNosachType(toraProfile.getNosachType());
+    public void classifyPage(ClassifyProcessingRequest classifyProcessingRequest) {
+        //TORAProfile toraProfile=toraRepository.getTORAProfile();
+        //userProfileHolder.setNosachType(toraProfile.getNosachType());
         logger.info("Classify...");
         try {
-            ImageHolder imageHolder=toraRepository.getImage(psn);
+            //ImageHolder imageHolder=new ImageHolder(CommonMethods.getBufferedImage(classifyProcessingRequest.getImageBytes()));
             List<LetterResponse> pageLetterResponses=null;
             //pageLetterResponses=nnClassifyManager.classifyHeQuf(toraProfile, psn, image, comparableImageDataList);
-            pageLetterResponses = nnClassifyManager.classify(toraProfile, psn, imageHolder, comparableImageDataList);
+            pageLetterResponses = nnClassifyManager.classify(classifyProcessingRequest);
             toraDataManager.printResults(pageLetterResponses);
             List<LetterResponse> newLetterResponses=new ArrayList<>();
             for (LetterResponse letterResponse : pageLetterResponses) {
@@ -202,11 +196,11 @@ public class ToraServiceImpl implements ToraService {
             }
 
             logger.info("Done Classify. Check Results.");
+            int psn=classifyProcessingRequest.getPsn();
             ClassifyResponse classifyResponse=new ClassifyResponse(psn);
             classifyResponse.setLetterResponses(newLetterResponses);
-            classifyResponse.setPagePrefix(toraDataManager.getPagePrefix(toraProfile.getNosachType(),psn));
+            classifyResponse.setPagePrefix(toraDataManager.getPagePrefix(userProfileHolder.getUserProfile().getNosachType(),psn));
             toraRepository.saveClassifyResponse(psn,classifyResponse);
-            return classifyResponse;
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException(e);
@@ -216,7 +210,7 @@ public class ToraServiceImpl implements ToraService {
     @Override
     public List<LetterImageInfo> getLetters(Integer letterId, Integer letterCount, List<Integer> excludePages) {
         TORAProfile toraProfile=toraRepository.getTORAProfile();
-        String pagePath=String.format("%s/%s",DB_FILES_PATH,getTenant());
+        String pagePath=String.format("%s/%s",DB_FILES_PATH,getUser());
         File path=new File(pagePath);
         List<LetterImageInfo> lettersList=new LinkedList<>();
         int letterCounter=0;
@@ -224,7 +218,7 @@ public class ToraServiceImpl implements ToraService {
             if (file.getName().startsWith("classify_")) {
                 System.out.println(file.getName());
                 Integer psn=Integer.parseInt(file.getName().replaceFirst("classify_(.*).obj","$1"));
-                if (excludePages.contains(psn)) {
+                if (excludePages!=null && excludePages.contains(psn)) {
                     continue;
                 }
                 List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn).getListOfLetters();
@@ -250,17 +244,17 @@ public class ToraServiceImpl implements ToraService {
 
 
 
-    private List<ComparableImageData> getComparableImageDataList(TORAProfile toraProfile, Integer letterCount, List<Integer> excludePages, List<Integer> includePages) {
+    private List<ComparableImageData> getComparableImageDataList(Integer letterCount, List<Integer> excludePages, List<Integer> includePages) {
         String filePrefix="upload";
         List<ComparableImageData> allComparableImageDataList=new LinkedList<>();
         Map<String,List<ComparableImageData>> mapHelper=new HashMap<>();
-        String pagePath=String.format("%s/%s",DB_FILES_PATH,getTenant());
+        String pagePath=String.format("%s/%s",DB_FILES_PATH,getUser());
         File path=new File(pagePath);
         for (File file : path.listFiles()) {
             if (file.getName().startsWith(filePrefix+"_")) {
                 System.out.println(file.getName());
                 Integer psn=Integer.parseInt(file.getName().replaceFirst(filePrefix+"_(.*).obj","$1"));
-                if (excludePages.contains(psn)) {
+                if (excludePages!=null && excludePages.contains(psn)) {
                     continue;
                 }
                 if (!includePages.contains(psn)) {
@@ -281,7 +275,7 @@ public class ToraServiceImpl implements ToraService {
                             }
                         }
                         comparableImageDataListHelper.add(comparableImageData);
-                        addIntoStatisticsMap(toraProfile, comparableImageData);
+                        //addIntoStatisticsMap(toraProfile, comparableImageData);
                     }
                 }
 
@@ -346,7 +340,7 @@ public class ToraServiceImpl implements ToraService {
     @Override
     public Map<String,List<LetterImageInfo>> getLetters(Integer letterCount, List<Integer> excludePages, List<Integer> includePages) {
         TORAProfile toraProfile=toraRepository.getTORAProfile();
-        String pagePath=String.format("%s/%s",DB_FILES_PATH,getTenant());
+        String pagePath=String.format("%s/%s",DB_FILES_PATH,getUser());
         File path=new File(pagePath);
         Map<String,List<LetterImageInfo>> lettersMap=new HashMap<>();
         for (File file : path.listFiles()) {
@@ -390,17 +384,65 @@ public class ToraServiceImpl implements ToraService {
     @Override
     public List<LetterImageInfo> getLetters(Integer psn) {
         List<LetterImageInfo> lettersList=new LinkedList<>();
-        TORAProfile toraProfile=toraRepository.getTORAProfile();
+        //TORAProfile toraProfile=toraRepository.getTORAProfile();
         List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn).getListOfLetters();
         for (ComparableImageData comparableImageData : comparableImageDataList) {
             LetterImageInfo letterImageInfo = new LetterImageInfo();
             letterImageInfo.setImage(comparableImageData.getImage());
             letterImageInfo.setUuid(comparableImageData.getUuid());
             letterImageInfo.setToraCharacterType(comparableImageData.getRepresentCharacter());
-            LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(toraProfile.getNosachType(), comparableImageData.getPsn(), comparableImageData.getItemIdxInPage());
+            //TODO - Nosach should come from user input
+            LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(NosachType.TEMAN, comparableImageData.getPsn(), comparableImageData.getItemIdxInPage());
             letterImageInfo.setLetterPlaceResponse(letterPlaceResponse);
             lettersList.add(letterImageInfo);
         }
         return lettersList;
+    }
+
+    @Override
+    public void handleUpdateStatus(StatusUpdateRequest statusUpdateRequest) {
+        String user=getUser();
+        Map<String,StatusUpdateRequest> userImagesStatus;
+        if (!CommonMethods.isEmpty(imageStatusCache.get(user))) {
+            userImagesStatus=imageStatusCache.get(user);
+        } else {
+            userImagesStatus=new HashMap<>();
+        }
+        userImagesStatus.put(
+                getStatusKey(statusUpdateRequest.getPsn(),statusUpdateRequest.getNosachType()),
+                statusUpdateRequest);
+        imageStatusCache.put(user,userImagesStatus);
+    }
+
+    @Override
+    public void handleTrainStatus(TrainResults trainResults) {
+        String user=getUser();
+        trainStatusCache.put(user,trainResults);
+    }
+
+    @Override
+    public void publishStatus(StatusUpdateRequest statusUpdateRequest) {
+        statusConnector.publish(statusUpdateRequest);
+    }
+
+    @Override
+    public void publishTrainStatus(TrainResults trainResults) {
+        statusConnector.publish(trainResults);
+    }
+
+    @Override
+    public Map<String, StatusUpdateRequest> getUserImagesStatus() {
+        return imageStatusCache.get(getUser());
+    }
+
+    @Override
+    public TrainResults getUserTrainResult() {
+        return trainStatusCache.get(getUser());
+    }
+
+
+    private String getStatusKey(int psn, NosachType nosachType) {
+        String key=String.format("%d#%s",psn,nosachType.toString());
+        return key;
     }
 }

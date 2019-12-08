@@ -30,7 +30,7 @@ public class ClassifyApiEndpoint implements ClassifyApiDelegate {
 
     @Override
     public ResponseEntity<UploadViewCollection> classifyPages(PagesCollection pages) {
-        List<ClassifyResponse> classifyResponseList=toraService.classifyPages(pages.getPages(),pages.isFetchOnly());
+        List<ClassifyResponse> classifyResponseList=toraService.getClassifyResults(pages.getPages());
         UploadViewCollection uploadViewResponses=new UploadViewCollection();
         for (ClassifyResponse classifyResponse : classifyResponseList) {
             UploadViewResponse uploadViewResponse = RestMappers.mapClassifyResponseToUploadViewResponse(classifyResponse);

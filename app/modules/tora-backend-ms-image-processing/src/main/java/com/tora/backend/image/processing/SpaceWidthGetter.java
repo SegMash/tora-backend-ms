@@ -86,7 +86,7 @@ public class SpaceWidthGetter {
         }
         numOfLinesForWordCounting/=2;
         int minSpaceBetweenWords=CommonMethods.findIndexOfMinWordSpace(sortedMap,expectedNumOfWordsInPage, numOfLinesForWordCounting, image.getWidth());
-        System.out.println("Minimum Space Between Word:"+minSpaceBetweenWords);
+        //System.out.println("Minimum Space Between Word:"+minSpaceBetweenWords);
         userProfileHolder.setMinSpaceBetweenWords(minSpaceBetweenWords);
     }
 }

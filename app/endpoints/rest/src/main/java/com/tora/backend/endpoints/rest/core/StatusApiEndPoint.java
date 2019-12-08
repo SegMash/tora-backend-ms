@@ -1,0 +1,116 @@
+package com.tora.backend.endpoints.rest.core;
+
+import com.tora.backend.domain.messaging.StatusUpdateRequest;
+import com.tora.backend.domain.messaging.TrainResults;
+import com.tora.backend.domain.model.enums.TrainStatusEnum;
+import com.tora.backend.endpoints.rest.api.interfaces.StatusApiDelegate;
+import com.tora.backend.endpoints.rest.api.model.ActionStatus;
+import com.tora.backend.endpoints.rest.api.model.TrainStatus;
+import com.tora.backend.endpoints.rest.api.model.UploadStatusCollection;
+import com.tora.backend.endpoints.rest.api.model.UploadStatusResponse;
+import com.tora.backend.services.api.ToraService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+
+/**
+ * Created by SEGEVM on 12/5/2019.
+ */
+@Service
+public class StatusApiEndPoint implements StatusApiDelegate {
+    private final ToraService toraService;
+    private final int SLEEP_TIME_IN_MILLISECONDS=1000;
+
+    public StatusApiEndPoint(final ToraService toraService) {
+        this.toraService=toraService;
+    }
+
+
+    private int getPsn(String key) {
+        int psn=Integer.parseInt(key.split("#")[0]);
+        return psn;
+    }
+
+    @Override
+    public ResponseEntity<TrainStatus> getTrainStatus(Boolean wait) {
+        TrainStatus trainStatus;
+        do {
+            trainStatus=getTrainStatus();
+            try {
+                Thread.sleep(SLEEP_TIME_IN_MILLISECONDS);
+            } catch (InterruptedException e) {
+                return new ResponseEntity<TrainStatus>(trainStatus, HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } while (wait && trainStatus!=null && trainStatus.getTrainStatusCode().equals(TrainStatusEnum.TRAIN_IN_PROC.name()));
+        return new ResponseEntity<TrainStatus>(trainStatus, HttpStatus.OK);
+    }
+
+    @Override
+    public ResponseEntity<ActionStatus> getUploadStatus(Boolean wait) {
+        ActionStatus actionStatus;
+        do {
+            actionStatus=getActionStatus();
+            try {
+                Thread.sleep(SLEEP_TIME_IN_MILLISECONDS);
+            } catch (InterruptedException e) {
+                return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } while (wait && actionStatus.getInProcessPages()>0);
+        return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.OK);
+    }
+
+    private ActionStatus getActionStatus() {
+        Map<String,StatusUpdateRequest> userStatuses=toraService.getUserImagesStatus();
+        ActionStatus actionStatus=new ActionStatus();
+        if (userStatuses==null) {
+            return actionStatus;
+        }
+        UploadStatusCollection uploadStatusCollection=new UploadStatusCollection();
+        int numOfDone=0;
+        int numOfFailed=0;
+        int numOfInProc=0;
+        for (String key : userStatuses.keySet()) {
+            switch (userStatuses.get(key).getImageStatusEnum()) {
+                case PAGE_CLASSIFIED:
+                case PAGE_PROCESSED_READY_FOR_TRAIN:
+                    numOfDone++;
+                    break;
+                case PAGE_PROCESSED_FAIL:
+                case PAGE_CLASSIFIED_FAIL:
+                case PAGE_PROCESSED_FAILED_FOR_TRAIN:
+                    numOfFailed++;
+                    break;
+                case PAGE_PROCESSED_PRE_CLASSIFIED:
+                case PAGE_LOADED_PRE_PROCESSED:
+                case PAGE_NOT_LOADED:
+                    numOfInProc++;
+            }
+            UploadStatusResponse uploadStatusResponse=new UploadStatusResponse();
+            uploadStatusResponse.setPsn(getPsn(key));
+            uploadStatusResponse.setPageStatusCode(userStatuses.get(key).getImageStatusEnum().name());
+            uploadStatusResponse.setPageStatusDescription(userStatuses.get(key).getImageStatusEnum().toString());
+            uploadStatusResponse.setAverageLetterWidth(userStatuses.get(key).getAvgLetterWidth());
+            uploadStatusResponse.setMaxLetterHeight(userStatuses.get(key).getMaxLetterHeight());
+            uploadStatusCollection.add(uploadStatusResponse);
+        }
+        actionStatus.setDoneProcessPages(numOfDone);
+        actionStatus.setFailedProcessPages(numOfFailed);
+        actionStatus.setInProcessPages(numOfInProc);
+        actionStatus.setUploads(uploadStatusCollection);
+        return actionStatus;
+    }
+
+    private TrainStatus getTrainStatus() {
+        TrainResults trainResults=toraService.getUserTrainResult();
+        if (trainResults==null) {
+            return null;
+        }
+        TrainStatus trainStatus=new TrainStatus();
+        trainStatus.setTrainStatusCode(trainResults.getTrainStatusEnum().name());
+        trainStatus.setTrainStatusMessage(trainResults.getTrainStatusEnum().toString());
+        trainStatus.setCrossValidation(trainResults.getCrossValidationResult());
+        return trainStatus;
+    }
+}

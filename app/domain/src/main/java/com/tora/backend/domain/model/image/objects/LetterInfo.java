@@ -19,6 +19,7 @@ public class LetterInfo implements Serializable{
     public ToraCharacterType toraCharacterType;
     public int letterIdxInPage;
 
+    public LetterInfo() {}
     public LetterInfo(int number, int right, int left, int top, int bottom) {
         this.number = number;
         this.right = right;

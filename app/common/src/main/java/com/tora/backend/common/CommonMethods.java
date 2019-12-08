@@ -1,6 +1,11 @@
 package com.tora.backend.common;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Created by SEGEVM on 7/17/2019.
@@ -18,5 +23,21 @@ public class CommonMethods {
             return false;
         }
         return true;
+    }
+
+    public static boolean isEmpty(Map map) {
+        if (map!=null && map.size()>0) {
+            return false;
+        }
+        return true;
+    }
+
+    public static BufferedImage getBufferedImage(byte[] imageBytes) {
+        ByteArrayInputStream bais = new ByteArrayInputStream(imageBytes);
+        try {
+            return ImageIO.read(bais);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

@@ -65,7 +65,7 @@ public class CommonMethods {
                 i++;
             }
         }
-        System.out.println(String.format("Count %d words. Should be %d words",sumWords,expectedNumOfWordsInPage));
+        //System.out.println(String.format("Count %d words. Should be %d words",sumWords,expectedNumOfWordsInPage));
         return arrKeys[i+1];
     }
 
@@ -90,6 +90,4 @@ public class CommonMethods {
         }
         return i;
     }
-
-
 }

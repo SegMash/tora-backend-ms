@@ -25,6 +25,7 @@ public class Grid implements Serializable, Cloneable{
     public Map<Integer,List<LetterIndication>> mapLetterNumToLetterIndication;
     public Map<Integer,Point> mapLetterToFirstPoint;
 
+    public Grid() {}
     public Grid(int xLeft, int xRight, int yTop, int yBottom) {
         this.xLeft = xLeft;
         this.xRight = xRight;

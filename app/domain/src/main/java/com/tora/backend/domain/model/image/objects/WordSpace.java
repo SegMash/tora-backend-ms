@@ -13,6 +13,7 @@ public class WordSpace implements Serializable{
     public int width;
     public int height;
 
+    public WordSpace() {}
     public WordSpace(int lineNumber, int spaceNumberInLine, int xLeft, int yTop, int width, int height) {
         this.lineNumber = lineNumber;
         this.spaceNumberInLine = spaceNumberInLine;

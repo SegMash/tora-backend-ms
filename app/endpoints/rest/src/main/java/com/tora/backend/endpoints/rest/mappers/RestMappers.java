@@ -18,8 +18,6 @@ import java.util.List;
  * Created by SEGEVM on 8/4/2019.
  */
 public class RestMappers {
-
-
     public static UploadViewResponse mapUploadResponseToUploadViewResponse(UploadResponse uploadResponse) {
         UploadViewResponse uploadViewResponse=new UploadViewResponse();
         uploadViewResponse.setPsn(uploadResponse.getPsn());

@@ -1,13 +1,15 @@
 package com.tora.backend.endpoints.rest.core;
 
+import com.tora.backend.connectors.amqp.api.ImageProcessingConnector;
+import com.tora.backend.domain.local.UserProfile;
 import com.tora.backend.domain.local.UserProfileHolder;
+import com.tora.backend.domain.messaging.ImageProcessingRequest;
+import com.tora.backend.domain.messaging.StatusUpdateRequest;
+import com.tora.backend.domain.model.enums.ImageStatusEnum;
 import com.tora.backend.domain.model.enums.NosachType;
-import com.tora.backend.domain.response.UploadResponse;
 import com.tora.backend.endpoints.rest.ImageBackgroundHelper;
 import com.tora.backend.endpoints.rest.api.interfaces.MassImagesApiDelegate;
 import com.tora.backend.endpoints.rest.api.model.UploadViewCollection;
-import com.tora.backend.endpoints.rest.api.model.UploadViewResponse;
-import com.tora.backend.endpoints.rest.mappers.RestMappers;
 import com.tora.backend.security.api.SecurityManagerInt;
 import com.tora.backend.services.api.ToraService;
 import org.apache.tomcat.util.http.fileupload.IOUtils;
@@ -19,14 +21,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Enumeration;
 import java.util.UUID;
-import java.util.concurrent.Callable;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -40,35 +40,21 @@ public class MassImagesApiEndpoint implements MassImagesApiDelegate {
     private final ImageBackgroundHelper imageBackgroundHelper;
     private final ToraService toraService;
     private final SecurityManagerInt securityManager;
+    private final ImageProcessingConnector imageProcessingConnector;
 
     @Autowired
     public MassImagesApiEndpoint(final ToraService toraService,
                                  final ImageBackgroundHelper imageBackgroundHelper,
                                  final UserProfileHolder userProfileHolder,
-                                 final SecurityManagerInt securityManager) {
+                                 final SecurityManagerInt securityManager,
+                                 final ImageProcessingConnector imageProcessingConnector) {
         this.toraService = toraService;
         this.imageBackgroundHelper = imageBackgroundHelper;
         this.userProfileHolder=userProfileHolder;
         this.securityManager=securityManager;
+        this.imageProcessingConnector=imageProcessingConnector;
     }
 
-
-    @Override
-    public ResponseEntity<UploadViewCollection> getStatus(String processId) {
-        float f;
-        while (true) {
-            f=imageBackgroundHelper.getStatusOfAll(processId);
-            logger.info("Process Status: "+f);
-            if (f==1) {
-                break;
-            }
-            try {
-                Thread.sleep(10000);
-            } catch (InterruptedException e) {
-            }
-        }
-        return new ResponseEntity<UploadViewCollection>(imageBackgroundHelper.getAllResponse(), HttpStatus.OK);
-    }
 
     @Override
     public ResponseEntity<UploadViewCollection> uploadZip(String nosach, Integer processId, Boolean debug, Boolean classify, Integer imageWidth, Integer imageHeight, Integer threshold, Float commonFactor, Integer dirtySize, MultipartFile zip) {
@@ -101,7 +87,7 @@ public class MassImagesApiEndpoint implements MassImagesApiDelegate {
         UploadViewCollection uploadViewCollection = new UploadViewCollection();
         if (zip!=null) {
             final String userName=securityManager.getUserName();
-            final UserProfileHolder.UserProfile userProfile=userProfileHolder.getUserProfile();
+            final UserProfile userProfile=userProfileHolder.getUserProfile();
             File zipTemp;
             try {
                 zipTemp = File.createTempFile(UUID.randomUUID().toString(), "temp");
@@ -115,17 +101,11 @@ public class MassImagesApiEndpoint implements MassImagesApiDelegate {
                     logger.info(entry.getName());
                     String name=entry.getName();
                     int psn=Integer.parseInt(name.substring(0,name.indexOf(".")));
-                    BufferedImage pageImage = ImageIO.read(zipFile.getInputStream(entry));
-                    Callable<UploadViewResponse> callableTask = () -> {
-                        securityManager.setUserName(userName);
-                        userProfileHolder.setUserProfile((UserProfileHolder.UserProfile)userProfile.clone());
-                        UploadResponse uploadResponse = toraService.uploadImage(NosachType.valueOf(nosach), pageImage, psn, threshold, doClassify);
-                        UploadViewResponse uploadViewResponse = RestMappers.mapUploadResponseToUploadViewResponse(uploadResponse);
-                        uploadViewResponse.setImageWidth(userProfileHolder.getUserProfile().getAverageOfLetterWidth());
-                        uploadViewResponse.setImageHeight(userProfileHolder.getUserProfile().getMaxOfLetterHeight());
-                        return uploadViewResponse;
-                    };
-                    imageBackgroundHelper.submitCallable(""+psn,callableTask);
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    IOUtils.copy(zipFile.getInputStream(entry), bos);
+                    ImageProcessingRequest imageProcessingRequest=new ImageProcessingRequest(userProfile, NosachType.valueOf(nosach),bos.toByteArray(),psn,threshold,doClassify);
+                    imageProcessingConnector.publish(imageProcessingRequest);
+                    toraService.publishStatus(new StatusUpdateRequest(NosachType.valueOf(nosach),psn, 0, 0, ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
                 }
             } catch (IOException e) {
                 e.printStackTrace();

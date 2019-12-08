@@ -55,6 +55,7 @@ public class RotateProcessing {
             int estimateLines=numOfLines/num+1;
             float t=fineRotateImage(subImage, estimateLines);
             //System.out.println("t="+t);
+            logger.info(String.format("Rotate Image with angle: %f",t));
             BufferedImage subRotatedImage=doRotate(subImage,t);
             fixImageAfterRotate(subImage,subRotatedImage,t);
             //need to fill blacks after rotate

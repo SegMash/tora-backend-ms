@@ -28,6 +28,36 @@ securityDefinitions:
 security:
   - UserSecurity: []
 paths:
+  /status/train:
+    get:
+      summary: .
+      description: .
+      operationId: getTrainStatus
+      parameters:
+        - name: wait
+          in: query
+          description: wait for all OK or FAILED
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/TrainStatus'
+  /status/uploads:
+    get:
+      summary: .
+      description: .
+      operationId: getUploadStatus
+      parameters:
+        - name: wait
+          in: query
+          description: wait for all OK or FAILED
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ActionStatus'
   /mass-images:
     post:
       summary: Upload a certified zip of TORA pages.
@@ -94,22 +124,6 @@ paths:
           required: false
           type: file
           x-mimetype: application/zip
-      responses:
-        '200':
-          description: OK
-          schema:
-            $ref: '#/definitions/UploadViewCollection'
-  /mass-images/{processId}:
-    get:
-      summary: .
-      description: .
-      operationId: getStatus
-      parameters:
-        - name: processId
-          in: path
-          required: true
-          description: process id to check
-          type: string
       responses:
         '200':
           description: OK
@@ -317,10 +331,54 @@ definitions:
           items:
             type: integer
             format: int32
+  TrainStatus:
+    type: object
+    properties:
+      trainStatusCode:
+        type: string
+      trainStatusMessage:
+        type: string
+      crossValidation:
+        type: number
+        format: double
+  ActionStatus:
+    type: object
+    properties:
+      inProcessPages:
+        type: integer
+        format: int32
+      doneProcessPages:
+        type: integer
+        format: int32
+      failedProcessPages:
+        type: integer
+        format: int32
+      uploads:
+        $ref: '#/definitions/UploadStatusCollection'
+  UploadStatusCollection:
+    type: array
+    items:
+      $ref: '#/definitions/UploadStatusResponse'
   UploadViewCollection:
     type: array
     items:
       $ref: '#/definitions/UploadViewResponse'
+  UploadStatusResponse:
+    type: object
+    properties:
+      psn:
+        type: integer
+        format: int32
+      pageStatusCode:
+          type: string
+      pageStatusDescription:
+          type: string
+      averageLetterWidth:
+        type: integer
+        format: int32
+      maxLetterHeight:
+        type: integer
+        format: int32
   UploadViewResponse:
     type: object
     properties:

@@ -1,7 +1,13 @@
 package com.tora.backend.domain.response;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.model.ComparableImageData;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.Serializable;
 import java.util.List;
 
@@ -13,6 +19,9 @@ public class UploadResponse implements Serializable {
     List<ComparableImageData> listOfLetters;
     int threshold;
     int psn;
+    @JsonIgnore
+    BufferedImage image;
+    byte[] imageBytes;
 
 
 
@@ -53,6 +62,25 @@ public class UploadResponse implements Serializable {
 
     public void setPsn(int psn) {
         this.psn = psn;
+    }
+
+    public byte[] getImageBytes() {
+        return imageBytes;
+    }
+
+    public BufferedImage getImage() {
+        return CommonMethods.getBufferedImage(imageBytes);
+    }
+
+    public void setImage(BufferedImage image) {
+        this.image = image;
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try {
+            ImageIO.write(image, "png", bos);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        imageBytes = bos.toByteArray();
     }
 
     public String getRestResponse() {

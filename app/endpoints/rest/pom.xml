@@ -35,6 +35,11 @@
             <artifactId>tora-backend-ms-common</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.tora.backend</groupId>
+            <artifactId>tora-backend-ms-amqp</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
     <build>
         <plugins>

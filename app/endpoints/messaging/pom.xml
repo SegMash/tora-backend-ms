@@ -7,4 +7,27 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
     <artifactId>tora-backend-ms-endpoints-messaging</artifactId>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-messaging</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-stream</artifactId>
+            <version>2.0.0.RELEASE</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-stream-rabbit</artifactId>
+            <version>2.0.0.RELEASE</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tora.backend</groupId>
+            <artifactId>tora-backend-ms-amqp</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
 </project>

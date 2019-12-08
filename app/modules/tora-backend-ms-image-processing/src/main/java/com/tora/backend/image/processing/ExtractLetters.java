@@ -199,9 +199,6 @@ public class ExtractLetters {
                 calculateLettersBordersInGrid(grid);
 
                 mergeLetterIndications(grid);
-                if (wordSpace.lineNumber==32 && wordSpace.spaceNumberInLine==1) {
-                    logger.info(userProfileHolder.getUserProfile().toString());
-                }
                 if (line.lineNumber!=wordSpace.lineNumber) {
                     lineList.add(line); //add previous line and create new line
                     prevLine=line;

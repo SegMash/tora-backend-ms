@@ -69,7 +69,7 @@ public class LineSeperatorTest {
 
     @Test
     public void testLines() throws Exception {
-        for (int i=103;i<=103;i++) {
+        for (int i=2;i<=2;i++) {
         //for (int i=1;i<=16;i++) {
             /*if (i==13) {
                 continue;
@@ -116,18 +116,18 @@ public class LineSeperatorTest {
         System.out.println(String.format("Average: %d",avgLine));
 
         for (int line : lines) {
-            //g.drawLine(0, line-4, image.getWidth(), line-4);
-            //g.drawLine(0, line-3, image.getWidth(), line-3);
-            //g.drawLine(0, line-2, image.getWidth(), line-2);
+            g.drawLine(0, line-4, image.getWidth(), line-4);
+            g.drawLine(0, line-3, image.getWidth(), line-3);
+            g.drawLine(0, line-2, image.getWidth(), line-2);
             g.drawLine(0, line-1, image.getWidth(), line-1);
             g.drawLine(0, line, image.getWidth(), line);
             System.out.println(line);
             g.drawLine(0, line+1, image.getWidth(), line+1);
-            //g.drawLine(0, line+2, image.getWidth(), line+2);
-            //g.drawLine(0, line+3, image.getWidth(), line+3);
-            //g.drawLine(0, line+4, image.getWidth(), line+4);
+            g.drawLine(0, line+2, image.getWidth(), line+2);
+            g.drawLine(0, line+3, image.getWidth(), line+3);
+            g.drawLine(0, line+4, image.getWidth(), line+4);
         }
-        g.drawLine(0, 3819, image.getWidth(), 3819);
+        //g.drawLine(0, 3819, image.getWidth(), 3819);
     }
 
 
