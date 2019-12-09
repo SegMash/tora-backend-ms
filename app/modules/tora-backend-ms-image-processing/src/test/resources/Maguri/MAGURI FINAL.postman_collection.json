@@ -1,0 +1,610 @@
+{
+	"info": {
+		"_postman_id": "dd97cb8b-ebae-454a-8d2e-41dce74ade82",
+		"name": "MAGURI FINAL",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Upload Image 1",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/1.jpg"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "psn",
+							"value": "1",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "59",
+							"type": "text",
+							"disabled": true
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "136",
+							"type": "text",
+							"disabled": true
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/v1/images",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Statuse 1",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8000/api/v1/status/uploads?wait=true",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"uploads"
+					],
+					"query": [
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload training set zip",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_Train.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "false",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Upload For Train Statuses",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8000/api/v1/status/uploads?wait=false",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"uploads"
+					],
+					"query": [
+						{
+							"key": "wait",
+							"value": "false"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Train Images",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{ \"excludePages\" : [],\n  \"includePages\" : [1,3,4,7,11,13,14,15,17,20,26,29,36,39,40,47,57,211,213,214,217,218,222],\n  \"maxPerLetter\" : 100000\n}"
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/train",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"train"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Train Status",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8000/api/v1/status/train?wait=true",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"train"
+					],
+					"query": [
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip 1-226",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_Not_Train.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Statuses",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8000/api/v1/status/uploads?wait=true",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"uploads"
+					],
+					"query": [
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip SRAK check",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll_SRAK_CHECK.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:8000/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Statuses",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8000/api/v1/status/uploads?wait=true",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"uploads"
+					],
+					"query": [
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"id": "d7c3c11b-88d7-42ff-824e-0ffc8d50332b",
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"id": "40f2c291-7e74-4b6f-9c84-557ecf521814",
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"id": "632855f5-f00c-4cfe-98d6-018d36b32e9d",
+			"key": "THRESHOLD",
+			"value": "60",
+			"type": "string"
+		},
+		{
+			"id": "d4fa3197-48e5-40a0-9faf-4f360b2372d4",
+			"key": "MAX_HEIGHT",
+			"value": "136",
+			"type": "string"
+		},
+		{
+			"id": "b75121aa-6761-4043-b8a7-9195d971d557",
+			"key": "WIDTH",
+			"value": "59",
+			"type": "string"
+		},
+		{
+			"id": "6024b890-71a9-4034-a597-f029da16a95b",
+			"key": "DIRTY_SIZE",
+			"value": "160",
+			"type": "string"
+		},
+		{
+			"id": "166ad3e2-5143-4e27-9261-93596245e88c",
+			"key": "TENANT",
+			"value": "segev4",
+			"type": "string"
+		}
+	],
+	"protocolProfileBehavior": {}
+}
