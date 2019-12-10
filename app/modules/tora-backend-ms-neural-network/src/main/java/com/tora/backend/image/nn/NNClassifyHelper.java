@@ -25,7 +25,7 @@ import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARAB
  * Created by SEGEVM on 11/9/2019.
  */
 public class NNClassifyHelper {
-    private static int numOfColls=COMPARABLE_IMAGE_HEIGHT * COMPARABLE_IMAGE_WIDTH+1;
+    private static int numOfColls=COMPARABLE_IMAGE_HEIGHT * COMPARABLE_IMAGE_WIDTH+2; //עמודה נוספת למספר דף המקורי ועוד עמודה למספר האות הנכונה
     private static final int SHOW_LETTERS_IN_GRID_FACTOR=10;
     public static int HE_QUF_BIG_PART=0;
     public static int HE_QUF_SMALL_PART=1;
@@ -40,8 +40,9 @@ public class NNClassifyHelper {
             ToraCharacterType toraCharacterType=comparableImageData.getRepresentCharacter();
             BufferedImage image=comparableImageData.getImage();
             int[] letterPixels=new int[numOfColls];
+            letterPixels[0]=comparableImageData.getPsn();
             if (toraCharacterType!=null) {
-                letterPixels[0] = toraCharacterType.getLetterIndex();
+                letterPixels[1] = toraCharacterType.getLetterIndex();
                 //אם מתאמנים ויש 2 חלקים אזי בהחרח החלק התחתון שייך לה/ק
                 if (isTrain) {
                     if ((toraCharacterType.equals(ToraCharacterType.HE) || toraCharacterType.equals(ToraCharacterType.QOF))
@@ -58,12 +59,12 @@ public class NNClassifyHelper {
                 if (isTrain) {
                     throw new RuntimeException("Page is not good for training! He/Quf letters are not aligned with original text!");
                 } else {
-                    letterPixels[0] = -1; //it doesn't matter
+                    letterPixels[1] = -1; //it doesn't matter
                 }
             }
             for (int py=0;py<COMPARABLE_IMAGE_HEIGHT;py++) {
                 for (int px=0;px<COMPARABLE_IMAGE_WIDTH;px++) {
-                    int idx=1+py*COMPARABLE_IMAGE_WIDTH+px;
+                    int idx=2+py*COMPARABLE_IMAGE_WIDTH+px;
                     letterPixels[idx]=new Color(image.getRGB(px,py)).getRed()>0?0:1;
                 }
             }

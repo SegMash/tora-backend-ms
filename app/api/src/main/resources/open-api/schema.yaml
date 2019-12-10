@@ -341,6 +341,16 @@ definitions:
       crossValidation:
         type: number
         format: double
+      goodPages:
+        type: array
+        items:
+          type: integer
+          format: int32
+      badPages:
+        type: array
+        items:
+          type: integer
+          format: int32
   ActionStatus:
     type: object
     properties:

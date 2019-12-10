@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Map;
 
 /**
@@ -111,6 +112,12 @@ public class StatusApiEndPoint implements StatusApiDelegate {
         trainStatus.setTrainStatusCode(trainResults.getTrainStatusEnum().name());
         trainStatus.setTrainStatusMessage(trainResults.getTrainStatusEnum().toString());
         trainStatus.setCrossValidation(trainResults.getCrossValidationResult());
+        if (trainResults.getBadPages()!=null) {
+            trainStatus.badPages(new ArrayList<>(trainResults.getBadPages()));
+        }
+        if (trainResults.getGoodPages()!=null) {
+            trainStatus.goodPages(new ArrayList<>(trainResults.getGoodPages()));
+        }
         return trainStatus;
     }
 }

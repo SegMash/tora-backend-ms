@@ -6,7 +6,8 @@ package com.tora.backend.domain.model.enums;
 public enum TrainStatusEnum {
     TRAIN_IN_PROC("אימון התחיל. אנא המתן"),
     TRAIN_SUCESS("אימון עבר בהצלחה"),
-    TRAIN_FAILED("אימון נכשל");
+    TRAIN_FAILED("אימון נכשל"),
+    TRAIN_NO_LETTERS("אימון נכשל. לא חולצו תוים מהעמודים");
 
     String description;
     TrainStatusEnum(String desc) {

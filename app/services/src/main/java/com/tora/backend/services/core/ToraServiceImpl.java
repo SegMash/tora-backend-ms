@@ -123,17 +123,17 @@ public class ToraServiceImpl implements ToraService {
         //TORAProfile toraProfile=toraRepository.getTORAProfile();
         logger.info("Training...");
         try {
-            List<ComparableImageData> comparableImageDataList=getComparableImageDataList(Integer.MAX_VALUE,null, trainRequest.getIncludePages());
-            double crossValidationResult=nnToraCharacterClassification.train(comparableImageDataList);
-            if (crossValidationResult==100) {
+            List<ComparableImageData> comparableImageDataList=getComparableImageDataList(Integer.MAX_VALUE,null, new ArrayList<>(trainRequest.getIncludePages()));
+            if (CommonMethods.isEmpty(comparableImageDataList)) {
                 this.publishTrainStatus(new TrainResults(
-                        trainRequest.getIncludePages(),
-                        TrainStatusEnum.TRAIN_SUCESS, crossValidationResult));
-            } else {
-                this.publishTrainStatus(new TrainResults(
-                        trainRequest.getIncludePages(),
-                        TrainStatusEnum.TRAIN_FAILED, crossValidationResult));
+                        null,
+                        null,
+                        TrainStatusEnum.TRAIN_NO_LETTERS, 0));
+                return;
             }
+            TrainResults trainResults=nnToraCharacterClassification.train(trainRequest,comparableImageDataList);
+            this.publishTrainStatus(trainResults);
+
                 //nnToraCharacterClassification.trainHeKuf(comparableImageDataList);
 
             //Calculate Statistics

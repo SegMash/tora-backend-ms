@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
+
 /**
  * Created by SEGEVM on 7/15/2019.
  */
@@ -30,10 +32,12 @@ public class TrainApiEndpoint implements TrainApiDelegate {
     @Override
     public ResponseEntity<Void> trainPages(LettersCollection letters) {
         //toraService.trainPages(letters.getUuids(),letters.getMaxPerLetter(),letters.getExcludePages(), letters.getIncludePages());
-        TrainRequest trainRequest=new TrainRequest(letters.getIncludePages());
+        TrainRequest trainRequest=new TrainRequest(new HashSet<>(letters.getIncludePages()));
         toraService.publishTrainStatus(new TrainResults(
-                trainRequest.getIncludePages(),
-                TrainStatusEnum.TRAIN_IN_PROC,0));
+                null,
+                null,
+                TrainStatusEnum.TRAIN_IN_PROC,
+                0));
         trainProcessingConnector.publish(trainRequest);
         return null;
     }

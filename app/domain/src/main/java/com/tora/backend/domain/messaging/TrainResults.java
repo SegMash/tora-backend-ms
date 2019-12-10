@@ -3,31 +3,41 @@ package com.tora.backend.domain.messaging;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
 
 import java.io.Serializable;
-import java.util.List;
+import java.util.Set;
 
 /**
  * Created by SEGEVM on 12/4/2019.
  */
 public class TrainResults implements Serializable{
-    private List<Integer> pages;
+    private Set<Integer> goodPages;
+    private Set<Integer> badPages;
     private TrainStatusEnum trainStatusEnum;
     private double crossValidationResult;
 
 
     public TrainResults() {}
 
-    public TrainResults(List<Integer> pages, TrainStatusEnum trainStatusEnum, double crossValidationResult) {
-        this.pages = pages;
+    public TrainResults(Set<Integer> goodPages, Set<Integer> badPages, TrainStatusEnum trainStatusEnum, double crossValidationResult) {
+        this.goodPages = goodPages;
+        this.badPages = badPages;
         this.trainStatusEnum = trainStatusEnum;
         this.crossValidationResult = crossValidationResult;
     }
 
-    public List<Integer> getPages() {
-        return pages;
+    public Set<Integer> getGoodPages() {
+        return goodPages;
     }
 
-    public void setPages(List<Integer> pages) {
-        this.pages = pages;
+    public void setGoodPages(Set<Integer> goodPages) {
+        this.goodPages = goodPages;
+    }
+
+    public Set<Integer> getBadPages() {
+        return badPages;
+    }
+
+    public void setBadPages(Set<Integer> badPages) {
+        this.badPages = badPages;
     }
 
     public TrainStatusEnum getTrainStatusEnum() {

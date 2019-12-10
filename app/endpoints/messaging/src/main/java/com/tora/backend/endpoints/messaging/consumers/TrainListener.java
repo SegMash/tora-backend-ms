@@ -33,10 +33,10 @@ public class TrainListener {
             toraService.trainPages(trainRequest);
         } catch (RuntimeException e) {
             toraService.publishTrainStatus(new TrainResults(
-                    trainRequest.getIncludePages(),
+                    null,
+                    null,
                     TrainStatusEnum.TRAIN_FAILED,0));
             throw e;
-
         }
     }
 }
