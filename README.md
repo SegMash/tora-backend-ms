@@ -8,7 +8,9 @@ Installation:
 6. Run mvn install
 
 Execution:
-Run com.tora.backend.startup.Application.class 
-recommended VM options: -Xss2m -Xms2g -Xmx4g
-Currently working directory should be - project root.
+> run.cmd
+
+
+Postman example script can be found here: app\modules\tora-backend-ms-image-processing\src\test\resources\Maguri\
+
 

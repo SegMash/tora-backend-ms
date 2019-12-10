@@ -13,14 +13,14 @@ public class ImageProcessingRequest implements Serializable{
     //private String imageString;
     private byte[] imageBytes;
     private int psn;
-    private int threshold;
+    private Integer threshold;
     private boolean doClassify;
     private UserProfile userProfile;
 
 
     public ImageProcessingRequest() {}
 
-    public ImageProcessingRequest(UserProfile userProfile, NosachType nosachType, byte[] imageBytes, int psn, int threshold, boolean doClassify) {
+    public ImageProcessingRequest(UserProfile userProfile, NosachType nosachType, byte[] imageBytes, int psn, Integer threshold, boolean doClassify) {
         this.userProfile = userProfile;
         this.nosachType = nosachType;
         this.psn = psn;
@@ -45,11 +45,11 @@ public class ImageProcessingRequest implements Serializable{
         this.psn = psn;
     }
 
-    public int getThreshold() {
+    public Integer getThreshold() {
         return threshold;
     }
 
-    public void setThreshold(int threshold) {
+    public void setThreshold(Integer threshold) {
         this.threshold = threshold;
     }
 
