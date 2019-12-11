@@ -14,12 +14,6 @@
         <org.mapstruct.version>1.2.0.Final</org.mapstruct.version>
     </properties>
 
-    <!--<parent>
-        <groupId>com.amdocs.onp.nfv</groupId>
-        <artifactId>app-parent-pom</artifactId>
-        <version>1.0-SNAPSHOT</version>
-    </parent>-->
-
     <modules>
         <module>app/api</module>
         <module>app/common</module>

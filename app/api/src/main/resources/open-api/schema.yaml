@@ -4,10 +4,10 @@ info:
       This document describes the REST interfaces used to interact with
       Tora Backend microservice.
   version: v1
-  title: Amdocs NCSO 10.3
+  title: Tora-Backend-1.0
   license:
-    name: Amdocs Inc.
-    url: 'https://www.amdocs.com/about/end-user-license-agreement'
+    name: Tora Inc.
+    url: ''
 host: ''
 basePath: /api/v1
 tags:
