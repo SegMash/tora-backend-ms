@@ -12,7 +12,7 @@ import java.util.List;
  */
 public class LetterIndication implements Serializable{
     private ResponseLetterReasonEnum reasonEnum;
-    private Grid secondaryGrid;
+    transient private Grid secondaryGrid;
     private List<ComparableImageData> comparableImageDataList;
     private int startX;
     private int endX;
