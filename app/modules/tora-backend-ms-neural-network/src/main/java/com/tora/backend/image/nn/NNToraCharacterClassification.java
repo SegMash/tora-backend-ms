@@ -28,7 +28,7 @@ import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARAB
 @Component
 public class NNToraCharacterClassification {
 
-    private float crossValidationPercent = 0.7f;
+    private float crossValidationPercent = 0.2f;
     private int numOfColls=COMPARABLE_IMAGE_HEIGHT * COMPARABLE_IMAGE_WIDTH+1;
     private final ToraRepository toraRepository;
 

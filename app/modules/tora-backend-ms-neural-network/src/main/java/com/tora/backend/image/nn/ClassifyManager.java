@@ -59,8 +59,8 @@ public class ClassifyManager {
         Matrix classifyMatrix = NNClassifyHelper.buildMatrix(comparableImageDataList, false);
 
         // First column contains the classification label. The rest are the indata.
-        Matrix xCV = classifyMatrix.getColumns(1, -1);
-        Matrix yCV = classifyMatrix.getColumns(0, 0);
+        Matrix xCV = classifyMatrix.getColumns(2, -1);
+        Matrix yCV = classifyMatrix.getColumns(1, 1);
 
         NeuralNetwork nn = toraRepository.getNeuralNetwork(NeuralNetworkEnum.TORA_LETTERS);
         return classify(letterResponseHelper,nn,xCV,yCV,comparableImageDataList,true);
@@ -393,7 +393,7 @@ public class ClassifyManager {
         for (LetterIndication letterIndication : letterIndicationList) {
             if (!CommonMethods.isEmpty(letterIndication.getComparableImageDataList())) {
                 Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), false);
-                Matrix secondaryXCV = secondaryClassifyMatrix.getColumns(1, -1);
+                Matrix secondaryXCV = secondaryClassifyMatrix.getColumns(2, -1);
                 double[][] secondaryPredictedClasses = getFirstThreePredictedClasses(nn, secondaryXCV);
                 double secondaryMaxValue = -1.0D;
                 secondaryMaxCol = 0;
