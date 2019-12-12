@@ -1,0 +1,6 @@
+env:
+  services:
+    rabbitmq:
+      name: localhost
+      port: 5672
+      virtual-host: /

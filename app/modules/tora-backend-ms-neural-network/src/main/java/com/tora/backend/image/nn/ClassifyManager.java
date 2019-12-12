@@ -17,7 +17,6 @@ import com.tora.backend.domain.response.LetterPlaceResponse;
 import com.tora.backend.domain.response.LetterResponse;
 import com.tora.backend.repositories.api.ToraRepository;
 import org.apache.tomcat.util.codec.binary.Base64;
-import org.opencv.core.Core;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -44,7 +43,7 @@ public class ClassifyManager {
 
     @Autowired
     public ClassifyManager(final ToraRepository toraRepository,final ToraDataManager toraDataManager,final UserProfileHolder userProfileHolder) {
-        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
+        //System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         this.toraRepository=toraRepository;
         this.toraDataManager=toraDataManager;
         this.userProfileHolder=userProfileHolder;

@@ -5,10 +5,7 @@ import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.ImageHolder;
-import com.tora.backend.image.opencv.OpenCVStaticMethods;
 import org.apache.tomcat.util.codec.binary.Base64;
-import org.opencv.core.Core;
-import org.opencv.core.Mat;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -146,15 +143,21 @@ public class NNClassifyHelper {
         //int w=(comparableImageData.getGridRight()-comparableImageData.getGridLeft()+1)/ scale;
         int h=(comparableImageData.getGridBottom()-comparableImageData.getGridTop()+1)/scale;
         BufferedImage subImage=image.getSubimage(x,y,w,h);
+        int invertStart=comparableImageData.getxLeft()/scale-x;
+        int indexWidth=comparableImageData.getWidth()/scale;
+        invertImage(subImage,invertStart,indexWidth,0,subImage.getHeight());
+        /*
         Mat mat= OpenCVStaticMethods.img2Mat(subImage);
-        int subX=comparableImageData.getxLeft()/scale-x;
-        int subH=comparableImageData.getWidth()/scale;
+
         int colEnd=subX+subH>mat.cols()-1?mat.cols()-1:subX+subH;
         Mat subMat=mat.submat(0,mat.rows()-1,subX,colEnd);
         Core.bitwise_not(subMat,subMat);
+
         //Core.bitwise_not(mat,mat);
         //mat.submat(mat.rows()/3,mat.rows()*2/3,0,mat.cols()-1).inv();
         subImage=OpenCVStaticMethods.mat2Img(mat);
+        */
+
         ByteArrayOutputStream bos=new ByteArrayOutputStream();
         try {
             ImageIO.write(subImage, "png", bos);
@@ -163,6 +166,20 @@ public class NNClassifyHelper {
             throw new RuntimeException(e);
         }
         return new String(Base64.encodeBase64(bos.toByteArray()));
+    }
+
+    private static void invertImage(BufferedImage image, int x, int w,int y, int h) {
+        int black=Color.BLACK.getRGB();
+        int white=Color.WHITE.getRGB();
+        for (int px=x;px<image.getWidth() && px<x+w ;px++) {
+            for (int py=y;py<image.getHeight() && py<y+h ;py++) {
+                if (image.getRGB(px,py)==black) {
+                    image.setRGB(px,py,white);
+                } else {
+                    image.setRGB(px,py,black);
+                }
+            }
+        }
     }
 
 

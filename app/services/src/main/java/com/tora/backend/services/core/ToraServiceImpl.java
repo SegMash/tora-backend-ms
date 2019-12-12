@@ -167,7 +167,7 @@ public class ToraServiceImpl implements ToraService {
             List<LetterResponse> pageLetterResponses=null;
             //pageLetterResponses=nnClassifyManager.classifyHeQuf(toraProfile, psn, image, comparableImageDataList);
             pageLetterResponses = nnClassifyManager.classify(classifyProcessingRequest);
-            toraDataManager.printResults(pageLetterResponses);
+            //toraDataManager.printResults(pageLetterResponses);
             List<LetterResponse> newLetterResponses=new ArrayList<>();
             for (LetterResponse letterResponse : pageLetterResponses) {
                 /*if (!letterResponse.getClassified().equals(letterResponse.getTrained())) {

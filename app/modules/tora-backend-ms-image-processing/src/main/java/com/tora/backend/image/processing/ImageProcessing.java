@@ -8,7 +8,6 @@ import com.tora.backend.domain.model.image.objects.Grid;
 import com.tora.backend.domain.model.image.objects.LetterInfo;
 import com.tora.backend.domain.model.image.objects.Line;
 import com.tora.backend.domain.response.LetterPlaceResponse;
-import org.opencv.core.Core;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -40,7 +39,7 @@ public class ImageProcessing {
                            final TagsRemover tagsRemover,
                            final BoldThinVerticals boldThinVerticals,
                            final ToraDataManager toraDataManager) {
-        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
+        //System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         this.userProfileHolder=userProfileHolder;
         this.extractLetters=extractLetters;
         this.tagsRemover=tagsRemover;

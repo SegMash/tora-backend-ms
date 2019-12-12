@@ -18,6 +18,10 @@ spring:
       max-request-size: 1000MB
   jetty:
     max-http-post-size: 10MB
+  rabbitmq:
+    host: ${env.services.rabbitmq.name}
+    port: ${env.services.rabbitmq.port}
+    virtualHost: ${env.services.rabbitmq.virtual-host}
   cloud:
     stream:
       dynamicDestinations: ""

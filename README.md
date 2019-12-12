@@ -6,6 +6,7 @@ Installation:
 4. Install git
 5. Download the project (git clone)
 6. Run mvn install
+7. Make sure rabbitmq host and port are right in helm/tora-backend-ms/resources/configs/environment.yaml
 
 Execution:
 > run.cmd
