@@ -79,4 +79,4 @@ spring:
             consumer:
               exclusive: false
 app:
-  greeting: Success
+  db: ${env.app.db.type}

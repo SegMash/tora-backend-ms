@@ -1,9 +1,8 @@
-package com.tora.backend.repositories.core;
+package com.tora.backend.repositories.core.files;
 
 import amten.ml.NeuralNetwork;
 import com.tora.backend.domain.model.TORAProfile;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
-import com.tora.backend.domain.model.image.ImageHolder;
 import com.tora.backend.domain.response.ClassifyResponse;
 import com.tora.backend.domain.response.UploadResponse;
 import com.tora.backend.repositories.api.ToraRepository;
@@ -22,11 +21,12 @@ import static com.tora.backend.common.profiles.ImageProcessingConstants.DB_FILES
 /**
  * Created by SEGEVM on 7/17/2019.
  */
-@Service
-public class ToraRepositoryImpl implements ToraRepository {
+@Service("files")
+public class ToraRepositoryFileImpl implements ToraRepository {
     Logger logger = LoggerFactory.getLogger(this.getClass());
 
     private final SecurityManagerInt securityManager;
+
     //private Map<String,List<ComparableImageData>> pagesCache=new HashMap<>();
     private Map<String,NeuralNetwork> nnCache=new LinkedHashMap<>();
     private Map<String,TORAProfile> profilesCache=new LinkedHashMap<>();
@@ -34,7 +34,7 @@ public class ToraRepositoryImpl implements ToraRepository {
     //private Map<String,UploadResponse> uploadResponseCache=new LinkedHashMap<>();
 
     @Autowired
-    public ToraRepositoryImpl(final SecurityManagerInt securityManager) {
+    public ToraRepositoryFileImpl(final SecurityManagerInt securityManager) {
         this.securityManager=securityManager;
     }
 
@@ -79,96 +79,6 @@ public class ToraRepositoryImpl implements ToraRepository {
         } finally {
             return toraProfile;
         }
-    }
-
-/*
-    @Override
-    public void saveLetterImagesList(List<ComparableImageData> comparableImageDataList, int psn, boolean onlyCache) {
-        pagesCache.put(getCacheId(psn),comparableImageDataList);
-        logger.info("Page "+psn+". Save "+comparableImageDataList.size()+" Images");
-        if (!onlyCache) {
-            String pagePath = String.format("%s/%s/page_%d.obj", DB_FILES_PATH, getTenant(), psn);
-            checkDir(pagePath);
-            try {
-                ObjectOutputStream objectOut = new ObjectOutputStream(new FileOutputStream(pagePath));
-                objectOut.writeObject(comparableImageDataList);
-                objectOut.close();
-                logger.info("Save Page " + psn + " successfully into DB!");
-            } catch (IOException e) {
-                e.printStackTrace();
-                throw new RuntimeException(e);
-            }
-        }
-    }
-*/
-
-/*
-    @Override
-    public List<ComparableImageData> getLetterImagesList(int psn) {
-        if (pagesCache.get(getCacheId(psn))!=null){
-            return pagesCache.get(getCacheId(psn));
-        }
-        String pagePath=String.format("%s/%s/page_%d.obj",DB_FILES_PATH,getTenant(),psn);
-        File file=new File(pagePath);
-        if (!file.exists()) {
-            logger.warn("Page "+psn+" Data Not Found. ");
-            return null;
-        }
-        List<ComparableImageData> comparableImageDataList=null;
-
-        try {
-            ObjectInputStream readObject = new ObjectInputStream(new FileInputStream(file));
-            comparableImageDataList=(List<ComparableImageData>)readObject.readObject();
-            readObject.close();
-            pagesCache.put(getCacheId(psn),comparableImageDataList);
-        } catch (IOException e) {
-            e.printStackTrace();
-        } catch (ClassNotFoundException e) {
-            e.printStackTrace();
-            throw new RuntimeException(e);
-        } finally {
-            return comparableImageDataList;
-        }
-    }
-*/
-
-    @Override
-    public void saveImage(int psn, ImageHolder imageHolder, boolean onlyCache) {
-        logger.info(String.format("Save Image %d...", psn));
-        //Scale
-        String imagePath = String.format("%s/%s/image_%d.obj", DB_FILES_PATH, getTenant(), psn);
-        try {
-            ObjectOutputStream objectOut = new ObjectOutputStream(new FileOutputStream(imagePath));
-            objectOut.writeObject(imageHolder);
-            objectOut.close();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        logger.info("Done");
-    }
-
-    @Override
-    public ImageHolder getImage(int psn) {
-        String imagePath=String.format("%s/%s/image_%d.obj",DB_FILES_PATH,getTenant(),psn);
-        File file=new File(imagePath);
-        if (!file.exists()) {
-            return null;
-        }
-        ImageHolder imageHolder=null;
-        try {
-            ObjectInputStream readObject=new ObjectInputStream(new FileInputStream(imagePath));
-            imageHolder=(ImageHolder) readObject.readObject();
-            readObject.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-            throw new RuntimeException(e);
-        } catch (ClassNotFoundException e) {
-            e.printStackTrace();
-            throw new RuntimeException(e);
-        } finally {
-            return imageHolder;
-        }
-
     }
 
     @Override

@@ -4,7 +4,6 @@ import com.tora.backend.domain.model.Point;
 import com.tora.backend.domain.model.enums.PointEnum;
 import com.tora.backend.domain.response.LetterResponse;
 import com.tora.backend.services.helpers.duel.api.DuelToraChar;
-import com.tora.backend.services.helpers.duel.core.*;
 import org.springframework.stereotype.Component;
 
 import java.awt.*;
@@ -20,12 +19,12 @@ import static com.tora.backend.image.processing.ImageHelper.countBlacks;
 @Component
 public class ClassifyHelper {
     public DuelToraChar getDuelToraChar(LetterResponse letterResponse) {
-        switch (letterResponse.getTrained()) {
-            /*case HE:
+        /*switch (letterResponse.getTrained()) {
+            *//*case HE:
                 switch (letterResponse.getClassified()) {
                     case RESH:
                         return new DualReshHe(getPoints(letterResponse.getLetterImage()));
-                }*/
+                }*//*
             case QOF:
                 switch (letterResponse.getClassified()) {
                     case HE:
@@ -61,7 +60,7 @@ public class ClassifyHelper {
                         return new DualReshFinalKaf(getPoints(letterResponse.getLetterImage()));
                 }
                 break;
-        }
+        }*/
         return null;
     }
 

@@ -16,6 +16,7 @@ import com.tora.backend.image.nn.NNToraCharacterClassification;
 import com.tora.backend.image.processing.ImageProcessing;
 import com.tora.backend.image.processing.ThresholdProcessing;
 import com.tora.backend.repositories.api.ToraRepository;
+import com.tora.backend.repositories.core.ToraRepositoryConfiguration;
 import com.tora.backend.security.api.SecurityManagerInt;
 import com.tora.backend.services.api.ToraService;
 import com.tora.backend.services.helpers.ClassifyHelper;
@@ -61,7 +62,7 @@ public class ToraServiceImpl implements ToraService {
                            final ImageProcessing imageProcessing,
                            final NNToraCharacterClassification nnToraCharacterClassification,
                            final ClassifyManager nnClassifyManager,
-                           final ToraRepository toraRepository,
+                           final ToraRepositoryConfiguration toraRepositoryConfiguration,
                            final UserProfileHolder userProfileHolder,
                            final ClassifyHelper classifyHelper,
                            final CorrectChanceHelper correctChanceHelper,
@@ -72,7 +73,7 @@ public class ToraServiceImpl implements ToraService {
         this.imageProcessing=imageProcessing;
         this.nnToraCharacterClassification=nnToraCharacterClassification;
         this.nnClassifyManager = nnClassifyManager;
-        this.toraRepository=toraRepository;
+        this.toraRepository=toraRepositoryConfiguration.getToraRepository();
         this.userProfileHolder=userProfileHolder;
         this.classifyHelper=classifyHelper;
         this.correctChanceHelper=correctChanceHelper;
@@ -120,7 +121,6 @@ public class ToraServiceImpl implements ToraService {
 
     @Override
     public void trainPages(TrainRequest trainRequest) {
-        //TORAProfile toraProfile=toraRepository.getTORAProfile();
         logger.info("Training...");
         try {
             List<ComparableImageData> comparableImageDataList=getComparableImageDataList(Integer.MAX_VALUE,null, new ArrayList<>(trainRequest.getIncludePages()));
@@ -237,40 +237,26 @@ public class ToraServiceImpl implements ToraService {
 
 
     private List<ComparableImageData> getComparableImageDataList(Integer letterCount, List<Integer> excludePages, List<Integer> includePages) {
-        String filePrefix="upload";
         List<ComparableImageData> allComparableImageDataList=new LinkedList<>();
         Map<String,List<ComparableImageData>> mapHelper=new HashMap<>();
-        String pagePath=String.format("%s/%s",DB_FILES_PATH,getUser());
-        File path=new File(pagePath);
-        for (File file : path.listFiles()) {
-            if (file.getName().startsWith(filePrefix+"_")) {
-                System.out.println(file.getName());
-                Integer psn=Integer.parseInt(file.getName().replaceFirst(filePrefix+"_(.*).obj","$1"));
-                if (excludePages!=null && excludePages.contains(psn)) {
-                    continue;
-                }
-                if (!includePages.contains(psn)) {
-                    continue;
-                }
-                List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn).getListOfLetters();
-                for (ComparableImageData comparableImageData : comparableImageDataList) {
-                    if (comparableImageData.getRepresentCharacter() != null) {
-                        String letterKey = comparableImageData.getRepresentCharacter().toString();
-                        List<ComparableImageData> comparableImageDataListHelper;
-                        if (!mapHelper.containsKey(letterKey)) {
-                            comparableImageDataListHelper = new LinkedList<>();
-                            mapHelper.put(letterKey, comparableImageDataListHelper);
-                        } else {
-                            comparableImageDataListHelper = mapHelper.get(letterKey);
-                            if (comparableImageDataListHelper.size() == letterCount) {
-                                continue;
-                            }
+        for (int psn : includePages) {
+            List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn).getListOfLetters();
+            for (ComparableImageData comparableImageData : comparableImageDataList) {
+                if (comparableImageData.getRepresentCharacter() != null) {
+                    String letterKey = comparableImageData.getRepresentCharacter().toString();
+                    List<ComparableImageData> comparableImageDataListHelper;
+                    if (!mapHelper.containsKey(letterKey)) {
+                        comparableImageDataListHelper = new LinkedList<>();
+                        mapHelper.put(letterKey, comparableImageDataListHelper);
+                    } else {
+                        comparableImageDataListHelper = mapHelper.get(letterKey);
+                        if (comparableImageDataListHelper.size() == letterCount) {
+                            continue;
                         }
-                        comparableImageDataListHelper.add(comparableImageData);
-                        //addIntoStatisticsMap(toraProfile, comparableImageData);
                     }
+                    comparableImageDataListHelper.add(comparableImageData);
+                    //addIntoStatisticsMap(toraProfile, comparableImageData);
                 }
-
             }
         }
         for (String key : mapHelper.keySet()) {

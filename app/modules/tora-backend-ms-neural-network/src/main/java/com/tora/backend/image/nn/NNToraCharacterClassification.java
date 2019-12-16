@@ -10,6 +10,7 @@ import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
 import com.tora.backend.repositories.api.ToraRepository;
+import com.tora.backend.repositories.core.ToraRepositoryConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,8 +35,8 @@ public class NNToraCharacterClassification {
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
     @Autowired
-    public NNToraCharacterClassification(final ToraRepository toraRepository) {
-        this.toraRepository=toraRepository;
+    public NNToraCharacterClassification(final ToraRepositoryConfiguration toraRepositoryConfiguration) {
+        this.toraRepository=toraRepositoryConfiguration.getToraRepository();
     }
 
     public TrainResults train(TrainRequest trainRequest, List<ComparableImageData> comparableImageDataList) throws Exception {

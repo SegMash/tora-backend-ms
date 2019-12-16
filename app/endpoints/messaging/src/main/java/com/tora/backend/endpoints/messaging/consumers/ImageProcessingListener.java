@@ -45,13 +45,16 @@ public class ImageProcessingListener {
         try {
             uploadResponse = toraService.uploadImage(imageProcessingRequest);
         } catch (RuntimeException e) {
+            //TODO - don't catch all exceptions. Only logic exceptions. System/network exception should be throw to messaging system, and then there will be retry.
+            //Broker retry policy default is 3.
             toraService.publishStatus(new StatusUpdateRequest(
                     imageProcessingRequest.getNosachType(),
                     imageProcessingRequest.getPsn(),
                     userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
                     userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
                     ImageStatusEnum.PAGE_PROCESSED_FAIL));
-            throw e;
+            logger.error(e.getMessage(),e);
+            return;
         }
         if (imageProcessingRequest.isDoClassify()) {
             logger.info("Send upload response to classify");

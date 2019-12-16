@@ -14,6 +14,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
 
+import static com.tora.backend.common.CommonMethods.getEncodedBytesAsString;
+
 /**
  * Created by SEGEVM on 8/4/2019.
  */
@@ -51,12 +53,12 @@ public class RestMappers {
             classifyViewResponseInner.setLetterIndex(letterResponse.getLetterIndex());
 
             EncodedImage encodedLetterImage=new EncodedImage();
-            encodedLetterImage.setImageBytesBase64(letterResponse.getEncodedLetter());
+            encodedLetterImage.setImageBytesBase64(getEncodedBytesAsString(letterResponse.getLetterImage()));
             encodedLetterImage.setUuid(letterResponse.getImageUUID());
             classifyViewResponseInner.setEncodedClassifiedLetter(encodedLetterImage);
 
             EncodedImage encodedGridImage=new EncodedImage();
-            encodedGridImage.setImageBytesBase64(letterResponse.getEncodedGridWord());
+            encodedGridImage.setImageBytesBase64(getEncodedBytesAsString(letterResponse.getWordImage()));
             //We can use the same uuid as the letter!
             encodedGridImage.setUuid(letterResponse.getImageUUID());
             classifyViewResponseInner.setEncodedWordGrid(encodedGridImage);

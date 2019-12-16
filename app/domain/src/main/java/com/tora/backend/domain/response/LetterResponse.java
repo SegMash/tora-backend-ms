@@ -3,11 +3,6 @@ package com.tora.backend.domain.response;
 import com.tora.backend.domain.model.LetterIndication;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.List;
 
@@ -21,46 +16,26 @@ public class LetterResponse implements Serializable{
     private ToraCharacterType trained;
     private ToraCharacterType classified;
     private double correctChance;
-    private String encodedLetter;
-    private String encodedGridWord;
     private LetterPlaceResponse letterPlaceResponse;
     private int letterIndex;
     private String responseLetterReasonText;
     private List<LetterIndication> letterIndications;
-    private transient BufferedImage letterImage;
+    private byte[] letterImage;
+    private byte[] wordImage;
 
-    private LetterResponse(int psn, int lineNum, String imageUUID, ToraCharacterType trained, ToraCharacterType classified, double correctChance, String encodedLetter, String encodedGridWord, LetterPlaceResponse letterPlaceResponse, String responseLetterReasonText, List<LetterIndication> letterIndications, BufferedImage letterImage, int letterIndex) {
+    private LetterResponse(int psn, int lineNum, String imageUUID, ToraCharacterType trained, ToraCharacterType classified, double correctChance, LetterPlaceResponse letterPlaceResponse, String responseLetterReasonText, List<LetterIndication> letterIndications, byte[] letterImage, byte[] wordImage, int letterIndex) {
         this.psn = psn;
         this.lineNum = lineNum;
         this.imageUUID = imageUUID;
         this.trained = trained;
         this.classified = classified;
         this.correctChance = correctChance;
-        this.encodedLetter = encodedLetter;
-        this.encodedGridWord = encodedGridWord;
         this.letterPlaceResponse = letterPlaceResponse;
         this.responseLetterReasonText = responseLetterReasonText;
         this.letterIndications = letterIndications;
         this.letterImage=letterImage;
+        this.wordImage=wordImage;
         this.letterIndex=letterIndex;
-    }
-
-    private void writeObject(ObjectOutputStream out) throws IOException {
-        out.defaultWriteObject();
-        ImageIO.write(letterImage, "png", out); // png is lossless
-    }
-
-    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
-        in.defaultReadObject();
-        letterImage=ImageIO.read(in);
-    }
-
-    public String getEncodedLetter() {
-        return encodedLetter;
-    }
-
-    public String getEncodedGridWord() {
-        return encodedGridWord;
     }
 
     public LetterPlaceResponse getLetterPlaceResponse() {
@@ -95,8 +70,12 @@ public class LetterResponse implements Serializable{
         return letterIndications;
     }
 
-    public BufferedImage getLetterImage() {
+    public byte[] getLetterImage() {
         return letterImage;
+    }
+
+    public byte[] getWordImage() {
+        return wordImage;
     }
 
     public int getLetterIndex() {
@@ -115,6 +94,7 @@ public class LetterResponse implements Serializable{
         this.lineNum = lineNum;
     }
 
+
     public static class LetterResponseBuilder {
         private int psn;
         private int lineNum;
@@ -122,16 +102,15 @@ public class LetterResponse implements Serializable{
         private ToraCharacterType trained;
         private ToraCharacterType classified;
         private double correctChance;
-        String encodedLetter;
-        String encodedGridWord;
         LetterPlaceResponse letterPlaceResponse;
         String responseLetterReasonText;
         private List<LetterIndication> letterIndications;
-        private BufferedImage letterImage;
+        private byte[] letterImage;
+        private byte[] wordImage;
         private int letterIndex;
 
         public LetterResponse build() {
-            return new LetterResponse(psn, lineNum, imageUUID, trained,classified,correctChance, encodedLetter,encodedGridWord,letterPlaceResponse,responseLetterReasonText, letterIndications, letterImage,letterIndex);
+            return new LetterResponse(psn, lineNum, imageUUID, trained,classified,correctChance, letterPlaceResponse,responseLetterReasonText, letterIndications, letterImage,wordImage, letterIndex);
         }
 
         public LetterResponseBuilder trained(ToraCharacterType trained) {
@@ -159,16 +138,6 @@ public class LetterResponse implements Serializable{
             return this;
         }
 
-        public LetterResponseBuilder encodedLetter(String encodedLetter) {
-            this.encodedLetter = encodedLetter;
-            return this;
-        }
-
-        public LetterResponseBuilder encodedGridWord(String encodedGridWord) {
-            this.encodedGridWord = encodedGridWord;
-            return this;
-        }
-
         public LetterResponseBuilder letterPlaceResponse(LetterPlaceResponse letterPlaceResponse) {
             this.letterPlaceResponse = letterPlaceResponse;
             return this;
@@ -189,8 +158,13 @@ public class LetterResponse implements Serializable{
             return this;
         }
 
-        public LetterResponseBuilder letterImage(BufferedImage letterImage) {
+        public LetterResponseBuilder letterImage(byte[] letterImage) {
             this.letterImage = letterImage;
+            return this;
+        }
+
+        public LetterResponseBuilder wordImage(byte[] wordImage) {
+            this.wordImage = wordImage;
             return this;
         }
 

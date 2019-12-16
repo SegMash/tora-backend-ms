@@ -16,6 +16,7 @@ import com.tora.backend.domain.model.image.ImageHolder;
 import com.tora.backend.domain.response.LetterPlaceResponse;
 import com.tora.backend.domain.response.LetterResponse;
 import com.tora.backend.repositories.api.ToraRepository;
+import com.tora.backend.repositories.core.ToraRepositoryConfiguration;
 import org.apache.tomcat.util.codec.binary.Base64;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,9 +43,9 @@ public class ClassifyManager {
     private final UserProfileHolder userProfileHolder;
 
     @Autowired
-    public ClassifyManager(final ToraRepository toraRepository,final ToraDataManager toraDataManager,final UserProfileHolder userProfileHolder) {
+    public ClassifyManager(final ToraRepositoryConfiguration toraRepositoryConfiguration, final ToraDataManager toraDataManager, final UserProfileHolder userProfileHolder) {
         //System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
-        this.toraRepository=toraRepository;
+        this.toraRepository=toraRepositoryConfiguration.getToraRepository();
         this.toraDataManager=toraDataManager;
         this.userProfileHolder=userProfileHolder;
     }
@@ -487,13 +488,12 @@ public class ClassifyManager {
                     .psn(psn)
                     .lineNum(comparableImageData.getLineNum())
                     .imageUUID(comparableImageData.getUuid())
-                    .encodedLetter(comparableImageString)
-                    .encodedGridWord(NNClassifyHelper.getGridWordImageAsString(comparableImageData, imageHolder, userProfileHolder.getUserProfile().getAverageOfLetterWidth()))
                     .letterPlaceResponse(letterPlaceResponse)
                     .responseLetterReasonText(letterReasonText)
                     .letterIndications(null) //כרגע לא צריך
-                    .letterImage(comparableImageData.getImage())
+                    .letterImage(comparableImageData.getImageBytes())
                     .letterIndex(xIndex)
+                    .wordImage(CommonMethods.getImageBytes(NNClassifyHelper.getGridWordImage(comparableImageData, imageHolder, userProfileHolder.getUserProfile().getAverageOfLetterWidth())))
                     .build();
             return letterResponse;
         }

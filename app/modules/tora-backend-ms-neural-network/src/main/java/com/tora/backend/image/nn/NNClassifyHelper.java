@@ -5,13 +5,9 @@ import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.ImageHolder;
-import org.apache.tomcat.util.codec.binary.Base64;
 
-import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -126,7 +122,7 @@ public class NNClassifyHelper {
     }
 
 
-    public static String getGridWordImageAsString(ComparableImageData comparableImageData, ImageHolder imageHolder, int letterAvgWidth) {
+    public static BufferedImage getGridWordImage(ComparableImageData comparableImageData, ImageHolder imageHolder, int letterAvgWidth) {
         BufferedImage image=imageHolder.getImage();
         int scale=imageHolder.getScale();
         int w=letterAvgWidth/scale*SHOW_LETTERS_IN_GRID_FACTOR;
@@ -146,26 +142,8 @@ public class NNClassifyHelper {
         int invertStart=comparableImageData.getxLeft()/scale-x;
         int indexWidth=comparableImageData.getWidth()/scale;
         invertImage(subImage,invertStart,indexWidth,0,subImage.getHeight());
-        /*
-        Mat mat= OpenCVStaticMethods.img2Mat(subImage);
 
-        int colEnd=subX+subH>mat.cols()-1?mat.cols()-1:subX+subH;
-        Mat subMat=mat.submat(0,mat.rows()-1,subX,colEnd);
-        Core.bitwise_not(subMat,subMat);
-
-        //Core.bitwise_not(mat,mat);
-        //mat.submat(mat.rows()/3,mat.rows()*2/3,0,mat.cols()-1).inv();
-        subImage=OpenCVStaticMethods.mat2Img(mat);
-        */
-
-        ByteArrayOutputStream bos=new ByteArrayOutputStream();
-        try {
-            ImageIO.write(subImage, "png", bos);
-        } catch (IOException e) {
-            e.printStackTrace();
-            throw new RuntimeException(e);
-        }
-        return new String(Base64.encodeBase64(bos.toByteArray()));
+        return subImage;
     }
 
     private static void invertImage(BufferedImage image, int x, int w,int y, int h) {

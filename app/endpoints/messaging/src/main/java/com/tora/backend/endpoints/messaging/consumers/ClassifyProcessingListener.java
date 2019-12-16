@@ -43,8 +43,8 @@ public class ClassifyProcessingListener {
                     userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
                     userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
                     ImageStatusEnum.PAGE_CLASSIFIED_FAIL));
-            throw e;
-
+            logger.error(e.getMessage(),e);
+            return;
         }
         toraService.publishStatus(new StatusUpdateRequest(
                 classifyProcessingRequest.getUserProfile().getNosachType(),

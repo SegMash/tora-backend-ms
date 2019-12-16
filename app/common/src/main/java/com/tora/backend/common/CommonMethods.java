@@ -1,5 +1,7 @@
 package com.tora.backend.common;
 
+import org.apache.tomcat.util.codec.binary.Base64;
+
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -12,6 +14,7 @@ import java.util.Map;
  * Created by SEGEVM on 7/17/2019.
  */
 public class CommonMethods {
+    private final static String EMPTY_STRING="";
     public static boolean isEmpty(String string) {
         if (null==string || string.trim().length()==0) {
             return true;
@@ -52,4 +55,13 @@ public class CommonMethods {
         }
         return bos.toByteArray();
     }
+
+    public static String getEmptyString() {
+        return EMPTY_STRING;
+    }
+
+    public static String getEncodedBytesAsString(byte[] bytes) {
+        return new String(Base64.encodeBase64(bytes));
+    }
+
 }

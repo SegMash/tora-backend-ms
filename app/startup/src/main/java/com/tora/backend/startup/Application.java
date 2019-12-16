@@ -3,6 +3,7 @@ package com.tora.backend.startup;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 
 @SpringBootApplication
@@ -13,6 +14,6 @@ public class Application {
         new SpringApplicationBuilder(Application.class)
             .properties("spring.config.name:application,environment")
             .build();
-    app.run(args);
+    ConfigurableApplicationContext ctx=app.run(args);
   }
 }

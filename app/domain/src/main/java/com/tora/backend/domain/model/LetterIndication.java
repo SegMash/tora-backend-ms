@@ -6,11 +6,13 @@ import com.tora.backend.domain.model.image.objects.Grid;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Created by SEGEVM on 10/30/2019.
  */
 public class LetterIndication implements Serializable{
+    private String uuid;
     private ResponseLetterReasonEnum reasonEnum;
     transient private Grid secondaryGrid;
     private List<ComparableImageData> comparableImageDataList;
@@ -26,6 +28,7 @@ public class LetterIndication implements Serializable{
 
     public LetterIndication() {}
     public LetterIndication(ResponseLetterReasonEnum reasonEnum, int startX, int endX, int startY, int endY, int[] letters) {
+        this.uuid = UUID.randomUUID().toString();
         this.reasonEnum = reasonEnum;
         this.startX = startX;
         this.endX = endX;
@@ -155,5 +158,13 @@ public class LetterIndication implements Serializable{
             lettersList.add(letterNumber);
         }
         return lettersList.stream().mapToInt(i -> i).toArray();
+    }
+
+    public String getUuid() {
+        return uuid;
+    }
+
+    public void setUuid(String uuid) {
+        this.uuid = uuid;
     }
 }

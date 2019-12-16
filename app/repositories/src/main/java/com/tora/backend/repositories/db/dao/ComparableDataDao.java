@@ -1,0 +1,361 @@
+package com.tora.backend.repositories.db.dao;
+
+import amten.ml.NeuralNetwork;
+import com.tora.backend.common.CommonMethods;
+import com.tora.backend.domain.model.ComparableImageData;
+import com.tora.backend.domain.model.LetterIndication;
+import com.tora.backend.domain.model.enums.*;
+import com.tora.backend.domain.response.LetterPlaceResponse;
+import com.tora.backend.domain.response.LetterResponse;
+import com.tora.backend.repositories.db.ConnectionFactory;
+import com.tora.backend.security.api.SecurityManagerInt;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.util.SerializationUtils;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Created by SEGEVM on 12/13/2019.
+ */
+@Component
+public class ComparableDataDao {
+    private final ConnectionFactory connectionFactory;
+    private final SecurityManagerInt securityManager;
+
+    @Autowired
+    public ComparableDataDao(final ConnectionFactory connectionFactory,final SecurityManagerInt securityManager) {
+        this.connectionFactory=connectionFactory;
+        this.securityManager=securityManager;
+
+    }
+
+    public void deletePsnData(int psn) {
+        try {
+            String sql = "delete from letter_indication where letterindicationgroupref in (select letterIndicationsRef from comparable_data where xuserid=? and psn=?)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setInt(2,psn);
+            pst.executeUpdate();
+            sql = "delete from comparable_data where xuserid=? and psn=?";
+            pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setInt(2,psn);
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void insertComparableData(String comparableDataGroupRef, ComparableImageData comparableImageData) {
+        try {
+            String sql="Insert INTO comparable_data (uuid,xuserid,charType,xLeft,yTop,width,height,gridLeft,gridRight,gridTop,gridBottom,itemIdxInPage,psn,lineNum,letterIndicationsRef,comparableDataGroupRef,imageBytes) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            PreparedStatement pst=connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,comparableImageData.getUuid());
+            pst.setString(2,getXUserUID());
+            pst.setInt(3,getCharInt(comparableImageData.getRepresentCharacter()));
+            pst.setInt(4,comparableImageData.getxLeft());
+            pst.setInt(5,comparableImageData.getyTop());
+            pst.setInt(6,comparableImageData.getWidth());
+            pst.setInt(7,comparableImageData.getHeight());
+            pst.setInt(8,comparableImageData.getGridLeft());
+            pst.setInt(9,comparableImageData.getGridRight());
+            pst.setInt(10,comparableImageData.getGridTop());
+            pst.setInt(11,comparableImageData.getGridBottom());
+            pst.setInt(12,comparableImageData.getItemIdxInPage());
+            pst.setInt(13,comparableImageData.getPsn());
+            pst.setInt(14,comparableImageData.getLineNum());
+            if (!CommonMethods.isEmpty(comparableImageData.getLetterIndications())) {
+                String letterIndicationGroupRef=UUID.randomUUID().toString();
+                pst.setString(15, letterIndicationGroupRef);
+                for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
+                    insertLetterIndication(letterIndicationGroupRef,letterIndication);
+                }
+            } else {
+                pst.setString(15,CommonMethods.getEmptyString());
+            }
+            pst.setString(16,comparableDataGroupRef);
+            pst.setBytes(17,comparableImageData.getImageBytes());
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void insertLetterIndication(String letterIndicationGroupRef, LetterIndication letterIndication) {
+        try {
+            String sql = "Insert INTO letter_indication (uuid,xuserid,reasonenum,letterlist,startx,endx,starty,endy,commonpercent,mindistanceofletters,hidebydefault,letterindicationgroupref,comparabledatagroupref) values(?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1, letterIndication.getUuid());
+            pst.setString(2, getXUserUID());
+            pst.setString(3, letterIndication.getReasonEnum().name());
+            pst.setString(4,getListAsString(letterIndication.getLetters()));
+            pst.setInt(5,letterIndication.getStartX());
+            pst.setInt(6,letterIndication.getEndX());
+            pst.setInt(7,letterIndication.getStartY());
+            pst.setInt(8,letterIndication.getEndY());
+            pst.setFloat(9,letterIndication.getCommonPercent());
+            pst.setInt(10,letterIndication.getMinDistanceOfLetters());
+            pst.setBoolean(11,letterIndication.isHideByDefault());
+            pst.setString(12,letterIndicationGroupRef);
+            if (!CommonMethods.isEmpty(letterIndication.getComparableImageDataList())) {
+                String comparableDataGroupref=UUID.randomUUID().toString();
+                pst.setString(13,comparableDataGroupref);
+                for (ComparableImageData comparableImageData : letterIndication.getComparableImageDataList()) {
+                    insertComparableData(comparableDataGroupref,comparableImageData);
+                }
+            } else {
+                pst.setString(13,CommonMethods.getEmptyString());
+            }
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public List<ComparableImageData> getComparableImageDataList(int psn, String comparableDataGroupRef) {
+        List<ComparableImageData> comparableImageDataList=new ArrayList();
+        try {
+            String sql = "Select * from comparable_data where xuserid=? and psn=? and comparableDataGroupRef=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1, getXUserUID());
+            pst.setInt(2, psn);
+            pst.setString(3, comparableDataGroupRef);
+            ResultSet rs = pst.executeQuery();
+            while (rs.next()) {
+                ComparableImageData comparableImageData=new ComparableImageData();
+                comparableImageData.setUuid(rs.getString("uuid"));
+                comparableImageData.setRepresentCharacter(ToraCharacterType.forindexNumber(rs.getInt("charType")));
+                comparableImageData.setxLeft(rs.getInt("xLeft"));
+                comparableImageData.setyTop(rs.getInt("yTop"));
+                comparableImageData.setWidth(rs.getInt("width"));
+                comparableImageData.setHeight(rs.getInt("height"));
+                comparableImageData.setGridLeft(rs.getInt("gridLeft"));
+                comparableImageData.setGridRight(rs.getInt("gridRight"));
+                comparableImageData.setGridTop(rs.getInt("gridTop"));
+                comparableImageData.setGridBottom(rs.getInt("gridBottom"));
+                comparableImageData.setItemIdxInPage(rs.getInt("itemIdxInPage"));
+                comparableImageData.setPsn(psn);
+                comparableImageData.setLineNum(rs.getInt("lineNum"));
+                String letterIndicationGroupRef=rs.getString("letterIndicationsRef");
+                if (!CommonMethods.getEmptyString().equals("letterIndicationRef")) {
+                    comparableImageData.setLetterIndications(this.getLetterIndicationList(psn, letterIndicationGroupRef));
+                }
+                comparableImageData.setImageBytes(rs.getBytes("imageBytes"));
+                comparableImageDataList.add(comparableImageData);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return comparableImageDataList;
+    }
+
+
+    private List<LetterIndication> getLetterIndicationList(int psn, String letterIndicationGroupRef) {
+        List<LetterIndication> letterIndicationList=new ArrayList();
+        try {
+            String sql = "Select * from letter_indication where xuserid=? and letterindicationgroupref=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1, getXUserUID());
+            pst.setString(2, letterIndicationGroupRef);
+            ResultSet rs = pst.executeQuery();
+            while (rs.next()) {
+                LetterIndication letterIndication=new LetterIndication();
+                letterIndication.setUuid(rs.getString("uuid"));
+                letterIndication.setReasonEnum(ResponseLetterReasonEnum.valueOf(rs.getString("reasonenum")));
+                letterIndication.setLetters(getIntArrayFromString(rs.getString("letterlist")));
+                letterIndication.setStartX(rs.getInt("startx"));
+                letterIndication.setEndX(rs.getInt("endx"));
+                letterIndication.setStartY(rs.getInt("starty"));
+                letterIndication.setEndY(rs.getInt("endy"));
+                letterIndication.setCommonPercent(rs.getFloat("commonpercent"));
+                letterIndication.setMinDistanceOfLetters(rs.getInt("mindistanceofletters"));
+                letterIndication.setHideByDefault(rs.getBoolean("hidebydefault"));
+                String comparableDataGroupRef=rs.getString("comparabledatagroupref");
+                if (!CommonMethods.getEmptyString().equals(comparableDataGroupRef)) {
+                    letterIndication.setComparableImageDataList(this.getComparableImageDataList(psn,comparableDataGroupRef));
+                }
+                letterIndicationList.add(letterIndication);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return letterIndicationList;
+
+    }
+
+
+    public void insertNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, NeuralNetwork nn) {
+        try {
+            String sql = "Insert INTO neural_network (uuid,xuserid,nnType,nnBytes) values(?,?,?,?)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1, UUID.randomUUID().toString());
+            pst.setString(2, getXUserUID());
+            pst.setString(3, neuralNetworkEnum.name());
+            byte[] data = SerializationUtils.serialize(nn);
+            pst.setBytes(4,data);
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void deleteNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum) {
+        try {
+            String sql = "delete from neural_network where xuserid=? and nnType=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setString(2,neuralNetworkEnum.name());
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public NeuralNetwork getNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum) {
+        try {
+            String sql="Select nnBytes from neural_network where xuserid=? and nnType=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setString(2,neuralNetworkEnum.name());
+            ResultSet rs = pst.executeQuery();
+            if (rs.next()) {
+                byte[] data=rs.getBytes("nnBytes");
+                NeuralNetwork nn= (NeuralNetwork) SerializationUtils.deserialize(data);
+                return nn;
+            } else {
+                throw new RuntimeException("No Neural Network found!"); //TODO - throw applicative exception
+            }
+        }catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    public void insertLetterResponse(LetterResponse letterResponse) {
+        try {
+            String sql="Insert INTO letter_response " +
+                    "(xuserid,psn,linenum,imageuuid,trained,classified,correctchance,letterimagebytes,wordbytes,letterindex,letteridxinpage,letteridxinpasuk,letteridxinword,countletters,humashtype,perektype,pasuktype,linetext,responselettertext) " +
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setInt(2,letterResponse.getPsn());
+            pst.setInt(3,letterResponse.getLineNum());
+            pst.setString(4,letterResponse.getImageUUID());
+            pst.setInt(5,letterResponse.getTrained().getLetterIndex());
+            pst.setInt(6,letterResponse.getClassified().getLetterIndex());
+            pst.setDouble(7,letterResponse.getCorrectChance());
+            pst.setBytes(8,letterResponse.getLetterImage());
+            pst.setBytes(9,letterResponse.getWordImage());
+            pst.setInt(10,letterResponse.getLetterIndex());
+            pst.setInt(11,letterResponse.getLetterPlaceResponse().getLetterIdxInPage());
+            pst.setInt(12,letterResponse.getLetterPlaceResponse().getLetterIdxInPasuk());
+            pst.setInt(13,letterResponse.getLetterPlaceResponse().getLetterIdxInWord());
+            pst.setInt(14,letterResponse.getLetterPlaceResponse().getCountLetters());
+            pst.setString(15,letterResponse.getLetterPlaceResponse().getHumashType().name());
+            pst.setString(16,letterResponse.getLetterPlaceResponse().getPerekType().name());
+            pst.setString(17,letterResponse.getLetterPlaceResponse().getPasukType().name());
+            pst.setString(18,letterResponse.getLetterPlaceResponse().getText());
+            pst.setString(19,letterResponse.getResponseLetterReasonText());
+            pst.executeUpdate();
+        }catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void deleteLetterResponses(int psn) {
+        try {
+            String sql = "delete from letter_response where xuserid=? and psn=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setInt(2,psn);
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public List<LetterResponse> getLetterResponses(int psn) {
+        List<LetterResponse> letterResponseList=new ArrayList<>();
+        try {
+            String sql = "Select * from letter_response where xuserid=? and psn=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1, getXUserUID());
+            pst.setInt(2, psn);
+            ResultSet rs = pst.executeQuery();
+            while (rs.next()) {
+                LetterPlaceResponse letterPlaceResponse=new LetterPlaceResponse(
+                        rs.getInt("letteridxinpage"),
+                        rs.getInt("letteridxinpasuk"),
+                        rs.getInt("letteridxinword"),
+                        HumashType.valueOf(rs.getString("humashtype")),
+                        PerekType.valueOf(rs.getString("perektype")),
+                        PasukType.valueOf(rs.getString("pasuktype")),
+                        rs.getString("linetext")
+                );
+                letterPlaceResponse.setCountLetters(rs.getInt("countletters"));
+
+                LetterResponse.LetterResponseBuilder builder=new LetterResponse.LetterResponseBuilder();
+                LetterResponse letterResponse=
+                        builder.psn(psn)
+                        .lineNum(rs.getInt("linenum"))
+                        .imageUUID(rs.getString("imageuuid"))
+                        .trained(ToraCharacterType.forindexNumber(rs.getInt("trained")))
+                        .classified(ToraCharacterType.forindexNumber(rs.getInt("classified")))
+                        .correctChance(rs.getDouble("correctchance"))
+                        .letterImage(rs.getBytes("letterimagebytes"))
+                        .wordImage(rs.getBytes("wordbytes"))
+                        .letterIndex(rs.getInt("letterindex"))
+                        .letterPlaceResponse(letterPlaceResponse)
+                        .responseLetterReasonText(rs.getString("responselettertext"))
+                        .build();
+
+                letterResponseList.add(letterResponse);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return letterResponseList;
+    }
+
+    private String getListAsString(int[] list) {
+        StringBuilder sb=new StringBuilder();
+        for (int n : list) {
+            sb.append(n).append(",");
+        }
+        String str=sb.toString();
+        str = str.substring(0, str.length() - 1);
+        return str;
+    }
+
+    private int[] getIntArrayFromString(String intStringList) {
+        String[] stringArray=intStringList.split(",");
+        int[] letterList=new int[stringArray.length];
+        int i=0;
+        for (String l : stringArray) {
+            letterList[i++]=Integer.parseInt(l);
+        }
+        return letterList;
+    }
+
+
+    private String getXUserUID() {
+        return securityManager.getUserName();
+    }
+
+    private int getCharInt(ToraCharacterType toraCharacterType) {
+        if (toraCharacterType==null) {
+            return 0;
+        } else {
+            return toraCharacterType.getLetterIndex();
+        }
+    }
+}

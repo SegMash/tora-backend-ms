@@ -1,4 +1,8 @@
 env:
+  app:
+    db:
+#      type: sql
+      type: files
   services:
     rabbitmq:
       name: localhost

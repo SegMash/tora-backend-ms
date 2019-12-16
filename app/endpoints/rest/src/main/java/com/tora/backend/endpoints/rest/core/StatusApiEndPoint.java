@@ -58,16 +58,16 @@ public class StatusApiEndPoint implements StatusApiDelegate {
             } catch (InterruptedException e) {
                 return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.INTERNAL_SERVER_ERROR);
             }
-        } while (wait && actionStatus.getInProcessPages()>0);
+        } while (wait && actionStatus!=null && actionStatus.getInProcessPages()>0);
         return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.OK);
     }
 
     private ActionStatus getActionStatus() {
         Map<String,StatusUpdateRequest> userStatuses=toraService.getUserImagesStatus();
-        ActionStatus actionStatus=new ActionStatus();
         if (userStatuses==null) {
-            return actionStatus;
+            return null;
         }
+        ActionStatus actionStatus=new ActionStatus();
         UploadStatusCollection uploadStatusCollection=new UploadStatusCollection();
         int numOfDone=0;
         int numOfFailed=0;
