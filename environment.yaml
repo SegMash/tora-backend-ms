@@ -1,10 +1,15 @@
 env:
   app:
     db:
-#      type: sql
-      type: files
+      type: sql
+#      type: files
   services:
     rabbitmq:
       name: localhost
       port: 5672
       virtual-host: /
+    postgres:
+      name: localhost
+      port: 5432
+      user: postgres
+      pass: admin

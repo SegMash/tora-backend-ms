@@ -1,6 +1,8 @@
 package com.tora.backend.repositories.db;
 
-import org.springframework.stereotype.Service;
+import com.tora.backend.common.Config;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
@@ -11,15 +13,22 @@ import java.sql.SQLException;
 /**
  * Created by SEGEVM on 12/13/2019.
  */
-@Service
+@Component
 public class ConnectionFactory {
+    private final String URL_PATTERN="jdbc:postgresql://%s:%d/postgres";
     private Connection con=null;
+    private final Config config;
+
+    @Autowired
+    public ConnectionFactory(final Config config) {
+        this.config=config;
+    }
 
     @PostConstruct
     private void init() {
-        String url = "jdbc:postgresql://localhost:5432/postgres";
-        String user = "postgres";
-        String password = "admin";
+        String url = String.format(URL_PATTERN,config.getDbHost(),config.getDbPort());
+        String user = config.getDbUserName();
+        String password = config.getDbPassword();
         try {
             con = DriverManager.getConnection(url, user, password);
         } catch (SQLException e) {

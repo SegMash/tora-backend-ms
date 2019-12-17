@@ -7,6 +7,20 @@ Installation:
 5. Download the project (git clone)
 6. Run mvn install
 7. Make sure rabbitmq host and port are right in helm/tora-backend-ms/resources/configs/environment.yaml
+8. Install postgres, run create_db.sql (tora-backend-ms\app\repositories\src\main\java\com\tora\backend\repositories\db\sqls\create_db.sql)
+9. environment.yaml moved to root directory.
+if you want to work with postgres use:
+  app.db.type: sql
+if you want to work with files:
+  app.db.type: files
+
+Other postgres properties should be configured here:
+    postgres:
+      name: localhost
+      port: 5432
+      user: postgres
+      pass: admin
+
 
 Execution:
 > run.cmd

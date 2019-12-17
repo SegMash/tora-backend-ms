@@ -5,6 +5,7 @@ import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.LetterIndication;
 import com.tora.backend.domain.model.enums.*;
+import com.tora.backend.domain.response.ClassifyResponse;
 import com.tora.backend.domain.response.LetterPlaceResponse;
 import com.tora.backend.domain.response.LetterResponse;
 import com.tora.backend.repositories.db.ConnectionFactory;
@@ -191,7 +192,21 @@ public class ComparableDataDao {
 
     }
 
-
+    public void insertClassifyResponse(ClassifyResponse classifyResponse) {
+        try {
+            String sql = "Insert INTO classify_response (xuserid,psn,pagePrefix) values(?,?,?)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setInt(2,classifyResponse.getPsn());
+            pst.setString(3,classifyResponse.getPagePrefix());
+            pst.executeUpdate();
+            for (LetterResponse letterResponse : classifyResponse.getLetterResponses()) {
+                this.insertLetterResponse(letterResponse);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
     public void insertNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, NeuralNetwork nn) {
         try {
             String sql = "Insert INTO neural_network (uuid,xuserid,nnType,nnBytes) values(?,?,?,?)";
@@ -239,7 +254,7 @@ public class ComparableDataDao {
 
     }
 
-    public void insertLetterResponse(LetterResponse letterResponse) {
+    private void insertLetterResponse(LetterResponse letterResponse) {
         try {
             String sql="Insert INTO letter_response " +
                     "(xuserid,psn,linenum,imageuuid,trained,classified,correctchance,letterimagebytes,wordbytes,letterindex,letteridxinpage,letteridxinpasuk,letteridxinword,countletters,humashtype,perektype,pasuktype,linetext,responselettertext) " +
@@ -270,7 +285,20 @@ public class ComparableDataDao {
         }
     }
 
-    public void deleteLetterResponses(int psn) {
+    public void deleteClassifyResponse(int psn) {
+        try {
+            String sql = "delete from classify_response where xuserid=? and psn=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setInt(2,psn);
+            pst.executeUpdate();
+            this.deleteLetterResponses(psn);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void deleteLetterResponses(int psn) {
         try {
             String sql = "delete from letter_response where xuserid=? and psn=?";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
@@ -282,7 +310,27 @@ public class ComparableDataDao {
         }
     }
 
-    public List<LetterResponse> getLetterResponses(int psn) {
+    public ClassifyResponse getClassifyResponse(int psn) {
+        ClassifyResponse classifyResponse=new ClassifyResponse(psn);
+        try {
+            String sql = "Select * from classify_response where xuserid=? and psn=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setInt(2,psn);
+            ResultSet rs = pst.executeQuery();
+            if (rs.next()) {
+                classifyResponse.setPagePrefix(rs.getString("pagePrefix"));
+            } else {
+                return null;
+            }
+            classifyResponse.setLetterResponses(this.getLetterResponses(psn));
+            return classifyResponse;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private List<LetterResponse> getLetterResponses(int psn) {
         List<LetterResponse> letterResponseList=new ArrayList<>();
         try {
             String sql = "Select * from letter_response where xuserid=? and psn=?";

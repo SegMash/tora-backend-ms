@@ -43,7 +43,6 @@ spring:
         StatusOutput:
           destination: Status-Exchange
         StatusInput:
-          group: StatusQueue
           destination: Status-Exchange
         TrainChannelOutput:
           group: TrainQueue
@@ -59,7 +58,6 @@ spring:
           ImageProcessingInput:
             consumer:
               exclusive: false
-              maxConcurrency: 4
           ImageProcessingOutput:
             producer:
               exchangeType: topic
@@ -80,3 +78,8 @@ spring:
               exclusive: false
 app:
   db: ${env.app.db.type}
+  postgres:
+      host: ${env.services.postgres.name}
+      port: ${env.services.postgres.port}
+      user: ${env.services.postgres.user}
+      pass: ${env.services.postgres.pass}

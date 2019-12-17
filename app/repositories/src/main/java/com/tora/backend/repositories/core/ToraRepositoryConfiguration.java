@@ -22,9 +22,10 @@ public class ToraRepositoryConfiguration {
     @Autowired
     @Qualifier("sql") ToraRepository toraRepositorySql;
 
+
+
     @Value("${app.db}")
     String db;
-
 
     public ToraRepository getToraRepository() {
         if (DB_SQL.equals(db)) {

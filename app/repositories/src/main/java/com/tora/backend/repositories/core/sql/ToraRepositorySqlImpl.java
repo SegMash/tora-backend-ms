@@ -6,7 +6,6 @@ import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.TORAProfile;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.response.ClassifyResponse;
-import com.tora.backend.domain.response.LetterResponse;
 import com.tora.backend.domain.response.UploadResponse;
 import com.tora.backend.repositories.api.ToraRepository;
 import com.tora.backend.repositories.db.dao.ComparableDataDao;
@@ -67,16 +66,12 @@ public class ToraRepositorySqlImpl implements ToraRepository {
 
     @Override
     public void saveClassifyResponse(int psn, ClassifyResponse classifyResponse) {
-        comparableDataDao.deleteLetterResponses(psn);
-        for (LetterResponse letterResponse : classifyResponse.getLetterResponses()) {
-            comparableDataDao.insertLetterResponse(letterResponse);
-        }
+        comparableDataDao.deleteClassifyResponse(psn);
+        comparableDataDao.insertClassifyResponse(classifyResponse);
     }
 
     @Override
     public ClassifyResponse getClassifyResponse(int psn) {
-        ClassifyResponse classifyResponse=new ClassifyResponse(psn);
-        classifyResponse.setLetterResponses(comparableDataDao.getLetterResponses(psn));
-        return classifyResponse;
+        return comparableDataDao.getClassifyResponse(psn);
     }
 }

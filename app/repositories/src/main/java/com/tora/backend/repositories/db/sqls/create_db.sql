@@ -71,4 +71,9 @@ CREATE TABLE public.letter_response (
     responselettertext character varying(100)
 );
 
-CREATE UNIQUE INDEX letter_response_imageuuid_index ON public.letter_response USING btree (imageuuid);
+CREATE TABLE classify_response
+(
+    xUserId VARCHAR(36),
+    psn INT,
+    pagePrefix VARCHAR(100)
+);

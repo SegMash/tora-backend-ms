@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.DB_FILES_PATH;
 
@@ -52,8 +53,8 @@ public class ToraServiceImpl implements ToraService {
     private final CorrectChanceHelper correctChanceHelper;
     private final StatusConnector statusConnector;
 
-    private Map<String,Map<String,StatusUpdateRequest>> imageStatusCache=new HashMap<>();
-    private Map<String,TrainResults> trainStatusCache=new HashMap<>();
+    private Map<String,Map<String,StatusUpdateRequest>> imageStatusCache=new ConcurrentHashMap<>();
+    private Map<String,TrainResults> trainStatusCache=new ConcurrentHashMap<>();
 
     @Autowired
     public ToraServiceImpl(final SecurityManagerInt securityManager,
@@ -240,6 +241,7 @@ public class ToraServiceImpl implements ToraService {
         List<ComparableImageData> allComparableImageDataList=new LinkedList<>();
         Map<String,List<ComparableImageData>> mapHelper=new HashMap<>();
         for (int psn : includePages) {
+            logger.info(String.format("Load Letters Of page: %d",psn));
             List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn).getListOfLetters();
             for (ComparableImageData comparableImageData : comparableImageDataList) {
                 if (comparableImageData.getRepresentCharacter() != null) {
