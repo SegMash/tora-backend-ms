@@ -1,4 +1,4 @@
-FROM ncso/centos7jre8
+FROM master:5000/ncso/centos7jre8
 
 ENV TORA_HOME=/opt/tora \
     WORK_DIR=/home/appuser \

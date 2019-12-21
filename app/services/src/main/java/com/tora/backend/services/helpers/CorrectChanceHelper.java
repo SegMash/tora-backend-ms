@@ -88,7 +88,7 @@ public class CorrectChanceHelper {
 
         thresholdChanceMap[ToraCharacterType.FINAL_TZADI.getLetterIndex()][ToraCharacterType.ZAYIN.getLetterIndex()]=8;
         thresholdChanceMap[ToraCharacterType.FINAL_TZADI.getLetterIndex()][ToraCharacterType.FINAL_KAF.getLetterIndex()]=1;
-        thresholdChanceMap[ToraCharacterType.FINAL_TZADI.getLetterIndex()][ToraCharacterType.AYIN.getLetterIndex()]=8;
+        thresholdChanceMap[ToraCharacterType.FINAL_TZADI.getLetterIndex()][ToraCharacterType.AYIN.getLetterIndex()]=5;
 
         thresholdChanceMap[ToraCharacterType.RESH.getLetterIndex()][ToraCharacterType.DALET.getLetterIndex()]=6;
         thresholdChanceMap[ToraCharacterType.RESH.getLetterIndex()][ToraCharacterType.YOD.getLetterIndex()]=2;

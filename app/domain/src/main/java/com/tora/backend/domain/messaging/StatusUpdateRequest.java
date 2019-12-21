@@ -14,16 +14,25 @@ public class StatusUpdateRequest implements Serializable{
     private int avgLetterWidth;
     private int maxLetterHeight;
     private ImageStatusEnum imageStatusEnum;
+    private int threshold;
+    private int numOfExpectedLetters;
+    private int numOfFetchLetters;
 
 
     public StatusUpdateRequest() {}
 
     public StatusUpdateRequest(NosachType nosachType, int psn, int avgLetterWidth, int maxLetterHeight, ImageStatusEnum imageStatusEnum) {
+        this(nosachType,psn,avgLetterWidth,maxLetterHeight,imageStatusEnum,0,0,0);
+    }
+    public StatusUpdateRequest(NosachType nosachType, int psn, int avgLetterWidth, int maxLetterHeight, ImageStatusEnum imageStatusEnum, int threshold, int numOfExpectedLetters, int numOfFetchLetters) {
         this.nosachType = nosachType;
         this.psn = psn;
         this.avgLetterWidth = avgLetterWidth;
         this.maxLetterHeight = maxLetterHeight;
         this.imageStatusEnum = imageStatusEnum;
+        this.threshold = threshold;
+        this.numOfExpectedLetters = numOfExpectedLetters;
+        this.numOfFetchLetters = numOfFetchLetters;
     }
 
     public NosachType getNosachType() {
@@ -64,5 +73,29 @@ public class StatusUpdateRequest implements Serializable{
 
     public void setImageStatusEnum(ImageStatusEnum imageStatusEnum) {
         this.imageStatusEnum = imageStatusEnum;
+    }
+
+    public int getThreshold() {
+        return threshold;
+    }
+
+    public void setThreshold(int threshold) {
+        this.threshold = threshold;
+    }
+
+    public int getNumOfExpectedLetters() {
+        return numOfExpectedLetters;
+    }
+
+    public void setNumOfExpectedLetters(int numOfExpectedLetters) {
+        this.numOfExpectedLetters = numOfExpectedLetters;
+    }
+
+    public int getNumOfFetchLetters() {
+        return numOfFetchLetters;
+    }
+
+    public void setNumOfFetchLetters(int numOfFetchLetters) {
+        this.numOfFetchLetters = numOfFetchLetters;
     }
 }

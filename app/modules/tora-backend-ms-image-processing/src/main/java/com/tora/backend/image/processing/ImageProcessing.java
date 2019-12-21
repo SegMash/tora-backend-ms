@@ -69,7 +69,7 @@ public class ImageProcessing {
                     }
                     letterInfo.letterIdxInPage = letterIdxInPage++;
                     grid.numOfLettersInCorrectWord++;
-                    if (userProfileHolder.getUserProfile().isToRemoveTags() && isTagLetter(letterInfo)) {
+                    if (userProfileHolder.getUserProfile().isToRemoveTags()) { // && isTagLetter(letterInfo)) {
                         tagsRemover.removeTagsFromGrid(grid, letterInfo);
                     }
                     if (maxLetterHeight<letterInfo.ySize) {
@@ -224,7 +224,9 @@ public class ImageProcessing {
                         LetterPlaceResponse letterPlaceResponse=toraDataManager.getLetterPlaceResponse(userProfileHolder.getUserProfile().getNosachType(),currentPage.getPageIndex(),letterInfo.letterIdxInPage+i);
                         //ToraCharacterType toraCharacterType=getCharAtPasuk(letterPlaceResponse.getText(),letterPlaceResponse.getLetterIdxInPasuk());
                         //secondaryLetterInfo.setToraCharacterType(toraCharacterType);
-                        BufferedImage secondaryImgLetter=getImageLetterFromLetterInfo(image, line, secondaryGrid, secondaryLetterInfo, heightOfLetter, maxLetterHeight, averageOfLetterWidth,false);
+                        //BufferedImage secondaryImgLetter=getImageLetterFromLetterInfo(image, line, secondaryGrid, secondaryLetterInfo, heightOfLetter, maxLetterHeight, averageOfLetterWidth,false);
+                        //TODO - check why scaleLDHRT was false in case of secondary letter
+                        BufferedImage secondaryImgLetter=getImageLetterFromLetterInfo(image, line, secondaryGrid, secondaryLetterInfo, heightOfLetter, maxLetterHeight, averageOfLetterWidth,true);
                         ComparableImageData secondaryComparableImageData=getComparableImageData(image, secondaryImgLetter, line, secondaryGrid, secondaryLetterInfo, currentPage, heightOfLetter, maxLetterHeight, averageOfLetterWidth);
                         letterIndication.addComparableImageData(secondaryComparableImageData);
                         i++;

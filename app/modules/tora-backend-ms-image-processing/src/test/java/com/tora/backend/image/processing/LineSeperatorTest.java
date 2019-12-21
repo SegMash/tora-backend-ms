@@ -31,6 +31,7 @@ public class LineSeperatorTest {
     private final static float RESIZE_FACTOR=0.2f;
     private final static String BASE_PATH_IMAGES_PATTERN="Maguri/%d.jpg";
     private final static int NUM_OF_LINES=51;
+    private final static NosachType nosach=NosachType.TEMAN;
 
     private LineSeperator lineSeperator;
     private RotateProcessing rotateProcessing;
@@ -69,7 +70,7 @@ public class LineSeperatorTest {
 
     @Test
     public void testLines() throws Exception {
-        for (int i=2;i<=2;i++) {
+        for (int i=24;i<=24;i++) {
         //for (int i=1;i<=16;i++) {
             /*if (i==13) {
                 continue;
@@ -91,12 +92,14 @@ public class LineSeperatorTest {
             //float t=rotateProcessing.fineRotateImage(image);
             //image=rotateProcessing.doRotate(image,t);
             //canny=OpenCVStaticMethods.img2Mat(image);
-            Page page=toraDataManager.getToraPagesData(NosachType.TEMAN).get(i);
+            Page page=toraDataManager.getToraPagesData(nosach).get(i);
+            image=rotateProcessing.splitRotateAndMergeImage(image,1, 60, NUM_OF_LINES);
             int[] lines=lineSeperator.findLinesBorders(image, page.getPageData());
             drawLines(lines);
             Mat ocvImage=OpenCVStaticMethods.resizeMat(
                     OpenCVStaticMethods.img2Mat(image),
                     RESIZE_FACTOR);
+            //ocvImage=ocvImage.submat(0,200,0,ocvImage.cols());
             OpenCVStaticMethods.showWaitDestroy(imageFileName,ocvImage);
         }
     }
@@ -116,7 +119,7 @@ public class LineSeperatorTest {
         System.out.println(String.format("Average: %d",avgLine));
 
         for (int line : lines) {
-            g.drawLine(0, line-4, image.getWidth(), line-4);
+            //g.drawLine(0, line-4, image.getWidth(), line-4);
             g.drawLine(0, line-3, image.getWidth(), line-3);
             g.drawLine(0, line-2, image.getWidth(), line-2);
             g.drawLine(0, line-1, image.getWidth(), line-1);
@@ -125,7 +128,7 @@ public class LineSeperatorTest {
             g.drawLine(0, line+1, image.getWidth(), line+1);
             g.drawLine(0, line+2, image.getWidth(), line+2);
             g.drawLine(0, line+3, image.getWidth(), line+3);
-            g.drawLine(0, line+4, image.getWidth(), line+4);
+            //g.drawLine(0, line+4, image.getWidth(), line+4);
         }
         //g.drawLine(0, 3819, image.getWidth(), 3819);
     }

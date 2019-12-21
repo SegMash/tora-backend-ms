@@ -39,12 +39,19 @@ public class ImageApiEndpoint implements ImagesApiDelegate {
     }
 
     @Override
-    public ResponseEntity<UploadViewCollection> uploadPageImage(String nosach, Integer psn, Boolean debug, Boolean classify, Integer imageWidth, Integer imageHeight, Integer threshold, Integer tagWidth, Float commonFactor, Integer dirtySize, MultipartFile image, MultipartFile zip) {
+    public ResponseEntity<UploadViewCollection> uploadPageImage(String nosach, Integer psn, Boolean debug, Boolean classify, Boolean removeTags, Integer imageWidth, Integer imageHeight, Integer threshold, Integer tagWidth, Float commonFactor, Integer dirtySize, MultipartFile image, MultipartFile zip) {
         if (classify==null) {
             classify=Boolean.FALSE;
         } else {
             if (classify==Boolean.TRUE) {
                 userProfileHolder.setDoClassify(true);
+            }
+        }
+        if (removeTags==null) {
+            userProfileHolder.setToRemoveTags(false);
+        } else {
+            if (removeTags==Boolean.TRUE) {
+                userProfileHolder.setToRemoveTags(true);
             }
         }
         if (debug==Boolean.TRUE) {

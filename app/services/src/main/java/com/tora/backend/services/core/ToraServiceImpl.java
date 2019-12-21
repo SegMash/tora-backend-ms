@@ -14,6 +14,7 @@ import com.tora.backend.domain.response.UploadResponse;
 import com.tora.backend.image.nn.ClassifyManager;
 import com.tora.backend.image.nn.NNToraCharacterClassification;
 import com.tora.backend.image.processing.ImageProcessing;
+import com.tora.backend.image.processing.RotateProcessing;
 import com.tora.backend.image.processing.ThresholdProcessing;
 import com.tora.backend.repositories.api.ToraRepository;
 import com.tora.backend.repositories.core.ToraRepositoryConfiguration;
@@ -52,6 +53,7 @@ public class ToraServiceImpl implements ToraService {
     private final ClassifyHelper classifyHelper;
     private final CorrectChanceHelper correctChanceHelper;
     private final StatusConnector statusConnector;
+    private final RotateProcessing rotateProcessing;
 
     private Map<String,Map<String,StatusUpdateRequest>> imageStatusCache=new ConcurrentHashMap<>();
     private Map<String,TrainResults> trainStatusCache=new ConcurrentHashMap<>();
@@ -67,7 +69,8 @@ public class ToraServiceImpl implements ToraService {
                            final UserProfileHolder userProfileHolder,
                            final ClassifyHelper classifyHelper,
                            final CorrectChanceHelper correctChanceHelper,
-                           final StatusConnector statusConnector) {
+                           final StatusConnector statusConnector,
+                           final RotateProcessing rotateProcessing) {
         this.securityManager=securityManager;
         this.toraDataManager=toraDataManager;
         this.thresholdProcessing=thresholdProcessing;
@@ -79,6 +82,7 @@ public class ToraServiceImpl implements ToraService {
         this.classifyHelper=classifyHelper;
         this.correctChanceHelper=correctChanceHelper;
         this.statusConnector=statusConnector;
+        this.rotateProcessing=rotateProcessing;
     }
 
     private String getUser() {
@@ -109,6 +113,8 @@ public class ToraServiceImpl implements ToraService {
             threshold=115;
         }
         image=thresholdProcessing.getThresholdImage(grayImage,threshold,currentPage);
+
+        image=rotateProcessing.splitRotateAndMergeImage(image,1, 60,currentPage.getPageData().getNumOfLines());
 
         List<ComparableImageData> comparableImageDataList=imageProcessing.getComparableLetters(image,currentPage,false, false);
         imageProcessingRequest.setImageBytes(CommonMethods.getImageBytes(image));
@@ -362,7 +368,7 @@ public class ToraServiceImpl implements ToraService {
     }
 
     @Override
-    public List<LetterImageInfo> getLetters(Integer psn) {
+    public List<LetterImageInfo> getLetters(NosachType nosachType, Integer psn) {
         List<LetterImageInfo> lettersList=new LinkedList<>();
         //TORAProfile toraProfile=toraRepository.getTORAProfile();
         List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn).getListOfLetters();
@@ -372,7 +378,7 @@ public class ToraServiceImpl implements ToraService {
             letterImageInfo.setUuid(comparableImageData.getUuid());
             letterImageInfo.setToraCharacterType(comparableImageData.getRepresentCharacter());
             //TODO - Nosach should come from user input
-            LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(NosachType.TEMAN, comparableImageData.getPsn(), comparableImageData.getItemIdxInPage());
+            LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(nosachType, comparableImageData.getPsn(), comparableImageData.getItemIdxInPage());
             letterImageInfo.setLetterPlaceResponse(letterPlaceResponse);
             lettersList.add(letterImageInfo);
         }

@@ -79,7 +79,10 @@ public class ImageProcessingListener {
                         imageProcessingRequest.getPsn(),
                         userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
                         userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
-                        ImageStatusEnum.PAGE_PROCESSED_FAILED_FOR_TRAIN));
+                        ImageStatusEnum.PAGE_PROCESSED_FAILED_FOR_TRAIN,
+                        uploadResponse.getThreshold(),
+                        uploadResponse.getNumOfExpectedLetters(),
+                        uploadResponse.getListOfLetters().size()));
 
             } else {
                 toraService.publishStatus(new StatusUpdateRequest(
@@ -87,7 +90,10 @@ public class ImageProcessingListener {
                         imageProcessingRequest.getPsn(),
                         userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
                         userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
-                        ImageStatusEnum.PAGE_PROCESSED_READY_FOR_TRAIN));
+                        ImageStatusEnum.PAGE_PROCESSED_READY_FOR_TRAIN,
+                        uploadResponse.getThreshold(),
+                        uploadResponse.getNumOfExpectedLetters(),
+                        uploadResponse.getListOfLetters().size()));
             }
         }
     }

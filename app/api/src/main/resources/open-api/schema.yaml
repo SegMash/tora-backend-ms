@@ -80,6 +80,10 @@ paths:
           in: formData
           type: boolean
           default: false
+        - name: removeTags
+          in: formData
+          type: boolean
+          default: false
         - name: nosach
           in: formData
           required: true
@@ -142,6 +146,10 @@ paths:
           type: boolean
           default: false
         - name: classify
+          in: formData
+          type: boolean
+          default: false
+        - name: removeTags
           in: formData
           type: boolean
           default: false
@@ -311,6 +319,14 @@ definitions:
   LettersSelector:
       type: object
       properties:
+        nosach:
+          required: true
+          type: string
+          enum:
+            - ASHKENAZ
+            - SFARAD
+            - TEMAN
+            - MEGILA_TEMAN
         letterId:
           required: false
           type: integer
@@ -387,6 +403,15 @@ definitions:
         type: integer
         format: int32
       maxLetterHeight:
+        type: integer
+        format: int32
+      numOfExpectedLetters:
+        type: integer
+        format: int32
+      numOfFetchLetters:
+        type: integer
+        format: int32
+      threshold:
         type: integer
         format: int32
   UploadViewResponse:

@@ -100,6 +100,7 @@ public class ExtractLettersTest {
             //Mat bwImage= OpenCVStaticMethods.toBlackWhite(ocvImage,THRESHOLD);
             //image=OpenCVStaticMethods.mat2Img(bwImage);
             Page currentPage=toraDataManager.getToraPagesData(NOSACH).get(i);
+            image=rotateProcessing.splitRotateAndMergeImage(image,1, 60, NUM_OF_LINES);
             List<Line> lineList=extractLetters.extractLettersProcess(image,currentPage);
             int countLetters=drawLetters(lineList, currentPage.getPageItemListNoSpaces(),false);
             System.out.println(currentPage.getNumOfLetters());

@@ -72,15 +72,18 @@ public class StatusApiEndPoint implements StatusApiDelegate {
         int numOfDone=0;
         int numOfFailed=0;
         int numOfInProc=0;
+        boolean showTuningParams=false;
         for (String key : userStatuses.keySet()) {
             switch (userStatuses.get(key).getImageStatusEnum()) {
-                case PAGE_CLASSIFIED:
                 case PAGE_PROCESSED_READY_FOR_TRAIN:
+                    showTuningParams=true;
+                case PAGE_CLASSIFIED:
                     numOfDone++;
                     break;
-                case PAGE_PROCESSED_FAIL:
-                case PAGE_CLASSIFIED_FAIL:
                 case PAGE_PROCESSED_FAILED_FOR_TRAIN:
+                case PAGE_PROCESSED_FAIL:
+                    showTuningParams=true;
+                case PAGE_CLASSIFIED_FAIL:
                     numOfFailed++;
                     break;
                 case PAGE_PROCESSED_PRE_CLASSIFIED:
@@ -94,6 +97,11 @@ public class StatusApiEndPoint implements StatusApiDelegate {
             uploadStatusResponse.setPageStatusDescription(userStatuses.get(key).getImageStatusEnum().toString());
             uploadStatusResponse.setAverageLetterWidth(userStatuses.get(key).getAvgLetterWidth());
             uploadStatusResponse.setMaxLetterHeight(userStatuses.get(key).getMaxLetterHeight());
+            if (showTuningParams) {
+                uploadStatusResponse.setThreshold(userStatuses.get(key).getThreshold());
+                uploadStatusResponse.setNumOfExpectedLetters(userStatuses.get(key).getNumOfExpectedLetters());
+                uploadStatusResponse.setNumOfFetchLetters(userStatuses.get(key).getNumOfFetchLetters());
+            }
             uploadStatusCollection.add(uploadStatusResponse);
         }
         actionStatus.setDoneProcessPages(numOfDone);

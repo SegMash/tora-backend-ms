@@ -57,13 +57,20 @@ public class MassImagesApiEndpoint implements MassImagesApiDelegate {
 
 
     @Override
-    public ResponseEntity<UploadViewCollection> uploadZip(String nosach, Integer processId, Boolean debug, Boolean classify, Integer imageWidth, Integer imageHeight, Integer threshold, Float commonFactor, Integer dirtySize, MultipartFile zip) {
+    public ResponseEntity<UploadViewCollection> uploadZip(String nosach, Integer processId, Boolean debug, Boolean classify, Boolean removeTags, Integer imageWidth, Integer imageHeight, Integer threshold, Float commonFactor, Integer dirtySize, MultipartFile zip) {
         if (classify==null) {
             classify=Boolean.FALSE;
             userProfileHolder.setDoClassify(false);
         } else {
             if (classify==Boolean.TRUE) {
                 userProfileHolder.setDoClassify(true);
+            }
+        }
+        if (removeTags==null) {
+            userProfileHolder.setToRemoveTags(false);
+        } else {
+            if (removeTags==Boolean.TRUE) {
+                userProfileHolder.setToRemoveTags(true);
             }
         }
         final boolean doClassify=classify;
@@ -113,5 +120,4 @@ public class MassImagesApiEndpoint implements MassImagesApiDelegate {
         }
         return new ResponseEntity<UploadViewCollection>(uploadViewCollection, HttpStatus.OK);
     }
-
 }

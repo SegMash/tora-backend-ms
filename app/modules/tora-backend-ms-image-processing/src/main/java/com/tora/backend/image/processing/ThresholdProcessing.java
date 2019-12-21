@@ -47,7 +47,7 @@ public class ThresholdProcessing {
         //int initThreshold = getInitThreshold(grayImage);
         //System.out.println("Init Threshold:"+initThreshold);
 
-        int lowerThresholdLimit=30;
+        int lowerThresholdLimit=10;
         int upperThresholdLimit=200;
         RecouriveHelperClass helper=new RecouriveHelperClass(Integer.MAX_VALUE,0);
         int bestThreshold=searchThresholdRecourive(image,currentPage,lowerThresholdLimit,upperThresholdLimit, helper);
@@ -273,6 +273,7 @@ public class ThresholdProcessing {
 
         BufferedImage rotatedImage=rotateProcessing.doRotate(binaryImage,angle);*/
 
+        binaryImage=rotateProcessing.splitRotateAndMergeImage(binaryImage,1, 60,page.getPageData().getNumOfLines());
         java.util.List<ComparableImageData> comparableImageDataList=imageProcessing.getComparableLetters(binaryImage,page,false, false);
         return comparableImageDataList;
     }

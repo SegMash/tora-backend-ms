@@ -154,10 +154,13 @@ public class PageCalculations {
                     startCounting=true;
                 }
                 int pasukLetterCount=0;
+                String pasukInPage=psk.toString();
                 if (startCounting) {
                     if (letterIdx==0) {
                         List<Word> list=new ArrayList<>(psk.getWordMap().values());
-                        pasukLetterCount=countLetters(list.subList(startPageWordIndex-1,list.size()));
+                        List<Word> subList=list.subList(startPageWordIndex-1,list.size());
+                        pasukLetterCount=countLetters(subList);
+                        pasukInPage=getPasukInPage(subList);
                     } else {
                         pasukLetterCount=countLetters(psk.getWordMap().values());
                     }
@@ -167,13 +170,16 @@ public class PageCalculations {
                 }
                 if (!inLine && letterIdx+pasukLetterCount>idxStart) {
                     int diff=idxStart-letterIdx+1;
-                    sectionText=sectionText.append(getSubStringNoSpacesSuffix(psk.toString(),diff));
+                    sectionText=sectionText.append(getSubStringNoSpacesSuffix(pasukInPage,diff));
                     inLine=true;
                 } else if (inLine) {
                     sectionText=sectionText.append(' ').append(psk.toString());
                 }
                 letterIdx+=pasukLetterCount;
             }
+        }
+        if (sectionText.length()>0) {
+            return getSubStringNoSpacesPrefix(sectionText.toString(),(idxEnd-idxStart));
         }
         return null;
     }
@@ -185,6 +191,14 @@ public class PageCalculations {
             countLetters+=word.getCountLetters();
         }
         return countLetters;
+    }
+
+    private String getPasukInPage(Collection<Word> words) {
+        StringBuilder pasukInPageBuilder = new StringBuilder();
+        for (Word word : words) {
+            pasukInPageBuilder.append(word).append(" ");
+        }
+        return pasukInPageBuilder.toString().trim();
     }
 
     private String getSubStringNoSpacesSuffix(String orig,int index) {

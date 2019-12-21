@@ -2,6 +2,7 @@ package com.tora.backend.services.api;
 
 import com.tora.backend.domain.messaging.*;
 import com.tora.backend.domain.model.LetterImageInfo;
+import com.tora.backend.domain.model.enums.NosachType;
 import com.tora.backend.domain.response.ClassifyResponse;
 import com.tora.backend.domain.response.UploadResponse;
 
@@ -18,7 +19,7 @@ public interface ToraService {
     void classifyPage(ClassifyProcessingRequest classifyProcessingRequest);
     List<LetterImageInfo> getLetters(Integer letterId, Integer letterCount, List<Integer> excludePages);
     Map<String,List<LetterImageInfo>> getLetters(Integer letterCount, List<Integer> excludePages, List<Integer> includePages);
-    List<LetterImageInfo> getLetters(Integer psn);
+    List<LetterImageInfo> getLetters(NosachType nosachType, Integer psn);
     void handleUpdateStatus(StatusUpdateRequest statusUpdateRequest);
     void handleTrainStatus(TrainResults trainResults);
     void publishStatus(StatusUpdateRequest statusUpdateRequest);

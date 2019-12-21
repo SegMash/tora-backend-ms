@@ -1,11 +1,13 @@
 package com.tora.backend.image.processing;
 
+import com.tora.backend.domain.model.LetterIndication;
 import com.tora.backend.domain.model.image.objects.Grid;
 import com.tora.backend.domain.model.image.objects.LetterInfo;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -91,6 +93,16 @@ public class TagsRemover {
         }
         if (numOfTags>0) {
             calculateNewTopOfLetter(grid,letterInfo);
+        }
+        if (grid.mapLetterNumToLetterIndication!=null) {
+            for (List<LetterIndication> letterIndications : grid.mapLetterNumToLetterIndication.values()) {
+                for (LetterIndication letterIndication : letterIndications) {
+                    for (LetterInfo letterInfo1 : letterIndication.getSecondaryGrid().letterInfoList) {
+                        removeTagsFromGrid(letterIndication.getSecondaryGrid(),letterInfo1);
+                    }
+                }
+
+            }
         }
         //System.out.println(numOfTags);
     }

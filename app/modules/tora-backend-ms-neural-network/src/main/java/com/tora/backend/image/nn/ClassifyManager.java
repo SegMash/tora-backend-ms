@@ -36,7 +36,7 @@ public class ClassifyManager {
     private static final float CHECK_FORWARD_CORRECT_PERCENT=0.9f;
     private final float IGNORE_ON_CORRECT_CHANCE=0.06f;
     private final float MAX_LETTER_RESPONSES=100;
-    private final float IGNORE_ON_CORRECT_HE_QUF_CHANCE=0.03f;
+    private final float IGNORE_ON_CORRECT_HE_QUF_CHANCE=0.01f;
     private final float MIN_VALUE_FOR_TRUST_LETTER=0.8f;
     private final ToraRepository toraRepository;
     private final ToraDataManager toraDataManager;
@@ -180,28 +180,41 @@ public class ClassifyManager {
                         }
                     }
                     if (step==0) {
-                        if (correctChance<IGNORE_ON_CORRECT_CHANCE) {
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, ResponseLetterReasonEnum.WRONG_LETTER.toString(),1,!stepInto));
-                        }
                         if (attachedLetterEnum!=null) {
                             letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, attachedLetterEnum.toString(),1,!stepInto));
                         }
-                        if (i+1<xCV.numRows()
-                                &&      (isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1], ToraCharacterType.HE.getLetterIndex())
-                                        ||
-                                        isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1], ToraCharacterType.QOF.getLetterIndex()))
-                                && getLerrerIndicationMaxNum(currentComparableImageData,true)!=null) {
-                            int numOfExtraPieces=getLerrerIndicationHeQofPieces(currentComparableImageData)-1;
+                        LetterIndication letterIndicationMaxNum=getLerrerIndicationMaxNum(currentComparableImageData, true);
+                        if (letterIndicationMaxNum!=null) {
+                            List<LetterIndicationAnswer> letterIndicationAnswers=softMatchLetterIndications(nn,currentComparableImageData.getLetterIndications(),shouldBeLetter);
+                            LetterIndicationAnswer heOrQofAnswer=null;
+                            for (LetterIndicationAnswer letterIndicationAnswer : letterIndicationAnswers) {
+                                //זוהתה ה או ק
+                                if (letterIndicationAnswer.maxCol==ToraCharacterType.HE.getLetterIndex() || letterIndicationAnswer.maxCol==ToraCharacterType.QOF.getLetterIndex()) {
+                                    heOrQofAnswer=letterIndicationAnswer;
+                                    break;
+                                }
+                            }
+                            if (heOrQofAnswer!=null) {
+                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, heOrQofAnswer.correctChance, heOrQofAnswer.letterIndication.getComparableImageDataList().get(0), i, indent, ResponseLetterReasonEnum.WRONG_LETTER.toString(),1,!stepInto));
+                                i += (heOrQofAnswer.letterIndication.getLetters().length - 1);
+                                indent -= (heOrQofAnswer.letterIndication.getLetters().length - 1);
+                                continue;
+                            }
+                            //אות חתוכה
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, predictedClasses[i][shouldBeLetter], letterIndicationMaxNum.getComparableImageDataList().get(0), i, indent, ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationMaxNum.getMinDistanceOfLetters()+")",1,!stepInto));
+                            int numOfExtraPieces=getLerrerIndicationPieces(currentComparableImageData)-1;
                             if (numOfExtraPieces>1) {
-                                LetterIndication letterIndicationMaxNum=getLerrerIndicationMaxNum(currentComparableImageData, true);
-                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, predictedClasses[i+1][shouldBeLetter], letterIndicationMaxNum.getComparableImageDataList().get(0), i, indent, ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationMaxNum.getMinDistanceOfLetters()+")",1,!stepInto));
                                 prevComparableImageData=letterIndicationMaxNum.getComparableImageDataList().get(0);
                             } else {
                                 prevComparableImageData=currentComparableImageData;
                             }
-                            i+=numOfExtraPieces;
-                            indent-=numOfExtraPieces;
+                            i+=(numOfExtraPieces);
+                            indent-=(numOfExtraPieces);
+                            continue;
                         } else {
+                            if (correctChance<IGNORE_ON_CORRECT_CHANCE) {
+                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, ResponseLetterReasonEnum.WRONG_LETTER.toString(),1,!stepInto));
+                            }
                             prevComparableImageData=currentComparableImageData;
                         }
                         continue;
@@ -256,15 +269,46 @@ public class ClassifyManager {
                 if (i+1>=xCV.numRows() && !stepInto) {
                     break;
                 }
-                if (i+1<xCV.numRows() && isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1],shouldBeLetter)) {
+                /* Change 1 */
+                LetterIndication letterIndicationMaxNum=getLerrerIndicationMaxNum(currentComparableImageData, true);
+                if (letterIndicationMaxNum!=null) { //אם אכן האות הנבדקת היא ה/ק אזי חייב להיות ערך כאן
+                    List<LetterIndicationAnswer> letterIndicationAnswers=softMatchLetterIndications(nn,currentComparableImageData.getLetterIndications(),shouldBeLetter);
+                    LetterIndicationAnswer mostCloseAnswer=null;
+                    LetterIndicationAnswer correctAnswer=null;
+                    for (LetterIndicationAnswer letterIndicationAnswer : letterIndicationAnswers) {
+                        if (letterIndicationAnswer.correctChance>IGNORE_ON_CORRECT_HE_QUF_CHANCE) {
+                            correctAnswer=letterIndicationAnswer;
+                            break;
+                        } else {
+                            if (mostCloseAnswer==null || mostCloseAnswer.correctChance<letterIndicationAnswer.correctChance) {
+                                mostCloseAnswer=letterIndicationAnswer;
+                            }
+                        }
+                    }
+                    if (correctAnswer!=null) {
+                        i += (correctAnswer.letterIndication.getLetters().length - 1);
+                        indent -= (correctAnswer.letterIndication.getLetters().length - 1);
+                        continue;
+                    }
+                    //אם הגענו לכאן סימן שלא זוהתה ה או ק אבל האות כן מפוצלת
+                    letterResponses.add(letterResponseHelper.createLetterResponse(mostCloseAnswer.maxCol, shouldBeLetter, correctChance, mostCloseAnswer.letterIndication.getComparableImageDataList().get(0), i, indent,ResponseLetterReasonEnum.WRONG_LETTER.toString() ,1,!stepInto));
+                    i += (mostCloseAnswer.letterIndication.getLetters().length - 1);
+                    indent -= (mostCloseAnswer.letterIndication.getLetters().length - 1);
+                    continue;
+                } else { //זוהתה אות לא מפוצלת!!!
+
+
+
+                /*if (i+1<xCV.numRows() && isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1],shouldBeLetter)) {
                     int numOfExtraPieces=getLerrerIndicationHeQofPieces(currentComparableImageData)-1;
                     if (numOfExtraPieces>1) {
-                        LetterIndication letterIndicationMaxNum=getLerrerIndicationMaxNum(currentComparableImageData, true);
+                        letterIndicationMaxNum=getLerrerIndicationMaxNum(currentComparableImageData, true);
                         letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, predictedClasses[i+1][shouldBeLetter], letterIndicationMaxNum.getComparableImageDataList().get(0), i, indent, ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationMaxNum.getMinDistanceOfLetters()+")",1,!stepInto));
                         prevComparableImageData=letterIndicationMaxNum.getComparableImageDataList().get(0);
                     } else {
                         prevComparableImageData=currentComparableImageData;
                     }
+
                     if (attachedLetterEnum!=null) {
                         letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, attachedLetterEnum.toString(),1,!stepInto));
                     }
@@ -282,7 +326,7 @@ public class ClassifyManager {
                         i++;
                         indent--;
                         currentComparableImageData=currentComparableImageData.getLetterIndications().get(0).getComparableImageDataList().get(0);
-                    }
+                    }*/
                     //אפשרות נוספת אות חסרה או מיותרת!
                     int step=0;
                     if (stepInto) {
@@ -384,6 +428,32 @@ public class ClassifyManager {
         }
         return null;
     }
+
+
+    private List<LetterIndicationAnswer> softMatchLetterIndications(NeuralNetwork nn, List<LetterIndication> letterIndicationList, int shouldBeLetter) throws Exception {
+        double secondaryCorrectChance=0;
+        int maxSecondaryCol=-1;
+        List<LetterIndicationAnswer> listAnswer=new ArrayList<>();
+        for (LetterIndication letterIndication : letterIndicationList) {
+            if (!CommonMethods.isEmpty(letterIndication.getComparableImageDataList())) {
+                Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), false);
+                Matrix secondaryXCV = secondaryClassifyMatrix.getColumns(2, -1);
+                double[][] secondaryPredictedClasses = getFirstThreePredictedClasses(nn, secondaryXCV);
+                double max=Math.max(secondaryPredictedClasses[0][ToraCharacterType.HE.getLetterIndex()],secondaryPredictedClasses[0][ToraCharacterType.QOF.getLetterIndex()]);
+                secondaryCorrectChance=secondaryPredictedClasses[0][shouldBeLetter];
+                double secondaryMaxValue=Integer.MIN_VALUE;
+                for (int c = 0; c < 27; c++) {
+                    if (secondaryPredictedClasses[0][c] > secondaryMaxValue) {
+                        secondaryMaxValue = secondaryPredictedClasses[0][c];
+                        maxSecondaryCol = c;
+                    }
+                }
+                listAnswer.add(new LetterIndicationAnswer(letterIndication,secondaryCorrectChance,maxSecondaryCol));
+            }
+        }
+        return listAnswer;
+    }
+
     private LetterIndicationAnswer matchLetterIndications(NeuralNetwork nn, List<LetterIndication> letterIndicationList, int maxCol, double correctChance, int shouldBeLetter) throws Exception {
         int secondaryMaxCol=0;
         int bestSecondaryMaxCol=0;
@@ -417,25 +487,15 @@ public class ClassifyManager {
         }
         if (bestLetterIndication!=null) {
             if (bestSecondaryMaxCol == shouldBeLetter) { //אות אחת - בהכרח מדובר באות חתוכה ולא 2 אותיות
-                return new LetterIndicationAnswer(bestLetterIndication,correctChance);
+                return new LetterIndicationAnswer(bestLetterIndication,correctChance,secondaryMaxCol);
             }
         }
         return null;
     }
+
+    @Deprecated
     private boolean isHeOrQufIdentified(double[] predictedClasses, int maxCol, double[] nextPredictedClasses, int shouldBeLetter) {
-        return ((ToraCharacterType.RESH.getLetterIndex()==maxCol
-                || ToraCharacterType.DALET.getLetterIndex()==maxCol
-                || ToraCharacterType.LAMED.getLetterIndex()==maxCol
-                || ToraCharacterType.VAV.getLetterIndex()==maxCol
-                || predictedClasses[ToraCharacterType.DALET.getLetterIndex()]>IGNORE_ON_CORRECT_HE_QUF_CHANCE
-                || predictedClasses[ToraCharacterType.RESH.getLetterIndex()]>IGNORE_ON_CORRECT_HE_QUF_CHANCE
-                || predictedClasses[ToraCharacterType.LAMED.getLetterIndex()]>IGNORE_ON_CORRECT_HE_QUF_CHANCE
-                || predictedClasses[ToraCharacterType.VAV.getLetterIndex()]>IGNORE_ON_CORRECT_HE_QUF_CHANCE
-                || predictedClasses[ToraCharacterType.ZAYIN.getLetterIndex()]>IGNORE_ON_CORRECT_HE_QUF_CHANCE)
-                //&& (nextPredictedClasses[shouldBeLetter]>IGNORE_ON_CORRECT_CHANCE || nextPredictedClasses[ToraCharacterType.YOD.getLetterIndex()]>IGNORE_ON_CORRECT_CHANCE));
-                && ((nextPredictedClasses[ToraCharacterType.HE.getLetterIndex()]>IGNORE_ON_CORRECT_CHANCE && shouldBeLetter==ToraCharacterType.HE.getLetterIndex())
-                    || (nextPredictedClasses[ToraCharacterType.QOF.getLetterIndex()]>IGNORE_ON_CORRECT_CHANCE && shouldBeLetter==ToraCharacterType.QOF.getLetterIndex())));
-                    //|| nextPredictedClasses[ToraCharacterType.YOD.getLetterIndex()]>0.9f && (shouldBeLetter==ToraCharacterType.HE.getLetterIndex() || shouldBeLetter==ToraCharacterType.QOF.getLetterIndex())));
+        return false;
     }
 
     private double getChanceToBeHeOrQuf(double[] predictedClasses,double[] nextPredictedClasses) {
@@ -513,7 +573,7 @@ public class ClassifyManager {
         if (!CommonMethods.isEmpty(comparableImageData.getLetterIndications())) {
             for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
                 if (maxIndications<letterIndication.getLetters().length &&
-                        (letterIndication.getCommonPercent()>0.25f || !onlyCutLetter)) { //TODO - this is not good for cut letters with 3 parts and also wrong letter
+                        (letterIndication.getCommonPercent()>0.24f || !onlyCutLetter)) { //TODO - this is not good for cut letters with 3 parts and also wrong letter
                     maxIndications=letterIndication.getLetters().length;
                     letterIndicationWithMaxNum=letterIndication;
                 }
@@ -522,7 +582,7 @@ public class ClassifyManager {
         return letterIndicationWithMaxNum;
     }
 
-    private int getLerrerIndicationHeQofPieces(ComparableImageData comparableImageData) {
+    private int getLerrerIndicationPieces(ComparableImageData comparableImageData) {
         int maxIndications=2;
         if (!CommonMethods.isEmpty(comparableImageData.getLetterIndications())) {
             for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
@@ -580,13 +640,18 @@ public class ClassifyManager {
         }
         return -1;
     }
+
     class LetterIndicationAnswer {
         LetterIndication letterIndication;
         double correctChance;
+        int maxCol;
 
-        public LetterIndicationAnswer(LetterIndication letterIndication, double correctChance) {
+        public LetterIndicationAnswer(LetterIndication letterIndication, double correctChance,int maxCol) {
             this.letterIndication = letterIndication;
             this.correctChance = correctChance;
+            this.maxCol=maxCol;
         }
     }
+
+
 }

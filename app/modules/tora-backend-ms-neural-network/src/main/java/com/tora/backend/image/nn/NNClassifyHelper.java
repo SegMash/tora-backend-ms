@@ -45,7 +45,8 @@ public class NNClassifyHelper {
                             throw new RuntimeException("Page is not good for training! letters are not aligned with original text!");
                         }
                         //אם זו האות ה/ק אזי שמור רק את החלק הקטן של האות (החלק העליון צריך להיות כמו ד/ר
-                        image = comparableImageData.getLetterIndications().get(1).getComparableImageDataList().get(0).getImage();
+                        //image = comparableImageData.getLetterIndications().get(1).getComparableImageDataList().get(0).getImage();
+
                     }
                 }
             } else {
@@ -55,13 +56,13 @@ public class NNClassifyHelper {
                     letterPixels[1] = -1; //it doesn't matter
                 }
             }
-            for (int py=0;py<COMPARABLE_IMAGE_HEIGHT;py++) {
-                for (int px=0;px<COMPARABLE_IMAGE_WIDTH;px++) {
-                    int idx=2+py*COMPARABLE_IMAGE_WIDTH+px;
-                    letterPixels[idx]=new Color(image.getRGB(px,py)).getRed()>0?0:1;
-                }
-            }
-            lettersList.add(letterPixels);
+            addLetter(
+                    lettersList,
+                    image,
+                    comparableImageData.getPsn(),
+                    toraCharacterType!=null?toraCharacterType.getLetterIndex():-1
+            );
+
         }
         Matrix matrix=new Matrix(lettersList.size(),numOfColls);
         for (int row=0;row<lettersList.size();row++) {
@@ -71,6 +72,19 @@ public class NNClassifyHelper {
             }
         }
         return matrix;
+    }
+
+    private static void addLetter(List<int[]> lettersList,BufferedImage bufferedImage, int psn, int letterIndexType) {
+        int[] letterPixels=new int[numOfColls];
+        letterPixels[0]=psn;
+        letterPixels[1]=letterIndexType;
+        for (int py=0;py<COMPARABLE_IMAGE_HEIGHT;py++) {
+            for (int px=0;px<COMPARABLE_IMAGE_WIDTH;px++) {
+                int idx=2+py*COMPARABLE_IMAGE_WIDTH+px;
+                letterPixels[idx]=new Color(bufferedImage.getRGB(px,py)).getRed()>0?0:1;
+            }
+        }
+        lettersList.add(letterPixels);
     }
 
 

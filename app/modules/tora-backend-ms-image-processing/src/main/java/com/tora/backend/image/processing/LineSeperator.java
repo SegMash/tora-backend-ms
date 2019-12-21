@@ -21,10 +21,11 @@ public class LineSeperator {
     private static final int IGNOR_END_PAGE_HEIGHT=4;
     private static final int CHECK_MINIMUM_ARROUND_CENTER_FACTOR=4;
     private static final int BULK_OF_BLACKS=20;
-    private static final int START_OF_LINE_FACTOR=35;
+    private static final int START_OF_FIRST_LINE_FACTOR=35;
+    private static final int START_OF_LAST_LINE_FACTOR=35;
     //private static final int START_OF_LINE_FACTOR=10;
-    private static final int IGNORE_PIXELS_FROM_START=100;
-    private static final int IGNORE_PIXELS_FROM_END=100;
+    private static final int IGNORE_PIXELS_FROM_START=20;
+    private static final int IGNORE_PIXELS_FROM_END=60;
     private final UserProfileHolder userProfileHolder;
     private final RotateProcessing rotateProcessing;
 
@@ -36,8 +37,7 @@ public class LineSeperator {
 
     public int[] findLinesBorders(BufferedImage image, PageData pageData) {
         int NUM_OF_LINES=pageData.getNumOfLines();
-        //int NUM_OF_LINES=(int)userProfileHolder.getUserProfile().getNumOfLines();
-        image.setData(rotateProcessing.splitRotateAndMergeImage(image,1, 60, NUM_OF_LINES).getData());
+        //image.setData(rotateProcessing.splitRotateAndMergeImage(image,1, 60, NUM_OF_LINES).getData());
         int [] lineBorders= new int[NUM_OF_LINES*2];
         int sumOfBlacks[]=new int[image.getHeight()];
         //Step 1 - sumOfBlacks Per line
@@ -55,13 +55,14 @@ public class LineSeperator {
         }
         //Step 2 - find start of all
         int y=IGNORE_PIXELS_FROM_START;
-        int ignoreBlacksThreshold=image.getWidth()/START_OF_LINE_FACTOR;
+        int ignoreBlacksThreshold=image.getWidth()/START_OF_FIRST_LINE_FACTOR;
         while (sumOfBlacks[y]<ignoreBlacksThreshold) {
             y++;
         }
         int startY=y;
         System.out.println("Start Of Page:"+startY);
         //Step 3 - find end of all
+        ignoreBlacksThreshold=image.getWidth()/START_OF_LAST_LINE_FACTOR;
         y=image.getHeight()-1-IGNORE_PIXELS_FROM_END;
         while (sumOfBlacks[y]<ignoreBlacksThreshold) {
             y--;
@@ -126,6 +127,9 @@ public class LineSeperator {
             lineBorders[i*2]=maxYOfLine-addExtra;
             lineBorders[i*2+1]=getLocalMax(sumOfBlacks,minYBetween2Max,minYBetween2Max*2-maxYOfLine)+addExtra/2;
         }
+        /*if (true) {
+            return lineBorders;
+        }*/
 
         //Last Step calculate avg of line
         int sum=0;

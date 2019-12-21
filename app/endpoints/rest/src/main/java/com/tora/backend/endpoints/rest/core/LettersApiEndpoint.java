@@ -1,6 +1,7 @@
 package com.tora.backend.endpoints.rest.core;
 
 import com.tora.backend.domain.model.LetterImageInfo;
+import com.tora.backend.domain.model.enums.NosachType;
 import com.tora.backend.endpoints.rest.api.interfaces.LettersApiDelegate;
 import com.tora.backend.endpoints.rest.api.model.EncodedImageArray;
 import com.tora.backend.endpoints.rest.api.model.LettersSelector;
@@ -45,7 +46,7 @@ public class LettersApiEndpoint implements LettersApiDelegate {
                     letterImageInfoList.addAll(lettersMap.get(key));
                 }
             } else {
-                letterImageInfoList = toraService.getLetters(lettersSelector.getIncludePages().get(0));
+                letterImageInfoList = toraService.getLetters(NosachType.valueOf(lettersSelector.getNosach().name()), lettersSelector.getIncludePages().get(0));
             }
         }
         EncodedImageArray encodedImageArray= RestMappers.mapComparableImageDataListToEncodedImageArray(letterImageInfoList);

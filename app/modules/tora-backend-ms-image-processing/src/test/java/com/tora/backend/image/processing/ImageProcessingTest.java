@@ -28,11 +28,11 @@ import java.util.List;
 
 public class ImageProcessingTest {
     //private final static String IMAGE="8.jpg";
-    private final static int THRESHOLD = 70;
+    private final static int THRESHOLD = 75;
     private final static float RESIZE_FACTOR=3f;
-    private final static String BASE_PATH_IMAGES_PATTERN="Maguri/%d.jpg";
-    private final static int NUM_OF_LINES=51;
-    private final static NosachType NOSACH=NosachType.TEMAN;
+    private final static String BASE_PATH_IMAGES_PATTERN="%d.jpg";
+    private final static int NUM_OF_LINES=28;
+    private final static NosachType NOSACH=NosachType.MEGILA_TEMAN;
 
     private LineSeperator lineSeperator;
     private ExtractLetters extractLetters;
@@ -52,9 +52,9 @@ public class ImageProcessingTest {
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         UserProfileHolder userProfileHolder=new UserProfileHolder();
         userProfileHolder.setNumOfLines(NUM_OF_LINES);
-        userProfileHolder.setMaxOfLetterHeight(136);
-        userProfileHolder.setAverageOfLetterWidth(59);
-        userProfileHolder.setDirtySize(160);
+        userProfileHolder.setMaxOfLetterHeight(115);
+        userProfileHolder.setAverageOfLetterWidth(41);
+        userProfileHolder.setDirtySize(90);
         userProfileHolder.setDoClassify(true);
         userProfileHolder.setCommonFactor(0.24f);
 
@@ -78,7 +78,7 @@ public class ImageProcessingTest {
     @Test
     public void testGetComparableImages() throws Exception {
 
-        for (int i=75;i<=75;i++) {
+        for (int i=12;i<=12;i++) {
         //for (int i=1;i<=16;i++) {
             if (i==13) {
                 continue;
@@ -92,12 +92,12 @@ public class ImageProcessingTest {
             image=thresholdProcessing.getThresholdImage(grayImage,THRESHOLD,null);
             Page currentPage=toraDataManager.getToraPagesData(NOSACH).get(i);
 
-
+            image=rotateProcessing.splitRotateAndMergeImage(image,1, 60, NUM_OF_LINES);
             List<ComparableImageData> comparableImageDataList=imageProcessing.getComparableLetters(image,currentPage,false,false);
             int count=0;
             for (ComparableImageData comparableImageData : comparableImageDataList) {
                 count++;
-                if (count>2000) {
+                if (count>595) {
                     //System.out.println(comparableImageData.getRepresentCharacter());
                     //System.out.println(count);
                     //System.out.println(comparableImageData.getImage().getWidth());
