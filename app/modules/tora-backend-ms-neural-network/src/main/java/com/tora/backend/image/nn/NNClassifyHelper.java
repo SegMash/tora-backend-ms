@@ -25,6 +25,9 @@ public class NNClassifyHelper {
     public static int NOT_HE_QUF=2;
 
     public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, boolean isTrain) {
+        return buildMatrix(comparableImageDataList,isTrain,0);
+    }
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, boolean isTrain, int yOffset) {
         List<int[]> lettersList=new ArrayList<>();
         for (ComparableImageData comparableImageData : comparableImageDataList) {
             if (comparableImageData.isIgnoreTrain() && isTrain) {
@@ -60,7 +63,8 @@ public class NNClassifyHelper {
                     lettersList,
                     image,
                     comparableImageData.getPsn(),
-                    toraCharacterType!=null?toraCharacterType.getLetterIndex():-1
+                    toraCharacterType!=null?toraCharacterType.getLetterIndex():-1,
+                    yOffset
             );
 
         }
@@ -74,14 +78,35 @@ public class NNClassifyHelper {
         return matrix;
     }
 
-    private static void addLetter(List<int[]> lettersList,BufferedImage bufferedImage, int psn, int letterIndexType) {
+    private static void addLetter(List<int[]> lettersList,BufferedImage bufferedImage, int psn, int letterIndexType, int yOffset) {
         int[] letterPixels=new int[numOfColls];
         letterPixels[0]=psn;
         letterPixels[1]=letterIndexType;
-        for (int py=0;py<COMPARABLE_IMAGE_HEIGHT;py++) {
-            for (int px=0;px<COMPARABLE_IMAGE_WIDTH;px++) {
-                int idx=2+py*COMPARABLE_IMAGE_WIDTH+px;
-                letterPixels[idx]=new Color(bufferedImage.getRGB(px,py)).getRed()>0?0:1;
+        if (yOffset>=0) {
+            for (int py = 0; py < yOffset; py++) {
+                for (int px = 0; px < COMPARABLE_IMAGE_WIDTH; px++) {
+                    int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                    letterPixels[idx] = 0;
+                }
+            }
+            for (int py = yOffset; py < COMPARABLE_IMAGE_HEIGHT; py++) {
+                for (int px = 0; px < COMPARABLE_IMAGE_WIDTH; px++) {
+                    int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                    letterPixels[idx] = new Color(bufferedImage.getRGB(px, py-yOffset)).getRed() > 0 ? 0 : 1;
+                }
+            }
+        } else {
+            for (int py = 0; py < COMPARABLE_IMAGE_HEIGHT + yOffset; py++) {
+                for (int px = 0; px < COMPARABLE_IMAGE_WIDTH; px++) {
+                    int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                    letterPixels[idx] = new Color(bufferedImage.getRGB(px, py-yOffset)).getRed() > 0 ? 0 : 1;
+                }
+            }
+            for (int py = COMPARABLE_IMAGE_HEIGHT + yOffset; py < COMPARABLE_IMAGE_HEIGHT; py++) {
+                for (int px = 0; px < COMPARABLE_IMAGE_WIDTH; px++) {
+                    int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                    letterPixels[idx] = 0;
+                }
             }
         }
         lettersList.add(letterPixels);
@@ -152,12 +177,18 @@ public class NNClassifyHelper {
 
         //int w=(comparableImageData.getGridRight()-comparableImageData.getGridLeft()+1)/ scale;
         int h=(comparableImageData.getGridBottom()-comparableImageData.getGridTop()+1)/scale;
+
+        //Get SubImage and copy into new BufferedImage
+        BufferedImage newSubImage = new BufferedImage(w,h, BufferedImage.TYPE_BYTE_BINARY);
+        newSubImage.getGraphics().setColor(Color.WHITE);
+        newSubImage.getGraphics().fillRect(0, 0, w, h);
         BufferedImage subImage=image.getSubimage(x,y,w,h);
+        newSubImage.getGraphics().drawImage(subImage, 0, 0, null);
         int invertStart=comparableImageData.getxLeft()/scale-x;
         int indexWidth=comparableImageData.getWidth()/scale;
-        invertImage(subImage,invertStart,indexWidth,0,subImage.getHeight());
+        invertImage(newSubImage,invertStart,indexWidth,0,newSubImage.getHeight());
 
-        return subImage;
+        return newSubImage;
     }
 
     private static void invertImage(BufferedImage image, int x, int w,int y, int h) {

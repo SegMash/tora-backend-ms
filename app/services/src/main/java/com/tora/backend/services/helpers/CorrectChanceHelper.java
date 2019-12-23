@@ -70,7 +70,7 @@ public class CorrectChanceHelper {
         thresholdChanceMap[ToraCharacterType.FINAL_NUN.getLetterIndex()][ToraCharacterType.GIMEL.getLetterIndex()]=8;
         thresholdChanceMap[ToraCharacterType.FINAL_NUN.getLetterIndex()][ToraCharacterType.VAV.getLetterIndex()]=2;
         thresholdChanceMap[ToraCharacterType.FINAL_NUN.getLetterIndex()][ToraCharacterType.YOD.getLetterIndex()]=2;
-        thresholdChanceMap[ToraCharacterType.FINAL_NUN.getLetterIndex()][ToraCharacterType.TAV.getLetterIndex()]=2;
+        thresholdChanceMap[ToraCharacterType.FINAL_NUN.getLetterIndex()][ToraCharacterType.TAV.getLetterIndex()]=1;
 
         thresholdChanceMap[ToraCharacterType.SAMEKH.getLetterIndex()][ToraCharacterType.TET.getLetterIndex()]=4;
         thresholdChanceMap[ToraCharacterType.SAMEKH.getLetterIndex()][ToraCharacterType.SHIN.getLetterIndex()]=3;
@@ -80,7 +80,7 @@ public class CorrectChanceHelper {
         thresholdChanceMap[ToraCharacterType.AYIN.getLetterIndex()][ToraCharacterType.TAV.getLetterIndex()]=6;
 
         thresholdChanceMap[ToraCharacterType.PE.getLetterIndex()][ToraCharacterType.HE.getLetterIndex()]=4;
-        thresholdChanceMap[ToraCharacterType.PE.getLetterIndex()][ToraCharacterType.NUN.getLetterIndex()]=5;
+        thresholdChanceMap[ToraCharacterType.PE.getLetterIndex()][ToraCharacterType.NUN.getLetterIndex()]=1;
 
         thresholdChanceMap[ToraCharacterType.FINAL_PE.getLetterIndex()][ToraCharacterType.RESH.getLetterIndex()]=5;
 
@@ -88,7 +88,7 @@ public class CorrectChanceHelper {
 
         thresholdChanceMap[ToraCharacterType.FINAL_TZADI.getLetterIndex()][ToraCharacterType.ZAYIN.getLetterIndex()]=8;
         thresholdChanceMap[ToraCharacterType.FINAL_TZADI.getLetterIndex()][ToraCharacterType.FINAL_KAF.getLetterIndex()]=1;
-        thresholdChanceMap[ToraCharacterType.FINAL_TZADI.getLetterIndex()][ToraCharacterType.AYIN.getLetterIndex()]=5;
+        thresholdChanceMap[ToraCharacterType.FINAL_TZADI.getLetterIndex()][ToraCharacterType.AYIN.getLetterIndex()]=1;
 
         thresholdChanceMap[ToraCharacterType.RESH.getLetterIndex()][ToraCharacterType.DALET.getLetterIndex()]=6;
         thresholdChanceMap[ToraCharacterType.RESH.getLetterIndex()][ToraCharacterType.YOD.getLetterIndex()]=2;

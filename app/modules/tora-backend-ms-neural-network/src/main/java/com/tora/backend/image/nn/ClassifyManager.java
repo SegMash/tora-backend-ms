@@ -25,6 +25,9 @@ import javax.imageio.ImageIO;
 import java.io.ByteArrayOutputStream;
 import java.util.*;
 
+import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_HEIGHT;
+import static com.tora.backend.common.profiles.ImageProcessingConstants.NOT_IN_LINE_FACTOR;
+
 /**
  * Created by SEGEVM on 11/9/2019.
  */
@@ -41,6 +44,15 @@ public class ClassifyManager {
     private final ToraRepository toraRepository;
     private final ToraDataManager toraDataManager;
     private final UserProfileHolder userProfileHolder;
+    private final List<ToraCharacterType> DO_NOT_CHECK_Y_OFFSET=Arrays.asList(
+            ToraCharacterType.DALET,
+            ToraCharacterType.VAV,
+            ToraCharacterType.HET,
+            ToraCharacterType.YOD,
+            ToraCharacterType.FINAL_KAF,
+            ToraCharacterType.LAMED,
+            ToraCharacterType.RESH,
+            ToraCharacterType.TAV);
 
     @Autowired
     public ClassifyManager(final ToraRepositoryConfiguration toraRepositoryConfiguration, final ToraDataManager toraDataManager, final UserProfileHolder userProfileHolder) {
@@ -108,40 +120,57 @@ public class ClassifyManager {
             ResponseLetterReasonEnum attachedLetterEnum=checkForAttachedLetters(currentComparableImageData);
             if (!(ToraCharacterType.HE.getLetterIndex()==shouldBeLetter) && !(ToraCharacterType.QOF.getLetterIndex()==shouldBeLetter)) {
                 if (maxCol != shouldBeLetter) {
+                    //בדיקת נכונות עם הזזת האות למעלה ולמטה
+                    //אותיות מסויימות שיש להן אותיות דומות לא יכולות להכלל בבדיקה הבאה. למשל ד-ר או ח-ת
+                    if (!DO_NOT_CHECK_Y_OFFSET.contains(ToraCharacterType.forindexNumber(shouldBeLetter))) {
+                        int checkOffsetHeight = (int) (COMPARABLE_IMAGE_HEIGHT * NOT_IN_LINE_FACTOR);
+                        double maxCorrectChance = Integer.MIN_VALUE;
+                        int maxCorrectOffset = 0;
+                        int maxOffsetCheckCol = -1;
+                        double maxCorrectOnShouldBeColChance = 0;
+                        int maxCorrectOnShouldBeOffset = 0;
+                        for (int offset = -1 * checkOffsetHeight; offset < checkOffsetHeight; offset++) {
+                            Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(currentComparableImageData), false, offset);
+                            Matrix newHeightXCV = newHeightMatrix.getColumns(2, -1);
+                            double[][] newHeightPredictedClasses = getFirstThreePredictedClasses(nn, newHeightXCV);
+                            if (maxCorrectOnShouldBeColChance < newHeightPredictedClasses[0][shouldBeLetter]) {
+                                maxCorrectOnShouldBeColChance = newHeightPredictedClasses[0][shouldBeLetter];
+                                maxCorrectOnShouldBeOffset = offset;
+                            }
+                            for (int c = 0; c < 27; c++) {
+                                if (maxCorrectChance < newHeightPredictedClasses[0][c]) {
+                                    maxCorrectChance = newHeightPredictedClasses[0][c];
+                                    maxCorrectOffset = offset;
+                                    maxOffsetCheckCol = c;
+                                }
+                            }
+                        }
+                        /*if (maxOffsetCheckCol==shouldBeLetter) {
+                            if (Math.abs(maxCorrectOffset)>=0) {
+                                letterResponses.add(letterResponseHelper.createLetterResponse(maxOffsetCheckCol, shouldBeLetter, maxCorrectChance, currentComparableImageData, i, indent, ResponseLetterReasonEnum.CORRUPTED_LETTER.toString(), 1, !stepInto));
+                            }
+                            continue;
+                        }*/
+                        if (maxCorrectOnShouldBeColChance > correctChance) {
+                            correctChance = maxCorrectOnShouldBeColChance;
+                            //TODO - after all we need to drop a letter response if the offset is "NOT_IN_LINE" use the param: maxCorrectOnShouldBeOffset
+                        }
+                        if (correctChance > MIN_VALUE_FOR_TRUST_LETTER) {
+                            continue;
+                        }
+                    }
+                    //בדיקה לאות חתוכה
                     if (!CommonMethods.isEmpty(currentComparableImageData.getLetterIndications())) {
                         LetterIndicationAnswer letterIndicationAnswer=matchLetterIndications(nn,currentComparableImageData.getLetterIndications(),maxCol, correctChance,shouldBeLetter);
-                        if (letterIndicationAnswer!=null && letterIndicationAnswer.correctChance>MIN_VALUE_FOR_TRUST_LETTER) { //וודאות לאות חתוכה
+                        if (letterIndicationAnswer!=null && letterIndicationAnswer.correctChance>MIN_VALUE_FOR_TRUST_LETTER && correctChance<letterIndicationAnswer.correctChance) { //וודאות לאות חתוכה
                             letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, letterIndicationAnswer.correctChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, indent, ResponseLetterReasonEnum.CUT_LETTER.toString() + "(" + letterIndicationAnswer.letterIndication.getMinDistanceOfLetters() + ")",1,!stepInto));
                             i += (letterIndicationAnswer.letterIndication.getLetters().length - 1);
                             indent -= (letterIndicationAnswer.letterIndication.getLetters().length - 1);
                             prevComparableImageData = letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0);
                             continue;
                         }
-                        /*} else if (i+1<xCV.numRows()
-                                && (isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1], ToraCharacterType.HE.getLetterIndex())
-                                    ||
-                                    isHeOrQufIdentified(predictedClasses[i],maxCol, predictedClasses[i+1],ToraCharacterType.QOF.getLetterIndex()))
-                                && currentComparableImageData.getLetterIndications().get(0).getCommonPercent()>=0.24f //0.24 זה היחס שממנו אני אומר שזה ה או ק. נתון לשינויים
-                                && attachedLetterEnum==null
-                                && getChanceToBeHeOrQuf(predictedClasses[i],predictedClasses[i+1])>correctChance
-                                ) {  //הסיכוי שזה כן ה/ק חייב להיות גדול מהסיכוי שהאיבר הראשון דומה למה שהוא אמור להיות
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, 0, currentComparableImageData.getLetterIndications().get(0).getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.WRONG_LETTER.toString()));
-                            i++;
-                            indent--;
-                            continue;*/
-
-/*
-                         else { //אין וודאות לאות חתוכה עדיין
-                            if (letterIndicationAnswer!=null) {
-                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, letterIndicationAnswer.correctChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, (i + indent), ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationAnswer.letterIndication.getMinDistanceOfLetters()+")"));
-                                i+=(letterIndicationAnswer.letterIndication.getLetters().length-1);
-                                indent-=(letterIndicationAnswer.letterIndication.getLetters().length-1);
-                                prevComparableImageData=letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0);
-                                continue;
-                            }
-                        }
-*/
-                    }// else { //המקרה הפשוט של אות בודדת שלא זוהתה כראוי
+                    }
+                    //בדיקת האות עם הזזת הטקסט קדימה ואחורה
                     int step=0;
                     if (stepInto) {
                         for (int currentStep : getListOfSteps(CHECK_FORWARD_STEPS, stepInto)) {
@@ -200,23 +229,11 @@ public class ClassifyManager {
                                 indent -= (heOrQofAnswer.letterIndication.getLetters().length - 1);
                                 continue;
                             }
-                            //אות חתוכה
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, predictedClasses[i][shouldBeLetter], letterIndicationMaxNum.getComparableImageDataList().get(0), i, indent, ResponseLetterReasonEnum.CUT_LETTER.toString()+"("+letterIndicationMaxNum.getMinDistanceOfLetters()+")",1,!stepInto));
-                            int numOfExtraPieces=getLerrerIndicationPieces(currentComparableImageData)-1;
-                            if (numOfExtraPieces>1) {
-                                prevComparableImageData=letterIndicationMaxNum.getComparableImageDataList().get(0);
-                            } else {
-                                prevComparableImageData=currentComparableImageData;
-                            }
-                            i+=(numOfExtraPieces);
-                            indent-=(numOfExtraPieces);
-                            continue;
-                        } else {
-                            if (correctChance<IGNORE_ON_CORRECT_CHANCE) {
-                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, ResponseLetterReasonEnum.WRONG_LETTER.toString(),1,!stepInto));
-                            }
-                            prevComparableImageData=currentComparableImageData;
                         }
+                        if (correctChance<IGNORE_ON_CORRECT_CHANCE) {
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, ResponseLetterReasonEnum.WRONG_LETTER.toString(),1,!stepInto));
+                        }
+                        prevComparableImageData=currentComparableImageData;
                         continue;
                     }
                     String letterResponseText;
@@ -280,6 +297,43 @@ public class ClassifyManager {
                             correctAnswer=letterIndicationAnswer;
                             break;
                         } else {
+                            //כאן יש לבדוק אם הזזת האות למעלה ולמטה תתן תוצאה טובה יותר
+                            int checkOffsetHeight=COMPARABLE_IMAGE_HEIGHT/4;
+                            double maxCorrectChance=Integer.MIN_VALUE;
+                            int maxCorrectOffset=0;
+                            int maxOffsetCheckCol=-1;
+                            double maxCorrectOnShouldBeColChance=0;
+                            int maxCorrectOnShouldBeOffset=0;
+                            for (int offset=-1*checkOffsetHeight; offset<checkOffsetHeight;offset++) {
+                                Matrix newHeightMatrix=NNClassifyHelper.buildMatrix(Arrays.asList(letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0)),false,offset);
+                                Matrix newHeightXCV = newHeightMatrix.getColumns(2, -1);
+                                double[][] newHeightPredictedClasses = getFirstThreePredictedClasses(nn, newHeightXCV);
+                                if (maxCorrectOnShouldBeColChance<newHeightPredictedClasses[0][shouldBeLetter]) {
+                                    maxCorrectOnShouldBeColChance=newHeightPredictedClasses[0][shouldBeLetter];
+                                    maxCorrectOnShouldBeOffset=offset;
+                                }
+                                for (int c=0;c<27;c++) {
+                                    if (maxCorrectChance < newHeightPredictedClasses[0][c]) {
+                                        maxCorrectChance = newHeightPredictedClasses[0][c];
+                                        maxCorrectOffset = offset;
+                                        maxOffsetCheckCol=c;
+                                    }
+                                }
+                            }
+                            if (maxOffsetCheckCol==shouldBeLetter) {
+                                correctAnswer=letterIndicationAnswer;
+                                if (Math.abs(maxCorrectOffset)>=NOT_IN_LINE_FACTOR*COMPARABLE_IMAGE_HEIGHT) {
+                                    letterResponses.add(letterResponseHelper.createLetterResponse(maxOffsetCheckCol, shouldBeLetter, maxCorrectChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, indent, ResponseLetterReasonEnum.NOT_INLINE_LETTER.toString() + "(" + maxCorrectOnShouldBeOffset + ")", 1, !stepInto));
+                                }
+                                break;
+                            }
+                            if (maxCorrectOnShouldBeColChance>IGNORE_ON_CORRECT_HE_QUF_CHANCE) {
+                                correctAnswer=letterIndicationAnswer;
+                                if (Math.abs(maxCorrectOnShouldBeOffset)>=NOT_IN_LINE_FACTOR*COMPARABLE_IMAGE_HEIGHT) {
+                                    letterResponses.add(letterResponseHelper.createLetterResponse(maxOffsetCheckCol, shouldBeLetter, maxCorrectChance, currentComparableImageData, i, indent, ResponseLetterReasonEnum.NOT_INLINE_LETTER.toString() + "(" + maxCorrectOffset + ")", 1, !stepInto));
+                                }
+                                break;
+                            }
                             if (mostCloseAnswer==null || mostCloseAnswer.correctChance<letterIndicationAnswer.correctChance) {
                                 mostCloseAnswer=letterIndicationAnswer;
                             }
@@ -356,10 +410,8 @@ public class ClassifyManager {
                         }
                     }
                     if (step==0) {
-                        if (correctChance<IGNORE_ON_CORRECT_CHANCE
-                                || //בדיקה למקרה שאנחנו נמצאים בעצם בחלק השני של ה/ק
-                                (i+1<xCV.numRows() && !isHeOrQufIdentified(predictedClasses[i],maxCol,predictedClasses[i+1],shouldBeLetter))) {
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, ResponseLetterReasonEnum.WRONG_LETTER.toString(),1,!stepInto));
+                        if (correctChance<IGNORE_ON_CORRECT_CHANCE) {
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i-1, indent, ResponseLetterReasonEnum.WRONG_LETTER.toString(),1,!stepInto));
                         }
                         prevComparableImageData=currentComparableImageData;
                         continue;

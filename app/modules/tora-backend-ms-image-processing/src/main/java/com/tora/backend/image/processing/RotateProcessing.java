@@ -57,7 +57,7 @@ public class RotateProcessing {
             //System.out.println("t="+t);
             logger.info(String.format("Rotate Image with angle: %f",t));
             BufferedImage subRotatedImage=doRotate(subImage,t);
-            fixImageAfterRotate(subImage,subRotatedImage,t);
+            //fixImageAfterRotate(subImage,subRotatedImage,t);
             //need to fill blacks after rotate
 
             //OpenCVStaticMethods.showWaitDestroy(""+prevH,OpenCVStaticMethods.img2Mat(subImage));
@@ -243,19 +243,19 @@ public class RotateProcessing {
                 if (pixels[x] == 0) {//black
                     int h = (int) (Math.tan(Math.toRadians(angle)) * x);
                     for (int y = 0; y <= h; y++) {
-                        image.setRGB(x, y, black);
+                        image.setRGB(x, y, Color.WHITE.getRGB());
                     }
                 }
             }
-            origImage.getRaster().getPixels(0, origImage.getHeight()-1, origImage.getWidth(), 1, pixels);
+            /*origImage.getRaster().getPixels(0, origImage.getHeight()-1, origImage.getWidth(), 1, pixels);
             for (int x = 0; x < origImage.getWidth(); x++) {
                 if (pixels[x] == 0) {//black
                     int h = (int) (Math.tan(Math.toRadians(angle)) * x);
                     for (int y = image.getHeight()-h; y < image.getHeight(); y++) {
-                        //image.setRGB(x, y, black);
+                        image.setRGB(x, y, black);
                     }
                 }
-            }
+            }*/
         }
     }
 }

@@ -45,16 +45,14 @@ public class LineSeperator {
             int[] pixels = new int[image.getWidth()];
             image.getRaster().getPixels(0, y, image.getWidth(), 1, pixels);
             sumOfBlacks[y]=countBlacks(pixels);
-/*
-            if (y>20) {
-                System.out.println(sumOfBlacks[y]);
+            /*if (y<100) {
+                System.out.println("sumOfBlacks:("+y+"): "+sumOfBlacks[y]);
             } else {
-                System.out.println(0);
-            }
-*/
+                //System.out.println(0);
+            }*/
         }
         //Step 2 - find start of all
-        int y=IGNORE_PIXELS_FROM_START;
+        int y=image.getHeight()/100;//IGNORE_PIXELS_FROM_START;
         int ignoreBlacksThreshold=image.getWidth()/START_OF_FIRST_LINE_FACTOR;
         while (sumOfBlacks[y]<ignoreBlacksThreshold) {
             y++;
@@ -63,7 +61,7 @@ public class LineSeperator {
         System.out.println("Start Of Page:"+startY);
         //Step 3 - find end of all
         ignoreBlacksThreshold=image.getWidth()/START_OF_LAST_LINE_FACTOR;
-        y=image.getHeight()-1-IGNORE_PIXELS_FROM_END;
+        y=image.getHeight()-1-image.getHeight()/100;//IGNORE_PIXELS_FROM_END;
         while (sumOfBlacks[y]<ignoreBlacksThreshold) {
             y--;
         }
