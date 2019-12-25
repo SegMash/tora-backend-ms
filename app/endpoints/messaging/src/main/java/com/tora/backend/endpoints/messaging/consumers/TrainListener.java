@@ -35,7 +35,8 @@ public class TrainListener {
             toraService.publishTrainStatus(new TrainResults(
                     null,
                     null,
-                    TrainStatusEnum.TRAIN_FAILED,0));
+                    TrainStatusEnum.TRAIN_FAILED,0,
+                    null));
             throw e;
         }
     }

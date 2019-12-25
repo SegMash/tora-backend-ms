@@ -8,19 +8,23 @@ import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.model.enums.ImageStatusEnum;
 import com.tora.backend.domain.model.enums.NosachType;
 import com.tora.backend.endpoints.rest.ImageBackgroundHelper;
-import com.tora.backend.endpoints.rest.api.interfaces.MassImagesApiDelegate;
+import com.tora.backend.endpoints.rest.api.interfaces.MassImagesApi;
 import com.tora.backend.endpoints.rest.api.model.UploadViewCollection;
 import com.tora.backend.security.api.SecurityManagerInt;
 import com.tora.backend.services.api.ToraService;
+import io.swagger.annotations.ApiParam;
 import org.apache.tomcat.util.http.fileupload.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.Valid;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -33,8 +37,8 @@ import java.util.zip.ZipFile;
 /**
  * Created by SEGEVM on 7/15/2019.
  */
-@Service
-public class MassImagesApiEndpoint implements MassImagesApiDelegate {
+@RestController
+public class MassImagesApiEndpoint implements MassImagesApi {
     Logger logger = LoggerFactory.getLogger(this.getClass());
     private final UserProfileHolder userProfileHolder;
     private final ImageBackgroundHelper imageBackgroundHelper;
@@ -57,7 +61,7 @@ public class MassImagesApiEndpoint implements MassImagesApiDelegate {
 
 
     @Override
-    public ResponseEntity<UploadViewCollection> uploadZip(String nosach, Integer processId, Boolean debug, Boolean classify, Boolean removeTags, Integer imageWidth, Integer imageHeight, Integer threshold, Float commonFactor, Integer dirtySize, MultipartFile zip) {
+    public ResponseEntity<UploadViewCollection> uploadZip(@ApiParam(value = "", required=true, allowableValues="ASHKENAZ, SFARAD, TEMAN, MEGILA_TEMAN") @RequestParam(value="nosach", required=true)  String nosach, @ApiParam(value = "Process Id to check later") @RequestParam(value="processId", required=false)  Integer processId, @ApiParam(value = "", defaultValue="false") @RequestParam(value="debug", required=false)  Boolean debug, @ApiParam(value = "", defaultValue="false") @RequestParam(value="classify", required=false)  Boolean classify, @ApiParam(value = "", defaultValue="false") @RequestParam(value="removeTags", required=false)  Boolean removeTags, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageWidth", required=false)  Integer imageWidth, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageHeight", required=false)  Integer imageHeight, @ApiParam(value = "Black-White Threshold of grayscale image") @RequestParam(value="threshold", required=false)  Integer threshold, @ApiParam(value = "common area factor between 2 parts of lettter") @RequestParam(value="commonFactor", required=false)  Float commonFactor, @ApiParam(value = "Max Size of Dirty In Pixels. default 100. (600 DPI)") @RequestParam(value="dirtySize", required=false)  Integer dirtySize, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile zip) {
         if (classify==null) {
             classify=Boolean.FALSE;
             userProfileHolder.setDoClassify(false);

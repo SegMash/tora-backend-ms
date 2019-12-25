@@ -8,6 +8,7 @@ import com.tora.backend.domain.messaging.TrainRequest;
 import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
+import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
 import com.tora.backend.repositories.api.ToraRepository;
 import com.tora.backend.repositories.core.ToraRepositoryConfiguration;
@@ -16,9 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_HEIGHT;
 import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_WIDTH;
@@ -29,7 +28,7 @@ import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARAB
 @Component
 public class NNToraCharacterClassification {
 
-    private float crossValidationPercent = 0.2f;
+    private float crossValidationPercent = 0.05f; //TEMP for tests
     private int numOfColls=COMPARABLE_IMAGE_HEIGHT * COMPARABLE_IMAGE_WIDTH+1;
     private final ToraRepository toraRepository;
 
@@ -77,11 +76,20 @@ public class NNToraCharacterClassification {
         toraRepository.saveNeuralNetwork(NeuralNetworkEnum.TORA_LETTERS, nn);
         System.out.println("Done. \nTraining time: " + String.format("%.3g", (System.currentTimeMillis() - startTime) / 1000.0) + "s");
 
+        Map<ToraCharacterType,Integer> countLettersMap=new HashMap<>();
         int[] predictedClasses = nn.getPredictedClasses(xTrain);
         int correct = 0;
+
         for (int i = 0; i < predictedClasses.length; i++) {
             if (predictedClasses[i] == yTrain.get(i, 0)) {
                 correct++;
+            }
+            ToraCharacterType toraCharacterType=ToraCharacterType.forindexNumber((int)yTrain.get(i,0));
+            if (countLettersMap.get(toraCharacterType)==null) {
+                countLettersMap.put(toraCharacterType,1);
+            } else {
+                int c=countLettersMap.get(toraCharacterType)+1;
+                countLettersMap.put(toraCharacterType,c);
             }
         }
         System.out.println("Training set accuracy: " + String.format("%.3g", (double) correct/predictedClasses.length*100) + "%");
@@ -90,6 +98,7 @@ public class NNToraCharacterClassification {
         correct = 0;
         Set<Integer> setOfGoodPages=new HashSet<>();
         Set<Integer> setOfBadPages=new HashSet<>();
+
         for (int i = 0; i < predictedClasses.length; i++) {
             int pageNum=(int)pageCV.get(i,0);
             if (predictedClasses[i] == yCV.get(i, 0)) {
@@ -103,7 +112,7 @@ public class NNToraCharacterClassification {
         double crossValidationResult=(double) correct/predictedClasses.length*100;
         System.out.println("Crossvalidation set accuracy: " + String.format("%.3g", crossValidationResult) + "%");
         TrainStatusEnum trainStatusEnum=crossValidationResult==100?TrainStatusEnum.TRAIN_SUCESS:TrainStatusEnum.TRAIN_FAILED;
-        TrainResults trainResults=new TrainResults(setOfGoodPages,setOfBadPages,trainStatusEnum,crossValidationResult);
+        TrainResults trainResults=new TrainResults(setOfGoodPages,setOfBadPages,trainStatusEnum,crossValidationResult,countLettersMap);
         return trainResults;
     }
 

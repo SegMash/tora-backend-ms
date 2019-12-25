@@ -15,7 +15,7 @@ tags:
     description: >-
       The Backend API is used to manage Tora Scan APIs.
 schemes:
-  - https
+  - http
 consumes:
   - application/json
 produces:
@@ -24,7 +24,7 @@ securityDefinitions:
   UserSecurity:
     type: apiKey
     in: header
-    name: X-AUTH-TOKEN
+    name: X-User
 security:
   - UserSecurity: []
 paths:
@@ -367,6 +367,16 @@ definitions:
         items:
           type: integer
           format: int32
+      lettersSummary:
+        type: array
+        items:
+          type: object
+          properties:
+            letterType:
+              type: string
+            letterCount:
+              type: integer
+              format: int32
   ActionStatus:
     type: object
     properties:

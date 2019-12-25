@@ -130,12 +130,13 @@ public class ToraServiceImpl implements ToraService {
     public void trainPages(TrainRequest trainRequest) {
         logger.info("Training...");
         try {
-            List<ComparableImageData> comparableImageDataList=getComparableImageDataList(Integer.MAX_VALUE,null, new ArrayList<>(trainRequest.getIncludePages()));
+            List<ComparableImageData> comparableImageDataList=getComparableImageDataList(trainRequest.getMaxPerLetter(),null, new ArrayList<>(trainRequest.getIncludePages()));
             if (CommonMethods.isEmpty(comparableImageDataList)) {
                 this.publishTrainStatus(new TrainResults(
                         null,
                         null,
-                        TrainStatusEnum.TRAIN_NO_LETTERS, 0));
+                        TrainStatusEnum.TRAIN_NO_LETTERS, 0,
+                        null));
                 return;
             }
             TrainResults trainResults=nnToraCharacterClassification.train(trainRequest,comparableImageDataList);

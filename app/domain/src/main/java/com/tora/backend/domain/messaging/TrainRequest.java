@@ -9,11 +9,13 @@ import java.util.Set;
 public class TrainRequest implements Serializable{
 
     private Set<Integer> includePages;
+    private int maxPerLetter;
 
     public TrainRequest() {}
 
-    public TrainRequest(Set<Integer> includePages) {
+    public TrainRequest(Set<Integer> includePages, int maxPerLetter) {
         this.includePages = includePages;
+        this.maxPerLetter = maxPerLetter;
     }
 
     public Set<Integer> getIncludePages() {
@@ -22,5 +24,13 @@ public class TrainRequest implements Serializable{
 
     public void setIncludePages(Set<Integer> includePages) {
         this.includePages = includePages;
+    }
+
+    public int getMaxPerLetter() {
+        return maxPerLetter;
+    }
+
+    public void setMaxPerLetter(int maxPerLetter) {
+        this.maxPerLetter = maxPerLetter;
     }
 }

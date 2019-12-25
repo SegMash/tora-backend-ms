@@ -8,6 +8,8 @@ import com.tora.backend.domain.model.image.objects.Grid;
 import com.tora.backend.domain.model.image.objects.LetterInfo;
 import com.tora.backend.domain.model.image.objects.Line;
 import com.tora.backend.domain.response.LetterPlaceResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -33,6 +35,9 @@ public class ImageProcessing {
     private final TagsRemover tagsRemover;
     private final BoldThinVerticals boldThinVerticals;
     private final ToraDataManager toraDataManager;
+
+    Logger logger = LoggerFactory.getLogger(this.getClass());
+
     @Autowired
     public ImageProcessing(final UserProfileHolder userProfileHolder,
                            final ExtractLetters extractLetters,
@@ -96,6 +101,16 @@ public class ImageProcessing {
         }
 
         for (Line line : lineList) {
+            /*maxLetterHeight=0;
+            for (Grid grid : line.gridList) {
+                for (LetterInfo letterInfo : grid.letterInfoList) {
+                    if (maxLetterHeight<letterInfo.ySize) {
+                        maxLetterHeight=letterInfo.ySize;
+                    }
+                }
+            }
+            logger.info(String.format("Line #%d     maxLetterHeight: %d",line.lineNumber,maxLetterHeight));*/
+
             //Step1: Find min & max values
             int minDistanceFromUpInLine = Integer.MAX_VALUE;
             int minDistanceFromDownInLine = Integer.MAX_VALUE;
@@ -182,7 +197,7 @@ public class ImageProcessing {
             } else {
                 imgLetter = boldThinVerticals.scaleLDRT(subImage,letterInfo);
             }
-        } else {
+        } else { //אם האות רזה יותר - יש להציב את האות במרכז
             int placeX=(averageOfLetterWidth-letterInfo.xSize)/2;
             imgLetter.getGraphics().drawImage(subImage,placeX,0,null);
         }

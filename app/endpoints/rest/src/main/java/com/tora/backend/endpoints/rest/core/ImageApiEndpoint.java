@@ -6,25 +6,29 @@ import com.tora.backend.domain.messaging.ImageProcessingRequest;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.model.enums.ImageStatusEnum;
 import com.tora.backend.domain.model.enums.NosachType;
-import com.tora.backend.endpoints.rest.api.interfaces.ImagesApiDelegate;
+import com.tora.backend.endpoints.rest.api.interfaces.ImagesApi;
 import com.tora.backend.endpoints.rest.api.model.UploadViewCollection;
 import com.tora.backend.services.api.ToraService;
+import io.swagger.annotations.ApiParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.Valid;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
 /**
  * Created by SEGEVM on 7/15/2019.
  */
-@Service
-public class ImageApiEndpoint implements ImagesApiDelegate {
+@RestController
+public class ImageApiEndpoint implements ImagesApi {
     Logger logger = LoggerFactory.getLogger(this.getClass());
     private final UserProfileHolder userProfileHolder;
 
@@ -39,7 +43,7 @@ public class ImageApiEndpoint implements ImagesApiDelegate {
     }
 
     @Override
-    public ResponseEntity<UploadViewCollection> uploadPageImage(String nosach, Integer psn, Boolean debug, Boolean classify, Boolean removeTags, Integer imageWidth, Integer imageHeight, Integer threshold, Integer tagWidth, Float commonFactor, Integer dirtySize, MultipartFile image, MultipartFile zip) {
+    public ResponseEntity<UploadViewCollection> uploadPageImage(@ApiParam(value = "", required=true, allowableValues="ASHKENAZ, SFARAD, TEMAN, MEGILA_TEMAN") @RequestParam(value="nosach", required=true)  String nosach, @ApiParam(value = "Page Serial Number (1...)", required=true) @RequestParam(value="psn", required=true)  Integer psn, @ApiParam(value = "", defaultValue="false") @RequestParam(value="debug", required=false)  Boolean debug, @ApiParam(value = "", defaultValue="false") @RequestParam(value="classify", required=false)  Boolean classify, @ApiParam(value = "", defaultValue="false") @RequestParam(value="removeTags", required=false)  Boolean removeTags, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageWidth", required=false)  Integer imageWidth, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageHeight", required=false)  Integer imageHeight, @ApiParam(value = "Black-White Threshold of grayscale image") @RequestParam(value="threshold", required=false)  Integer threshold, @ApiParam(value = "Width Of Tag On a Letter") @RequestParam(value="tagWidth", required=false)  Integer tagWidth, @ApiParam(value = "common area factor between 2 parts of lettter") @RequestParam(value="commonFactor", required=false)  Float commonFactor, @ApiParam(value = "Max Size of Dirty In Pixels. default 100. (600 DPI)") @RequestParam(value="dirtySize", required=false)  Integer dirtySize, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile image, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile zip) {
         if (classify==null) {
             classify=Boolean.FALSE;
         } else {

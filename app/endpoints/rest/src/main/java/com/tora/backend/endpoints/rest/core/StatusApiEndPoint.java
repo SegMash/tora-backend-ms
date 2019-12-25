@@ -2,25 +2,26 @@ package com.tora.backend.endpoints.rest.core;
 
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.messaging.TrainResults;
+import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
-import com.tora.backend.endpoints.rest.api.interfaces.StatusApiDelegate;
-import com.tora.backend.endpoints.rest.api.model.ActionStatus;
-import com.tora.backend.endpoints.rest.api.model.TrainStatus;
-import com.tora.backend.endpoints.rest.api.model.UploadStatusCollection;
-import com.tora.backend.endpoints.rest.api.model.UploadStatusResponse;
+import com.tora.backend.endpoints.rest.api.interfaces.StatusApi;
+import com.tora.backend.endpoints.rest.api.model.*;
 import com.tora.backend.services.api.ToraService;
+import io.swagger.annotations.ApiParam;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.Map;
 
 /**
  * Created by SEGEVM on 12/5/2019.
  */
-@Service
-public class StatusApiEndPoint implements StatusApiDelegate {
+@RestController
+public class StatusApiEndPoint implements StatusApi {
     private final ToraService toraService;
     private final int SLEEP_TIME_IN_MILLISECONDS=1000;
 
@@ -35,7 +36,7 @@ public class StatusApiEndPoint implements StatusApiDelegate {
     }
 
     @Override
-    public ResponseEntity<TrainStatus> getTrainStatus(Boolean wait) {
+    public ResponseEntity<TrainStatus> getTrainStatus(@ApiParam(value = "wait for all OK or FAILED") @Valid @RequestParam(value = "wait", required = false) Boolean wait) {
         TrainStatus trainStatus;
         do {
             trainStatus=getTrainStatus();
@@ -49,7 +50,7 @@ public class StatusApiEndPoint implements StatusApiDelegate {
     }
 
     @Override
-    public ResponseEntity<ActionStatus> getUploadStatus(Boolean wait) {
+    public ResponseEntity<ActionStatus> getUploadStatus(@ApiParam(value = "wait for all OK or FAILED") @Valid @RequestParam(value = "wait", required = false) Boolean wait) {
         ActionStatus actionStatus;
         do {
             actionStatus=getActionStatus();
@@ -125,6 +126,15 @@ public class StatusApiEndPoint implements StatusApiDelegate {
         }
         if (trainResults.getGoodPages()!=null) {
             trainStatus.goodPages(new ArrayList<>(trainResults.getGoodPages()));
+        }
+        Map<ToraCharacterType, Integer> countLetters=trainResults.getCountLettersMap();
+        if (countLetters!=null) {
+            for (ToraCharacterType toraCharacterType : countLetters.keySet()) {
+                TrainStatusLettersSummary trainStatusLettersSummary=new TrainStatusLettersSummary();
+                trainStatusLettersSummary.setLetterType(toraCharacterType.toString());
+                trainStatusLettersSummary.setLetterCount(countLetters.get(toraCharacterType));
+                trainStatus.addLettersSummaryItem(trainStatusLettersSummary);
+            }
         }
         return trainStatus;
     }

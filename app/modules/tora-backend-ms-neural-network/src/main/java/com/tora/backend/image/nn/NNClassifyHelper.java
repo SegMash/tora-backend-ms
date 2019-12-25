@@ -25,9 +25,9 @@ public class NNClassifyHelper {
     public static int NOT_HE_QUF=2;
 
     public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, boolean isTrain) {
-        return buildMatrix(comparableImageDataList,isTrain,0);
+        return buildMatrix(comparableImageDataList,isTrain,0,0);
     }
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, boolean isTrain, int yOffset) {
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, boolean isTrain, int xOffset, int yOffset) {
         List<int[]> lettersList=new ArrayList<>();
         for (ComparableImageData comparableImageData : comparableImageDataList) {
             if (comparableImageData.isIgnoreTrain() && isTrain) {
@@ -64,6 +64,7 @@ public class NNClassifyHelper {
                     image,
                     comparableImageData.getPsn(),
                     toraCharacterType!=null?toraCharacterType.getLetterIndex():-1,
+                    xOffset,
                     yOffset
             );
 
@@ -78,34 +79,47 @@ public class NNClassifyHelper {
         return matrix;
     }
 
-    private static void addLetter(List<int[]> lettersList,BufferedImage bufferedImage, int psn, int letterIndexType, int yOffset) {
+    private static void addLetter(List<int[]> lettersList,BufferedImage bufferedImage, int psn, int letterIndexType, int xOffset, int yOffset) {
         int[] letterPixels=new int[numOfColls];
         letterPixels[0]=psn;
         letterPixels[1]=letterIndexType;
-        if (yOffset>=0) {
-            for (int py = 0; py < yOffset; py++) {
-                for (int px = 0; px < COMPARABLE_IMAGE_WIDTH; px++) {
-                    int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
-                    letterPixels[idx] = 0;
-                }
+        for (int py = 0; py < COMPARABLE_IMAGE_HEIGHT; py++) {
+            for (int px = 0; px < COMPARABLE_IMAGE_WIDTH; px++) {
+                int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                letterPixels[idx] = 0;
             }
-            for (int py = yOffset; py < COMPARABLE_IMAGE_HEIGHT; py++) {
-                for (int px = 0; px < COMPARABLE_IMAGE_WIDTH; px++) {
-                    int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
-                    letterPixels[idx] = new Color(bufferedImage.getRGB(px, py-yOffset)).getRed() > 0 ? 0 : 1;
+        }
+
+        if (yOffset>=0) {
+            if (xOffset>=0) {
+                for (int py = yOffset; py < COMPARABLE_IMAGE_HEIGHT; py++) {
+                    for (int px = xOffset; px < COMPARABLE_IMAGE_WIDTH; px++) {
+                        int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                        letterPixels[idx] = new Color(bufferedImage.getRGB(px - xOffset, py - yOffset)).getRed() > 0 ? 0 : 1;
+                    }
+                }
+            } else {
+                for (int py = yOffset; py < COMPARABLE_IMAGE_HEIGHT; py++) {
+                    for (int px = 0; px < COMPARABLE_IMAGE_WIDTH+xOffset; px++) {
+                        int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                        letterPixels[idx] = new Color(bufferedImage.getRGB(px - xOffset, py - yOffset)).getRed() > 0 ? 0 : 1;
+                    }
                 }
             }
         } else {
-            for (int py = 0; py < COMPARABLE_IMAGE_HEIGHT + yOffset; py++) {
-                for (int px = 0; px < COMPARABLE_IMAGE_WIDTH; px++) {
-                    int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
-                    letterPixels[idx] = new Color(bufferedImage.getRGB(px, py-yOffset)).getRed() > 0 ? 0 : 1;
+            if (xOffset>=0) {
+                for (int py = 0; py < COMPARABLE_IMAGE_HEIGHT + yOffset; py++) {
+                    for (int px = xOffset; px < COMPARABLE_IMAGE_WIDTH; px++) {
+                        int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                        letterPixels[idx] = new Color(bufferedImage.getRGB(px - xOffset, py - yOffset)).getRed() > 0 ? 0 : 1;
+                    }
                 }
-            }
-            for (int py = COMPARABLE_IMAGE_HEIGHT + yOffset; py < COMPARABLE_IMAGE_HEIGHT; py++) {
-                for (int px = 0; px < COMPARABLE_IMAGE_WIDTH; px++) {
-                    int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
-                    letterPixels[idx] = 0;
+            } else {
+                for (int py = 0; py < COMPARABLE_IMAGE_HEIGHT + yOffset; py++) {
+                    for (int px = 0; px < COMPARABLE_IMAGE_WIDTH + xOffset; px++) {
+                        int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                        letterPixels[idx] = new Color(bufferedImage.getRGB(px - xOffset, py - yOffset)).getRed() > 0 ? 0 : 1;
+                    }
                 }
             }
         }
