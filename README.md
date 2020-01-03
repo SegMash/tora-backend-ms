@@ -29,3 +29,18 @@ Execution:
 Postman example script can be found here: app\modules\tora-backend-ms-image-processing\src\test\resources\Maguri\
 
 
+Important changes:
+1. Support transactionId:
+    There are 4 basic upload operations:
+     a. Upload Image for train.
+     b. Mass-Upload  for train.
+     d. Upload Image for classify.
+     e. Mass-Upload for classify.
+     
+    For each upload operation there will be "transactionId" that will returned in response body as a regular text.
+    Use this transactionId in status API in order to get the operation status.
+    in addition to X-User, add X-TransactionID with transactionId to get the relevant operation status.
+    
+    
+
+

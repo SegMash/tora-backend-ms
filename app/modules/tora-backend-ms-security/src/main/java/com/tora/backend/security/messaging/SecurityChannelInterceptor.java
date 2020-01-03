@@ -14,6 +14,9 @@ import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.GenericMessage;
 import org.springframework.stereotype.Component;
 
+import static com.tora.backend.security.core.SecurityConstants.HEADER_X_TRANSACTION_ID;
+import static com.tora.backend.security.core.SecurityConstants.HEADER_X_USER;
+
 /**
  * Send/receive message interceptor that takes care of the common NCSO message semantics (e.g. NCSO
  * tenant).
@@ -23,7 +26,7 @@ import org.springframework.stereotype.Component;
 class SecurityChannelInterceptor implements ChannelInterceptor {
 
   private static final String HEADER_RECEIVE_INDICATOR = AmqpHeaders.DELIVERY_TAG;
-  private static final String HEADER_X_USER = "X-User";
+
 
   private final Logger logger = LoggerFactory.getLogger(SecurityChannelInterceptor.class);
 
@@ -39,19 +42,25 @@ class SecurityChannelInterceptor implements ChannelInterceptor {
     Message<?> res = message;
     MessageHeaders messageHeaders = message.getHeaders();
     String user = null;
+    String transactionId = null;
     if (isReceiving(messageHeaders)) {
       logger.trace("Received message '{}' on channel '{}'", message, channel);
       // get tenant from incoming message header and set it on context
       if (messageHeaders != null) {
         user = messageHeaders.get(HEADER_X_USER, String.class);
+        transactionId = messageHeaders.get(HEADER_X_TRANSACTION_ID, String.class);
       }
       if (user != null) {
         securityManager.setUserName(user);
       }
+      if (transactionId != null) {
+        securityManager.setTransactionId(transactionId);
+      }
     } else {
       // add header with current tenant to any outgoing message
       user = securityManager.getUserName();
-      res = addTenant(message, user);
+      transactionId = securityManager.getTransactionId();
+      res = addCustomHeaders(message, user, transactionId);
       logger.trace("Sending message '{}' via channel '{}'", message, channel);
     }
     return res;
@@ -65,14 +74,17 @@ class SecurityChannelInterceptor implements ChannelInterceptor {
     return (receiveIndicator != null);
   }
 
-  private Message<?> addTenant(Message<?> originalMessage, final String user) {
-    if (user == null) {
+  private Message<?> addCustomHeaders(Message<?> originalMessage, final String user, final String transactionId) {
+    if (user == null && transactionId == null) {
       return originalMessage;
     }
-
     MessageHeaders messageHeaders = new MutableMessageHeaders(originalMessage.getHeaders());
-    messageHeaders.put(HEADER_X_USER, user);
-
+    if (user!=null) {
+      messageHeaders.put(HEADER_X_USER, user);
+    }
+    if (transactionId!=null) {
+      messageHeaders.put(HEADER_X_TRANSACTION_ID, transactionId);
+    }
     return new GenericMessage<Object>(originalMessage.getPayload(), messageHeaders);
   }
 }

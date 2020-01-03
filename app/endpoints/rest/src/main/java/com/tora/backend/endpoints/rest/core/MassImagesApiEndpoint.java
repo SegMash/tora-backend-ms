@@ -9,7 +9,6 @@ import com.tora.backend.domain.model.enums.ImageStatusEnum;
 import com.tora.backend.domain.model.enums.NosachType;
 import com.tora.backend.endpoints.rest.ImageBackgroundHelper;
 import com.tora.backend.endpoints.rest.api.interfaces.MassImagesApi;
-import com.tora.backend.endpoints.rest.api.model.UploadViewCollection;
 import com.tora.backend.security.api.SecurityManagerInt;
 import com.tora.backend.services.api.ToraService;
 import io.swagger.annotations.ApiParam;
@@ -61,7 +60,7 @@ public class MassImagesApiEndpoint implements MassImagesApi {
 
 
     @Override
-    public ResponseEntity<UploadViewCollection> uploadZip(@ApiParam(value = "", required=true, allowableValues="ASHKENAZ, SFARAD, TEMAN, MEGILA_TEMAN") @RequestParam(value="nosach", required=true)  String nosach, @ApiParam(value = "Process Id to check later") @RequestParam(value="processId", required=false)  Integer processId, @ApiParam(value = "", defaultValue="false") @RequestParam(value="debug", required=false)  Boolean debug, @ApiParam(value = "", defaultValue="false") @RequestParam(value="classify", required=false)  Boolean classify, @ApiParam(value = "", defaultValue="false") @RequestParam(value="removeTags", required=false)  Boolean removeTags, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageWidth", required=false)  Integer imageWidth, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageHeight", required=false)  Integer imageHeight, @ApiParam(value = "Black-White Threshold of grayscale image") @RequestParam(value="threshold", required=false)  Integer threshold, @ApiParam(value = "common area factor between 2 parts of lettter") @RequestParam(value="commonFactor", required=false)  Float commonFactor, @ApiParam(value = "Max Size of Dirty In Pixels. default 100. (600 DPI)") @RequestParam(value="dirtySize", required=false)  Integer dirtySize, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile zip) {
+    public ResponseEntity<String> uploadZip(@ApiParam(value = "", required=true, allowableValues="ASHKENAZ, SFARAD, TEMAN, MEGILA_TEMAN") @RequestParam(value="nosach", required=true)  String nosach, @ApiParam(value = "Process Id to check later") @RequestParam(value="processId", required=false)  Integer processId, @ApiParam(value = "", defaultValue="false") @RequestParam(value="debug", required=false)  Boolean debug, @ApiParam(value = "", defaultValue="false") @RequestParam(value="classify", required=false)  Boolean classify, @ApiParam(value = "", defaultValue="false") @RequestParam(value="removeTags", required=false)  Boolean removeTags, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageWidth", required=false)  Integer imageWidth, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageHeight", required=false)  Integer imageHeight, @ApiParam(value = "Black-White Threshold of grayscale image") @RequestParam(value="threshold", required=false)  Integer threshold, @ApiParam(value = "common area factor between 2 parts of lettter") @RequestParam(value="commonFactor", required=false)  Float commonFactor, @ApiParam(value = "Max Size of Dirty In Pixels. default 100. (600 DPI)") @RequestParam(value="dirtySize", required=false)  Integer dirtySize, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile zip) {
         if (classify==null) {
             classify=Boolean.FALSE;
             userProfileHolder.setDoClassify(false);
@@ -95,9 +94,7 @@ public class MassImagesApiEndpoint implements MassImagesApi {
         if (dirtySize!=null) {
             userProfileHolder.setDirtySize(dirtySize);
         }
-        UploadViewCollection uploadViewCollection = new UploadViewCollection();
         if (zip!=null) {
-            final String userName=securityManager.getUserName();
             final UserProfile userProfile=userProfileHolder.getUserProfile();
             File zipTemp;
             try {
@@ -116,12 +113,12 @@ public class MassImagesApiEndpoint implements MassImagesApi {
                     IOUtils.copy(zipFile.getInputStream(entry), bos);
                     ImageProcessingRequest imageProcessingRequest=new ImageProcessingRequest(userProfile, NosachType.valueOf(nosach),bos.toByteArray(),psn,threshold,doClassify);
                     imageProcessingConnector.publish(imageProcessingRequest);
-                    toraService.publishStatus(new StatusUpdateRequest(NosachType.valueOf(nosach),psn, 0, 0, ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
+                    toraService.updateUploadStatus(new StatusUpdateRequest(NosachType.valueOf(nosach),psn, 0, 0, ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
                 }
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }
-        return new ResponseEntity<UploadViewCollection>(uploadViewCollection, HttpStatus.OK);
+        return new ResponseEntity<>(securityManager.getTransactionId(), HttpStatus.OK);
     }
 }

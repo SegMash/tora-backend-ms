@@ -1,6 +1,8 @@
 package com.tora.backend.repositories.core.files;
 
 import amten.ml.NeuralNetwork;
+import com.tora.backend.domain.messaging.StatusUpdateRequest;
+import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.TORAProfile;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.response.ClassifyResponse;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.*;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.DB_FILES_PATH;
@@ -209,6 +212,26 @@ public class ToraRepositoryFileImpl implements ToraRepository {
         } finally {
             return classifyResponse;
         }
+    }
+
+    @Override
+    public void saveTrainResult(TrainResults trainResults) {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public TrainResults getTrainResults() {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public void saveStatusUpdateRequest(StatusUpdateRequest statusUpdateRequest) {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public List<StatusUpdateRequest> getUpdateRequestList() {
+        throw new RuntimeException("NOT SUPPORTED");
     }
 
 

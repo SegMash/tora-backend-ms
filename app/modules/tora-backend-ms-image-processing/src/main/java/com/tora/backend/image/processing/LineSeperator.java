@@ -58,7 +58,7 @@ public class LineSeperator {
             y++;
         }
         int startY=y;
-        System.out.println("Start Of Page:"+startY);
+        //System.out.println("Start Of Page:"+startY);
         //Step 3 - find end of all
         ignoreBlacksThreshold=image.getWidth()/START_OF_LAST_LINE_FACTOR;
         y=image.getHeight()-1-image.getHeight()/100;//IGNORE_PIXELS_FROM_END;
@@ -66,10 +66,10 @@ public class LineSeperator {
             y--;
         }
         int endY=y;
-        System.out.println("End Of Page:"+endY);
+        //System.out.println("End Of Page:"+endY);
         //Step 4 - find estimate height of line
         float heightOfLine=(float)(endY-startY)/NUM_OF_LINES;
-        System.out.println(heightOfLine);
+        //System.out.println(heightOfLine);
         //Step 5 - fine tune border of each line - by local minimum
         float[] centerOfLines = new float[NUM_OF_LINES+1];
         centerOfLines[0]=startY;
@@ -94,13 +94,13 @@ public class LineSeperator {
             //lineBorders[i*2]=0;
             //lineBorders[i*2+1]=0;
         }
-        System.out.println("Step 6 Start Of Page:"+lineBorders[0]);
-        System.out.println("Step 6 End Of Page:"+lineBorders[NUM_OF_LINES*2-1]);
+        //System.out.println("Step 6 Start Of Page:"+lineBorders[0]);
+        //System.out.println("Step 6 End Of Page:"+lineBorders[NUM_OF_LINES*2-1]);
         startY=lineBorders[0];
         endY=lineBorders[NUM_OF_LINES*2-1];
         //Now repeat steps 4-6 with new values of start & end
         heightOfLine=(float)(endY-startY)/NUM_OF_LINES;
-        System.out.println(heightOfLine);
+        //System.out.println(heightOfLine);
         //Step 5 - fine tune border of each line - by local minimum
         centerOfLines = new float[NUM_OF_LINES+1];
         centerOfLines[0]=startY;
@@ -137,7 +137,7 @@ public class LineSeperator {
             //System.out.println(String.format("%d: %d",(i/2),lineBorders[i+1]-lineBorders[i]));
         }
         int avgLine=sum/(lineBorders.length/2);
-        System.out.println(String.format("Average: %d",avgLine));
+        //System.out.println(String.format("Average: %d",avgLine));
         for (int i=0;i<lineBorders.length;i+=2) {
             int lineHeight=lineBorders[i+1]-lineBorders[i];
             int gap=(lineHeight-avgLine)/2;

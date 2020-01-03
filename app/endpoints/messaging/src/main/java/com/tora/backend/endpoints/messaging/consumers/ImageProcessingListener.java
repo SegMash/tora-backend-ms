@@ -47,7 +47,7 @@ public class ImageProcessingListener {
         } catch (RuntimeException e) {
             //TODO - don't catch all exceptions. Only logic exceptions. System/network exception should be throw to messaging system, and then there will be retry.
             //Broker retry policy default is 3.
-            toraService.publishStatus(new StatusUpdateRequest(
+            toraService.updateUploadStatus(new StatusUpdateRequest(
                     imageProcessingRequest.getNosachType(),
                     imageProcessingRequest.getPsn(),
                     userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
@@ -64,7 +64,7 @@ public class ImageProcessingListener {
                     uploadResponse.getListOfLetters(),
                     imageProcessingRequest.getImageBytes()
             );
-            toraService.publishStatus(new StatusUpdateRequest(
+            toraService.updateUploadStatus(new StatusUpdateRequest(
                     imageProcessingRequest.getNosachType(),
                     imageProcessingRequest.getPsn(),
                     userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
@@ -74,7 +74,7 @@ public class ImageProcessingListener {
         } else {
             if (CommonMethods.isEmpty(uploadResponse.getListOfLetters())
                     || uploadResponse.getListOfLetters().size()!=uploadResponse.getNumOfExpectedLetters()) {
-                toraService.publishStatus(new StatusUpdateRequest(
+                toraService.updateUploadStatus(new StatusUpdateRequest(
                         imageProcessingRequest.getNosachType(),
                         imageProcessingRequest.getPsn(),
                         userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
@@ -85,7 +85,7 @@ public class ImageProcessingListener {
                         uploadResponse.getListOfLetters().size()));
 
             } else {
-                toraService.publishStatus(new StatusUpdateRequest(
+                toraService.updateUploadStatus(new StatusUpdateRequest(
                         imageProcessingRequest.getNosachType(),
                         imageProcessingRequest.getPsn(),
                         userProfileHolder.getUserProfile().getAverageOfLetterWidth(),

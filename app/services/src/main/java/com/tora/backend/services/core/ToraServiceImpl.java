@@ -1,7 +1,6 @@
 package com.tora.backend.services.core;
 
 import com.tora.backend.common.CommonMethods;
-import com.tora.backend.connectors.amqp.api.StatusConnector;
 import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.messaging.*;
@@ -30,7 +29,6 @@ import org.springframework.stereotype.Service;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.DB_FILES_PATH;
 
@@ -52,11 +50,10 @@ public class ToraServiceImpl implements ToraService {
     private final UserProfileHolder userProfileHolder;
     private final ClassifyHelper classifyHelper;
     private final CorrectChanceHelper correctChanceHelper;
-    private final StatusConnector statusConnector;
     private final RotateProcessing rotateProcessing;
 
-    private Map<String,Map<String,StatusUpdateRequest>> imageStatusCache=new ConcurrentHashMap<>();
-    private Map<String,TrainResults> trainStatusCache=new ConcurrentHashMap<>();
+    //private Map<String,Map<String,StatusUpdateRequest>> imageStatusCache=new ConcurrentHashMap<>();
+    //private Map<String,TrainResults> trainStatusCache=new ConcurrentHashMap<>();
 
     @Autowired
     public ToraServiceImpl(final SecurityManagerInt securityManager,
@@ -69,7 +66,6 @@ public class ToraServiceImpl implements ToraService {
                            final UserProfileHolder userProfileHolder,
                            final ClassifyHelper classifyHelper,
                            final CorrectChanceHelper correctChanceHelper,
-                           final StatusConnector statusConnector,
                            final RotateProcessing rotateProcessing) {
         this.securityManager=securityManager;
         this.toraDataManager=toraDataManager;
@@ -81,7 +77,6 @@ public class ToraServiceImpl implements ToraService {
         this.userProfileHolder=userProfileHolder;
         this.classifyHelper=classifyHelper;
         this.correctChanceHelper=correctChanceHelper;
-        this.statusConnector=statusConnector;
         this.rotateProcessing=rotateProcessing;
     }
 
@@ -132,7 +127,7 @@ public class ToraServiceImpl implements ToraService {
         try {
             List<ComparableImageData> comparableImageDataList=getComparableImageDataList(trainRequest.getMaxPerLetter(),null, new ArrayList<>(trainRequest.getIncludePages()));
             if (CommonMethods.isEmpty(comparableImageDataList)) {
-                this.publishTrainStatus(new TrainResults(
+                this.updateTrainStatus(new TrainResults(
                         null,
                         null,
                         TrainStatusEnum.TRAIN_NO_LETTERS, 0,
@@ -140,7 +135,7 @@ public class ToraServiceImpl implements ToraService {
                 return;
             }
             TrainResults trainResults=nnToraCharacterClassification.train(trainRequest,comparableImageDataList);
-            this.publishTrainStatus(trainResults);
+            this.updateTrainStatus(trainResults);
 
                 //nnToraCharacterClassification.trainHeKuf(comparableImageDataList);
 
@@ -387,44 +382,23 @@ public class ToraServiceImpl implements ToraService {
     }
 
     @Override
-    public void handleUpdateStatus(StatusUpdateRequest statusUpdateRequest) {
-        String user=getUser();
-        Map<String,StatusUpdateRequest> userImagesStatus;
-        if (!CommonMethods.isEmpty(imageStatusCache.get(user))) {
-            userImagesStatus=imageStatusCache.get(user);
-        } else {
-            userImagesStatus=new HashMap<>();
-        }
-        userImagesStatus.put(
-                getStatusKey(statusUpdateRequest.getPsn(),statusUpdateRequest.getNosachType()),
-                statusUpdateRequest);
-        imageStatusCache.put(user,userImagesStatus);
+    public void updateUploadStatus(StatusUpdateRequest statusUpdateRequest) {
+        toraRepository.saveStatusUpdateRequest(statusUpdateRequest);
     }
 
     @Override
-    public void handleTrainStatus(TrainResults trainResults) {
-        String user=getUser();
-        trainStatusCache.put(user,trainResults);
+    public void updateTrainStatus(TrainResults trainResults) {
+        toraRepository.saveTrainResult(trainResults);
     }
 
     @Override
-    public void publishStatus(StatusUpdateRequest statusUpdateRequest) {
-        statusConnector.publish(statusUpdateRequest);
-    }
-
-    @Override
-    public void publishTrainStatus(TrainResults trainResults) {
-        statusConnector.publish(trainResults);
-    }
-
-    @Override
-    public Map<String, StatusUpdateRequest> getUserImagesStatus() {
-        return imageStatusCache.get(getUser());
+    public List<StatusUpdateRequest> getUserImagesStatus() {
+        return toraRepository.getUpdateRequestList();//imageStatusCache.get(getUser());
     }
 
     @Override
     public TrainResults getUserTrainResult() {
-        return trainStatusCache.get(getUser());
+        return toraRepository.getTrainResults();
     }
 
 

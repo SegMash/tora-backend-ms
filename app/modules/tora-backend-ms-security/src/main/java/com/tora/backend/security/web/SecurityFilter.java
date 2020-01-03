@@ -1,6 +1,7 @@
 package com.tora.backend.security.web;
 
 import com.tora.backend.security.api.SecurityManagerInt;
+import com.tora.backend.security.core.SecurityConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.filter.GenericFilterBean;
 
@@ -12,6 +13,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Created by SEGEVM on 10/22/2019.
@@ -29,14 +31,21 @@ public class SecurityFilter extends GenericFilterBean {
         final HttpServletRequest httpRequest = HttpServletRequest.class.cast(request);
         final HttpServletResponse httpResponse = HttpServletResponse.class.cast(response);
 
-        Optional<String> user = Optional.ofNullable(httpRequest.getHeader("X-User"));
+        Optional<String> transactionId = Optional.ofNullable(httpRequest.getHeader(SecurityConstants.HEADER_X_TRANSACTION_ID));
+        if (transactionId.isPresent()) {
+            securityManager.setTransactionId(transactionId.get());
+        } else {
+            securityManager.setTransactionId(UUID.randomUUID().toString());
+        }
+
+        Optional<String> user = Optional.ofNullable(httpRequest.getHeader(SecurityConstants.HEADER_X_USER));
         if (user.isPresent()) {
             securityManager.setUserName(user.get());
             chain.doFilter(request, response);
         } else {
             httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             httpResponse.setContentType("application/json");
-            httpResponse.getWriter().append("{\"message\" : \"HTTP header 'X-User' is missing\"}");
+            httpResponse.getWriter().append("{\"message\" : \"HTTP header '"+SecurityConstants.HEADER_X_USER+"' is missing\"}");
         }
     }
 }

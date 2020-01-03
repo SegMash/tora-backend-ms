@@ -6,4 +6,6 @@ package com.tora.backend.security.api;
 public interface SecurityManagerInt {
     void setUserName(String userName);
     String getUserName();
+    void setTransactionId(String transId);
+    String getTransactionId();
 }

@@ -20,10 +20,8 @@ public interface ToraService {
     List<LetterImageInfo> getLetters(Integer letterId, Integer letterCount, List<Integer> excludePages);
     Map<String,List<LetterImageInfo>> getLetters(Integer letterCount, List<Integer> excludePages, List<Integer> includePages);
     List<LetterImageInfo> getLetters(NosachType nosachType, Integer psn);
-    void handleUpdateStatus(StatusUpdateRequest statusUpdateRequest);
-    void handleTrainStatus(TrainResults trainResults);
-    void publishStatus(StatusUpdateRequest statusUpdateRequest);
-    void publishTrainStatus(TrainResults trainResults);
-    Map<String,StatusUpdateRequest> getUserImagesStatus();
+    void updateUploadStatus(StatusUpdateRequest statusUpdateRequest);
+    void updateTrainStatus(TrainResults trainResults);
+    List<StatusUpdateRequest> getUserImagesStatus();
     TrainResults getUserTrainResult();
 }

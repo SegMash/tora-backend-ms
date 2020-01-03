@@ -19,8 +19,6 @@ CREATE TABLE public.comparable_data
     imageBytes BYTEA
 );
 
-CREATE UNIQUE INDEX comparable_data_uuid_index ON public.comparable_data (uuid);
-
 CREATE TABLE public.letter_indication (
     uuid character varying(36) NOT NULL,
     xUserId VARCHAR(36) NOT NULL,
@@ -36,8 +34,6 @@ CREATE TABLE public.letter_indication (
     letterindicationgroupref character varying(36),
     comparabledatagroupref character varying(36)
 );
-
-CREATE UNIQUE INDEX letter_indication_uuid_index ON public.letter_indication USING btree (uuid);
 
 CREATE TABLE public.neural_network
 (
@@ -76,4 +72,30 @@ CREATE TABLE classify_response
     xUserId VARCHAR(36),
     psn INT,
     pagePrefix VARCHAR(100)
+);
+
+CREATE TABLE public.upload_status
+(
+    xUserId VARCHAR(36),
+    transactionId VARCHAR(36),
+    nosachType VARCHAR(20),
+    psn INT,
+    avgLetterWidth INT,
+    maxLetterHeight INT,
+    imageStatusEnum VARCHAR(100),
+    threshold INT,
+    numOfExpectedLetters INT,
+    numOfFetchLetters INT,
+    updateTime TIMESTAMP
+);
+
+
+CREATE TABLE public.train_result
+(
+    xUserId VARCHAR(36),
+    goodPages VARCHAR(200),
+    badPages VARCHAR(200),
+    trainStatusEnum VARCHAR(100),
+    crossValidationResult DOUBLE PRECISION,
+    countLettersMap VARCHAR(300)
 );

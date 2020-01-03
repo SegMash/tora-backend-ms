@@ -2,6 +2,8 @@ package com.tora.backend.repositories.core.sql;
 
 import amten.ml.NeuralNetwork;
 import com.tora.backend.common.CommonMethods;
+import com.tora.backend.domain.messaging.StatusUpdateRequest;
+import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.TORAProfile;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
@@ -11,6 +13,8 @@ import com.tora.backend.repositories.api.ToraRepository;
 import com.tora.backend.repositories.db.dao.ComparableDataDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * Created by SEGEVM on 12/15/2019.
@@ -73,5 +77,26 @@ public class ToraRepositorySqlImpl implements ToraRepository {
     @Override
     public ClassifyResponse getClassifyResponse(int psn) {
         return comparableDataDao.getClassifyResponse(psn);
+    }
+
+    @Override
+    public void saveTrainResult(TrainResults trainResults) {
+        comparableDataDao.deleteTrainResult();
+        comparableDataDao.insertTrainResult(trainResults);
+    }
+
+    @Override
+    public TrainResults getTrainResults() {
+        return comparableDataDao.getTrainResult();
+    }
+
+    @Override
+    public void saveStatusUpdateRequest(StatusUpdateRequest statusUpdateRequest) {
+        comparableDataDao.insertStatusUpdateRequest(statusUpdateRequest);
+    }
+
+    @Override
+    public List<StatusUpdateRequest> getUpdateRequestList() {
+        return comparableDataDao.getStatusUpdateRequests();
     }
 }

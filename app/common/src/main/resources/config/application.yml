@@ -40,10 +40,6 @@ spring:
         ClassifyProcessingInput:
           group: ClassifyProcessQueue
           destination: ClassifyProcessing-Exchange
-        StatusOutput:
-          destination: Status-Exchange
-        StatusInput:
-          destination: Status-Exchange
         TrainChannelOutput:
           group: TrainQueue
           destination: Train-Exchange
@@ -62,12 +58,6 @@ spring:
             producer:
               exchangeType: topic
           ClassifyProcessingInput:
-            consumer:
-              exclusive: false
-          StatusOutput:
-            producer:
-              exchangeType: fanout
-          StatusInput:
             consumer:
               exclusive: false
           TrainChannelOutput:

@@ -132,7 +132,7 @@ paths:
         '200':
           description: OK
           schema:
-            $ref: '#/definitions/UploadViewCollection'
+            type: string
   /images:
     post:
       summary: Upload a certified image of TORA page.
@@ -217,7 +217,7 @@ paths:
         '200':
           description: OK
           schema:
-            $ref: '#/definitions/UploadViewCollection'
+            type: string
   /letters:
     post:
       summary: Get Letter For Training

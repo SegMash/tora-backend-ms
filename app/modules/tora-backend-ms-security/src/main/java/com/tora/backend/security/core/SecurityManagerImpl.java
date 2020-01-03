@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class SecurityManagerImpl implements SecurityManagerInt {
     ThreadLocal<String> userName=new ThreadLocal<>();
+    ThreadLocal<String> transactionId=new ThreadLocal<>();
 
     @Override
     public void setUserName(String userName) {
@@ -22,4 +23,20 @@ public class SecurityManagerImpl implements SecurityManagerInt {
         }
         return userName.get();
     }
+
+    @Override
+    public void setTransactionId(String transId) {
+        this.transactionId.set(transId);
+    }
+
+    @Override
+    public String getTransactionId() {
+        if (transactionId.get()==null) {
+            return "";
+        } else {
+            return transactionId.get();
+        }
+    }
+
+
 }

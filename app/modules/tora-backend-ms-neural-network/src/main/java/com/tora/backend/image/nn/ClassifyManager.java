@@ -122,22 +122,25 @@ public class ClassifyManager {
                 if (maxCol != shouldBeLetter) {
                     //בדיקת נכונות עם הזזת האות למעלה ולמטה ולצדדים
                     //אותיות מסויימות שיש להן אותיות דומות לא יכולות להכלל בבדיקה הבאה. למשל ד-ר או ח-ת
-                    if (true || !DO_NOT_CHECK_Y_OFFSET.contains(ToraCharacterType.forindexNumber(shouldBeLetter))) {
-                        int checkOffsetHeight = 2;//(int) (COMPARABLE_IMAGE_HEIGHT * NOT_IN_LINE_FACTOR);
+                    boolean check=false;
+                    if (check || !DO_NOT_CHECK_Y_OFFSET.contains(ToraCharacterType.forindexNumber(shouldBeLetter))) {
+                        int checkOffsetHeight = 4;//(int) (COMPARABLE_IMAGE_HEIGHT * NOT_IN_LINE_FACTOR);
                         int checkOffsetWidth = 1;//(int) (COMPARABLE_IMAGE_WIDTH * 0.05f);
                         double maxCorrectChance = Integer.MIN_VALUE;
                         int maxCorrectOffset = 0;
                         int maxOffsetCheckCol = -1;
                         double maxCorrectOnShouldBeColChance = 0;
-                        int maxCorrectOnShouldBeOffset = 0;
-                        for (int xOffset = -1 * checkOffsetWidth; xOffset < checkOffsetHeight; xOffset++) {
+                        int yOffsetForCorrect = 0;
+                        int xOffsetForCorrect = 0;
+                        for (int xOffset = -1 * checkOffsetWidth; xOffset < checkOffsetWidth; xOffset++) {
                             for (int yOffset = -1 * checkOffsetHeight; yOffset < checkOffsetHeight; yOffset++) {
                                 Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(currentComparableImageData), false, xOffset, yOffset);
                                 Matrix newHeightXCV = newHeightMatrix.getColumns(2, -1);
                                 double[][] newHeightPredictedClasses = getFirstThreePredictedClasses(nn, newHeightXCV);
                                 if (maxCorrectOnShouldBeColChance < newHeightPredictedClasses[0][shouldBeLetter]) {
                                     maxCorrectOnShouldBeColChance = newHeightPredictedClasses[0][shouldBeLetter];
-                                    maxCorrectOnShouldBeOffset = yOffset;
+                                    yOffsetForCorrect = yOffset;
+                                    xOffsetForCorrect = xOffset;
                                 }
                                 for (int c = 0; c < 27; c++) {
                                     if (maxCorrectChance < newHeightPredictedClasses[0][c]) {
@@ -301,26 +304,28 @@ public class ClassifyManager {
                             break;
                         } else {
                             //כאן יש לבדוק אם הזזת האות למעלה ולמטה תתן תוצאה טובה יותר
-                            int checkOffsetHeight=COMPARABLE_IMAGE_HEIGHT/4;
+                            int checkOffsetHeight=4;
+                            int checkOffsetWidth=1;
                             double maxCorrectChance=Integer.MIN_VALUE;
                             int maxCorrectOffset=0;
                             int maxOffsetCheckCol=-1;
                             double maxCorrectOnShouldBeColChance=0;
                             int maxCorrectOnShouldBeOffset=0;
-                            int xOffset=0;
-                            for (int yOffset=-1*checkOffsetHeight; yOffset<checkOffsetHeight;yOffset++) {
-                                Matrix newHeightMatrix=NNClassifyHelper.buildMatrix(Arrays.asList(letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0)),false,xOffset,yOffset);
-                                Matrix newHeightXCV = newHeightMatrix.getColumns(2, -1);
-                                double[][] newHeightPredictedClasses = getFirstThreePredictedClasses(nn, newHeightXCV);
-                                if (maxCorrectOnShouldBeColChance<newHeightPredictedClasses[0][shouldBeLetter]) {
-                                    maxCorrectOnShouldBeColChance=newHeightPredictedClasses[0][shouldBeLetter];
-                                    maxCorrectOnShouldBeOffset=yOffset;
-                                }
-                                for (int c=0;c<27;c++) {
-                                    if (maxCorrectChance < newHeightPredictedClasses[0][c]) {
-                                        maxCorrectChance = newHeightPredictedClasses[0][c];
-                                        maxCorrectOffset = yOffset;
-                                        maxOffsetCheckCol=c;
+                            for (int xOffset = -1 * checkOffsetWidth; xOffset < checkOffsetWidth; xOffset++) {
+                                for (int yOffset = -1 * checkOffsetHeight; yOffset < checkOffsetHeight; yOffset++) {
+                                    Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0)), false, xOffset, yOffset);
+                                    Matrix newHeightXCV = newHeightMatrix.getColumns(2, -1);
+                                    double[][] newHeightPredictedClasses = getFirstThreePredictedClasses(nn, newHeightXCV);
+                                    if (maxCorrectOnShouldBeColChance < newHeightPredictedClasses[0][shouldBeLetter]) {
+                                        maxCorrectOnShouldBeColChance = newHeightPredictedClasses[0][shouldBeLetter];
+                                        maxCorrectOnShouldBeOffset = yOffset;
+                                    }
+                                    for (int c = 0; c < 27; c++) {
+                                        if (maxCorrectChance < newHeightPredictedClasses[0][c]) {
+                                            maxCorrectChance = newHeightPredictedClasses[0][c];
+                                            maxCorrectOffset = yOffset;
+                                            maxOffsetCheckCol = c;
+                                        }
                                     }
                                 }
                             }

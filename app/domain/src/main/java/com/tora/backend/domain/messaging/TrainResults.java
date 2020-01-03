@@ -63,4 +63,8 @@ public class TrainResults implements Serializable{
     public Map<ToraCharacterType, Integer> getCountLettersMap() {
         return countLettersMap;
     }
+
+    public void setCountLettersMap(Map<ToraCharacterType, Integer> countLettersMap) {
+        this.countLettersMap = countLettersMap;
+    }
 }

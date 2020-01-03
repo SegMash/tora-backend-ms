@@ -7,14 +7,13 @@ import com.tora.backend.domain.model.enums.TrainStatusEnum;
 import com.tora.backend.endpoints.rest.api.interfaces.StatusApi;
 import com.tora.backend.endpoints.rest.api.model.*;
 import com.tora.backend.services.api.ToraService;
-import io.swagger.annotations.ApiParam;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -36,7 +35,7 @@ public class StatusApiEndPoint implements StatusApi {
     }
 
     @Override
-    public ResponseEntity<TrainStatus> getTrainStatus(@ApiParam(value = "wait for all OK or FAILED") @Valid @RequestParam(value = "wait", required = false) Boolean wait) {
+    public ResponseEntity<TrainStatus> getTrainStatus(@Valid Boolean wait) {
         TrainStatus trainStatus;
         do {
             trainStatus=getTrainStatus();
@@ -50,7 +49,7 @@ public class StatusApiEndPoint implements StatusApi {
     }
 
     @Override
-    public ResponseEntity<ActionStatus> getUploadStatus(@ApiParam(value = "wait for all OK or FAILED") @Valid @RequestParam(value = "wait", required = false) Boolean wait) {
+    public ResponseEntity<ActionStatus> getUploadStatus(@Valid Boolean wait) {
         ActionStatus actionStatus;
         do {
             actionStatus=getActionStatus();
@@ -64,7 +63,7 @@ public class StatusApiEndPoint implements StatusApi {
     }
 
     private ActionStatus getActionStatus() {
-        Map<String,StatusUpdateRequest> userStatuses=toraService.getUserImagesStatus();
+        List<StatusUpdateRequest> userStatuses=toraService.getUserImagesStatus();
         if (userStatuses==null) {
             return null;
         }
@@ -74,8 +73,8 @@ public class StatusApiEndPoint implements StatusApi {
         int numOfFailed=0;
         int numOfInProc=0;
         boolean showTuningParams=false;
-        for (String key : userStatuses.keySet()) {
-            switch (userStatuses.get(key).getImageStatusEnum()) {
+        for (StatusUpdateRequest statusUpdateRequest : userStatuses) {
+            switch (statusUpdateRequest.getImageStatusEnum()) {
                 case PAGE_PROCESSED_READY_FOR_TRAIN:
                     showTuningParams=true;
                 case PAGE_CLASSIFIED:
@@ -93,15 +92,15 @@ public class StatusApiEndPoint implements StatusApi {
                     numOfInProc++;
             }
             UploadStatusResponse uploadStatusResponse=new UploadStatusResponse();
-            uploadStatusResponse.setPsn(getPsn(key));
-            uploadStatusResponse.setPageStatusCode(userStatuses.get(key).getImageStatusEnum().name());
-            uploadStatusResponse.setPageStatusDescription(userStatuses.get(key).getImageStatusEnum().toString());
-            uploadStatusResponse.setAverageLetterWidth(userStatuses.get(key).getAvgLetterWidth());
-            uploadStatusResponse.setMaxLetterHeight(userStatuses.get(key).getMaxLetterHeight());
+            uploadStatusResponse.setPsn(statusUpdateRequest.getPsn());
+            uploadStatusResponse.setPageStatusCode(statusUpdateRequest.getImageStatusEnum().name());
+            uploadStatusResponse.setPageStatusDescription(statusUpdateRequest.getImageStatusEnum().toString());
+            uploadStatusResponse.setAverageLetterWidth(statusUpdateRequest.getAvgLetterWidth());
+            uploadStatusResponse.setMaxLetterHeight(statusUpdateRequest.getMaxLetterHeight());
             if (showTuningParams) {
-                uploadStatusResponse.setThreshold(userStatuses.get(key).getThreshold());
-                uploadStatusResponse.setNumOfExpectedLetters(userStatuses.get(key).getNumOfExpectedLetters());
-                uploadStatusResponse.setNumOfFetchLetters(userStatuses.get(key).getNumOfFetchLetters());
+                uploadStatusResponse.setThreshold(statusUpdateRequest.getThreshold());
+                uploadStatusResponse.setNumOfExpectedLetters(statusUpdateRequest.getNumOfExpectedLetters());
+                uploadStatusResponse.setNumOfFetchLetters(statusUpdateRequest.getNumOfFetchLetters());
             }
             uploadStatusCollection.add(uploadStatusResponse);
         }

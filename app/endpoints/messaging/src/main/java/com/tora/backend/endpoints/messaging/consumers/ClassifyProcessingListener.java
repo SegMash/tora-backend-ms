@@ -37,7 +37,7 @@ public class ClassifyProcessingListener {
         try {
             toraService.classifyPage(classifyProcessingRequest);
         } catch (RuntimeException e) {
-            toraService.publishStatus(new StatusUpdateRequest(
+            toraService.updateUploadStatus(new StatusUpdateRequest(
                     classifyProcessingRequest.getUserProfile().getNosachType(),
                     classifyProcessingRequest.getPsn(),
                     userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
@@ -46,7 +46,7 @@ public class ClassifyProcessingListener {
             logger.error(e.getMessage(),e);
             return;
         }
-        toraService.publishStatus(new StatusUpdateRequest(
+        toraService.updateUploadStatus(new StatusUpdateRequest(
                 classifyProcessingRequest.getUserProfile().getNosachType(),
                 classifyProcessingRequest.getPsn(),
                 userProfileHolder.getUserProfile().getAverageOfLetterWidth(),

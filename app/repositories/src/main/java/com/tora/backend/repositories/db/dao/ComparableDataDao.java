@@ -2,6 +2,8 @@ package com.tora.backend.repositories.db.dao;
 
 import amten.ml.NeuralNetwork;
 import com.tora.backend.common.CommonMethods;
+import com.tora.backend.domain.messaging.StatusUpdateRequest;
+import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.LetterIndication;
 import com.tora.backend.domain.model.enums.*;
@@ -17,9 +19,9 @@ import org.springframework.util.SerializationUtils;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.sql.Timestamp;
+import java.time.OffsetDateTime;
+import java.util.*;
 
 /**
  * Created by SEGEVM on 12/13/2019.
@@ -28,6 +30,9 @@ import java.util.UUID;
 public class ComparableDataDao {
     private final ConnectionFactory connectionFactory;
     private final SecurityManagerInt securityManager;
+
+    private final static String SET_DELIMITER=",";
+    private final static String ENTRY_DELIMITER="|";
 
     @Autowired
     public ComparableDataDao(final ConnectionFactory connectionFactory,final SecurityManagerInt securityManager) {
@@ -285,6 +290,111 @@ public class ComparableDataDao {
         }
     }
 
+    public void insertStatusUpdateRequest(StatusUpdateRequest statusUpdateRequest) {
+        try {
+            String sql = "Insert INTO upload_status " +
+                    "(xUserId,transactionId,nosachType,psn,avgLetterWidth,maxLetterHeight,imageStatusEnum,threshold,numOfExpectedLetters,numOfFetchLetters,updateTime) " +
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setString(2,getTransactionId());
+            pst.setString(3,statusUpdateRequest.getNosachType().name());
+            pst.setInt(4,statusUpdateRequest.getPsn());
+            pst.setInt(5,statusUpdateRequest.getAvgLetterWidth());
+            pst.setInt(6,statusUpdateRequest.getMaxLetterHeight());
+            pst.setString(7,statusUpdateRequest.getImageStatusEnum().name());
+            pst.setInt(8,statusUpdateRequest.getThreshold());
+            pst.setInt(9,statusUpdateRequest.getNumOfExpectedLetters());
+            pst.setInt(10,statusUpdateRequest.getNumOfFetchLetters());
+            pst.setTimestamp(11,Timestamp.from(OffsetDateTime.now().toInstant()));
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void insertTrainResult(TrainResults trainResults) {
+        try {
+            String sql = "Insert INTO train_result " +
+                    "(xUserId,goodPages,badPages,trainStatusEnum,crossValidationResult,countLettersMap) " +
+                    "VALUES (?,?,?,?,?,?)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setString(2,convertSetIntegerToString(trainResults.getGoodPages()));
+            pst.setString(3,convertSetIntegerToString(trainResults.getBadPages()));
+            pst.setString(4,trainResults.getTrainStatusEnum().name());
+            pst.setDouble(5,trainResults.getCrossValidationResult());
+            pst.setString(6,convertMapToString(trainResults.getCountLettersMap()));
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void deleteStatusUpdateRequest() {
+        //TODO
+    }
+    public void deleteTrainResult() {
+        try {
+            String sql = "delete from train_result where xuserid=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public List<StatusUpdateRequest> getStatusUpdateRequests() {
+        List<StatusUpdateRequest> statusUpdateRequests=new ArrayList<>();
+        try {
+            String sql = "Select * from upload_status where xuserid=? and transactionId=? and updatetime in (select max(updatetime) from upload_status where xuserid=? and transactionId=?)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1, getXUserUID());
+            pst.setString(2, getTransactionId());
+            pst.setString(3, getXUserUID());
+            pst.setString(4, getTransactionId());
+            ResultSet rs = pst.executeQuery();
+            if (rs.next()) {
+                StatusUpdateRequest statusUpdateRequest=new StatusUpdateRequest(
+                        NosachType.valueOf(rs.getString("nosachType")),
+                        rs.getInt("psn"),
+                        rs.getInt("avgLetterWidth"),
+                        rs.getInt("maxLetterHeight"),
+                        ImageStatusEnum.valueOf(rs.getString("imageStatusEnum")),
+                        rs.getInt("threshold"),
+                        rs.getInt("numOfExpectedLetters"),
+                        rs.getInt("numOfFetchLetters")
+                );
+                statusUpdateRequests.add(statusUpdateRequest);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return statusUpdateRequests;
+    }
+    public TrainResults getTrainResult() {
+        TrainResults trainResults=new TrainResults();
+        try {
+            String sql = "Select * from train_result where xuserid=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            ResultSet rs = pst.executeQuery();
+            if (rs.next()) {
+                trainResults.setGoodPages(convertStringToSetOfInteger(rs.getString("goodPages")));
+                trainResults.setBadPages(convertStringToSetOfInteger(rs.getString("badPages")));
+                trainResults.setTrainStatusEnum(TrainStatusEnum.valueOf(rs.getString("trainStatusEnum")));
+                trainResults.setCrossValidationResult(rs.getDouble("crossValidationResult"));
+                trainResults.setCountLettersMap(convertStringToMap(rs.getString("countLettersMap")));
+            } else {
+                return null;
+            }
+            return trainResults;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void deleteClassifyResponse(int psn) {
         try {
             String sql = "delete from classify_response where xuserid=? and psn=?";
@@ -333,7 +443,7 @@ public class ComparableDataDao {
     private List<LetterResponse> getLetterResponses(int psn) {
         List<LetterResponse> letterResponseList=new ArrayList<>();
         try {
-            String sql = "Select * from letter_response where xuserid=? and psn=?";
+            String sql = "select * from letter_response where xuserid=? and psn=?";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1, getXUserUID());
             pst.setInt(2, psn);
@@ -399,11 +509,54 @@ public class ComparableDataDao {
         return securityManager.getUserName();
     }
 
+    private String getTransactionId() {
+        return securityManager.getTransactionId();
+    }
+
     private int getCharInt(ToraCharacterType toraCharacterType) {
         if (toraCharacterType==null) {
             return 0;
         } else {
             return toraCharacterType.getLetterIndex();
         }
+    }
+
+    private String convertSetIntegerToString(Set<Integer> set) {
+        StringBuilder sb=new StringBuilder();
+        for (Integer i : set) {
+            sb.append(i).append(SET_DELIMITER);
+        }
+        String ret=sb.toString();
+        if (ret.endsWith(SET_DELIMITER)) {
+            ret=ret.substring(0,ret.length()-1);
+        }
+        return ret;
+    }
+
+    private String convertMapToString(Map<ToraCharacterType, Integer> map) {
+        StringBuilder sb=new StringBuilder();
+        for (Map.Entry<ToraCharacterType,Integer> entry : map.entrySet()) {
+            sb.append(entry.getKey().getLetterIndex()).append(ENTRY_DELIMITER).append(entry.getValue()).append(SET_DELIMITER);
+        }
+        String ret=sb.toString();
+        if (ret.endsWith(SET_DELIMITER)) {
+            ret=ret.substring(0,ret.length()-1);
+        }
+        return ret;
+    }
+
+    private Set<Integer> convertStringToSetOfInteger(String setString) {
+        Set<Integer> set=new HashSet(Arrays.asList(setString.split(SET_DELIMITER)));
+        return set;
+    }
+
+    private Map<ToraCharacterType, Integer> convertStringToMap(String mapString) {
+        Map<ToraCharacterType,Integer> map=new LinkedHashMap<>();
+        for (String entryStr : mapString.split(SET_DELIMITER)) {
+            String key=entryStr.split(ENTRY_DELIMITER)[0];
+            String val=entryStr.split(ENTRY_DELIMITER)[1];
+            map.put(ToraCharacterType.forindexNumber(Integer.parseInt(key)),Integer.parseInt(val));
+        }
+        return map;
     }
 }

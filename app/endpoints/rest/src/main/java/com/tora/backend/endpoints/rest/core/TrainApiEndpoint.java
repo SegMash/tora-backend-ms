@@ -36,7 +36,7 @@ public class TrainApiEndpoint implements TrainApi {
     public ResponseEntity<Void> trainPages(@ApiParam(value = "" ,required=true )  @Valid @RequestBody LettersCollection letters) {
         //toraService.trainPages(letters.getUuids(),letters.getMaxPerLetter(),letters.getExcludePages(), letters.getIncludePages());
         TrainRequest trainRequest=new TrainRequest(new HashSet<>(letters.getIncludePages()),letters.getMaxPerLetter());
-        toraService.publishTrainStatus(new TrainResults(
+        toraService.updateTrainStatus(new TrainResults(
                 null,
                 null,
                 TrainStatusEnum.TRAIN_IN_PROC,

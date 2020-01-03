@@ -23,13 +23,10 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     public WebSecurityConfig(SecurityManagerInt securityManager) {
         super(true);
         this.securityManager = securityManager;
-        //this.requestMatcherProvider = requestMatcherProvider;
     }
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http.addFilterAfter(new SecurityFilter(securityManager), UsernamePasswordAuthenticationFilter.class);
-        //http.requestMatcher(requestMatcherProvider.create()).addFilterAt(
-          //      );
     }
 }

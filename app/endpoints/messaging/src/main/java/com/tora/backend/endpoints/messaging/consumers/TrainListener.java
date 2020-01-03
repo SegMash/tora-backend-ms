@@ -32,7 +32,7 @@ public class TrainListener {
         try {
             toraService.trainPages(trainRequest);
         } catch (RuntimeException e) {
-            toraService.publishTrainStatus(new TrainResults(
+            toraService.updateTrainStatus(new TrainResults(
                     null,
                     null,
                     TrainStatusEnum.TRAIN_FAILED,0,
