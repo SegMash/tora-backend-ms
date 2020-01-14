@@ -93,17 +93,13 @@ public class ToraServiceImpl implements ToraService {
         Integer threshold=imageProcessingRequest.getThreshold();
         boolean doClassify=imageProcessingRequest.isDoClassify();
 
-        TORAProfile toraProfile=toraRepository.getTORAProfile();
-        if (null==toraProfile) {
-            toraProfile=new TORAProfile(nosachType,0, userProfileHolder.getUserProfile().getAverageOfLetterWidth());
-        }
         Page currentPage=toraDataManager.getToraPagesData(nosachType).get(psn);
         userProfileHolder.setNosachType(nosachType);
         userProfileHolder.setNumOfLines(toraDataManager.getToraData(nosachType).getNumOfLines());
 
         BufferedImage grayImage=thresholdProcessing.getGrayScale(image);
         if (threshold==null) {
-            threshold = thresholdProcessing.getFineThresholdImage(toraProfile, grayImage, currentPage);
+            threshold = thresholdProcessing.getFineThresholdImage(grayImage, currentPage);
         }
         if (threshold==null) {
             threshold=115;
@@ -207,8 +203,7 @@ public class ToraServiceImpl implements ToraService {
     }
 
     @Override
-    public List<LetterImageInfo> getLetters(Integer letterId, Integer letterCount, List<Integer> excludePages) {
-        TORAProfile toraProfile=toraRepository.getTORAProfile();
+    public List<LetterImageInfo> getLetters(NosachType nosachType, Integer letterId, Integer letterCount, List<Integer> excludePages) {
         String pagePath=String.format("%s/%s",DB_FILES_PATH,getUser());
         File path=new File(pagePath);
         List<LetterImageInfo> lettersList=new LinkedList<>();
@@ -227,7 +222,7 @@ public class ToraServiceImpl implements ToraService {
                         LetterImageInfo letterImageInfo=new LetterImageInfo();
                         letterImageInfo.setImage(comparableImageData.getImage());
                         letterImageInfo.setUuid(comparableImageData.getUuid());
-                        LetterPlaceResponse letterPlaceResponse=toraDataManager.getLetterPlaceResponse(toraProfile.getNosachType(),comparableImageData.getPsn(),comparableImageData.getItemIdxInPage());
+                        LetterPlaceResponse letterPlaceResponse=toraDataManager.getLetterPlaceResponse(nosachType,comparableImageData.getPsn(),comparableImageData.getItemIdxInPage());
                         letterImageInfo.setLetterPlaceResponse(letterPlaceResponse);
                         lettersList.add(letterImageInfo);
                         letterCounter++;
@@ -276,7 +271,7 @@ public class ToraServiceImpl implements ToraService {
         return allComparableImageDataList;
     }
 
-    private void addIntoStatisticsMap(TORAProfile toraProfile, ComparableImageData comparableImageData) {
+    /*private void addIntoStatisticsMap(TORAProfile toraProfile, ComparableImageData comparableImageData) {
         Map<ToraCharacterType,Map<PointEnum,java.util.List<Point>>> mapOfMapListPoints=toraProfile.getMapOfMapListPoints();
         if (mapOfMapListPoints==null) {
             mapOfMapListPoints=new HashMap();
@@ -322,13 +317,13 @@ public class ToraServiceImpl implements ToraService {
             mapOfMapAvgPoints.put(toraCharacterType,mapAvgPoints);
         }
         toraProfile.setMapOfMapAvgPoints(mapOfMapAvgPoints);
-    }
+    }*/
 
 
 
     @Override
-    public Map<String,List<LetterImageInfo>> getLetters(Integer letterCount, List<Integer> excludePages, List<Integer> includePages) {
-        TORAProfile toraProfile=toraRepository.getTORAProfile();
+    public Map<String,List<LetterImageInfo>> getLetters(NosachType nosachType, Integer letterCount, List<Integer> excludePages, List<Integer> includePages) {
+        //TORAProfile toraProfile=toraRepository.getTORAProfile();
         String pagePath=String.format("%s/%s",DB_FILES_PATH,getUser());
         File path=new File(pagePath);
         Map<String,List<LetterImageInfo>> lettersMap=new HashMap<>();
@@ -349,7 +344,7 @@ public class ToraServiceImpl implements ToraService {
                         letterImageInfo.setImage(comparableImageData.getImage());
                         letterImageInfo.setUuid(comparableImageData.getUuid());
                         letterImageInfo.setToraCharacterType(comparableImageData.getRepresentCharacter());
-                        LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(toraProfile.getNosachType(), comparableImageData.getPsn(), comparableImageData.getItemIdxInPage());
+                        LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(nosachType, comparableImageData.getPsn(), comparableImageData.getItemIdxInPage());
                         letterImageInfo.setLetterPlaceResponse(letterPlaceResponse);
                         List<LetterImageInfo> letterImageInfoList;
                         String letterKey = comparableImageData.getRepresentCharacter().toString();

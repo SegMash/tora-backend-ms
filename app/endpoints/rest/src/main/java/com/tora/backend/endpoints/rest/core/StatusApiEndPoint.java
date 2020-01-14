@@ -54,6 +54,7 @@ public class StatusApiEndPoint implements StatusApi {
         do {
             actionStatus=getActionStatus();
             try {
+                System.out.println("Sleep....");
                 Thread.sleep(SLEEP_TIME_IN_MILLISECONDS);
             } catch (InterruptedException e) {
                 return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.INTERNAL_SERVER_ERROR);

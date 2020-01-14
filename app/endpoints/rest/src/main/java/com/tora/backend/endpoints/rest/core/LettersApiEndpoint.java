@@ -36,20 +36,22 @@ public class LettersApiEndpoint implements LettersApi {
     @Override
     public ResponseEntity<EncodedImageArray> getLetters(@ApiParam(value = ""  )  @Valid @RequestBody LettersSelector lettersSelector) {
         List<LetterImageInfo> letterImageInfoList;
+        NosachType nosachType=NosachType.valueOf(lettersSelector.getNosach().name());
         if (lettersSelector.getLetterId()!=null && lettersSelector.getLetterId()>0) {
             letterImageInfoList = toraService.getLetters(
+                    nosachType,
                     lettersSelector.getLetterId(),
                     lettersSelector.getLetterCount(),
                     lettersSelector.getExcludePages());
         } else {
             if (lettersSelector.getIncludePages().size()!=1) {
-                Map<String, List<LetterImageInfo>> lettersMap = toraService.getLetters(lettersSelector.getLetterCount(), lettersSelector.getExcludePages(), lettersSelector.getIncludePages());
+                Map<String, List<LetterImageInfo>> lettersMap = toraService.getLetters(nosachType, lettersSelector.getLetterCount(), lettersSelector.getExcludePages(), lettersSelector.getIncludePages());
                 letterImageInfoList = new LinkedList<>();
                 for (String key : lettersMap.keySet()) {
                     letterImageInfoList.addAll(lettersMap.get(key));
                 }
             } else {
-                letterImageInfoList = toraService.getLetters(NosachType.valueOf(lettersSelector.getNosach().name()), lettersSelector.getIncludePages().get(0));
+                letterImageInfoList = toraService.getLetters(nosachType, lettersSelector.getIncludePages().get(0));
             }
         }
         EncodedImageArray encodedImageArray= RestMappers.mapComparableImageDataListToEncodedImageArray(letterImageInfoList);

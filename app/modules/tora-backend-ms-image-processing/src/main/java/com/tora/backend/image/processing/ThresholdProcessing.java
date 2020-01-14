@@ -3,7 +3,6 @@ package com.tora.backend.image.processing;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.Page;
-import com.tora.backend.domain.model.TORAProfile;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -40,7 +39,7 @@ public class ThresholdProcessing {
         return grayImage;
     }
 
-    public int getFineThresholdImage(TORAProfile toraProfile, BufferedImage image, Page currentPage) {
+    public int getFineThresholdImage(BufferedImage image, Page currentPage) {
         //grayImage=doSharp(grayImage);
         int minGap=Integer.MAX_VALUE;
         //int bestThreshold=THRESHOLD_FOR_TEST;

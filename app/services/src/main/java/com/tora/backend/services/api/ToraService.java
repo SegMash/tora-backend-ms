@@ -17,8 +17,8 @@ public interface ToraService {
     void trainPages(TrainRequest trainRequest);
     List<ClassifyResponse> getClassifyResults(List<Integer> psnList);
     void classifyPage(ClassifyProcessingRequest classifyProcessingRequest);
-    List<LetterImageInfo> getLetters(Integer letterId, Integer letterCount, List<Integer> excludePages);
-    Map<String,List<LetterImageInfo>> getLetters(Integer letterCount, List<Integer> excludePages, List<Integer> includePages);
+    List<LetterImageInfo> getLetters(NosachType nosachType, Integer letterId, Integer letterCount, List<Integer> excludePages);
+    Map<String,List<LetterImageInfo>> getLetters(NosachType nosachType, Integer letterCount, List<Integer> excludePages, List<Integer> includePages);
     List<LetterImageInfo> getLetters(NosachType nosachType, Integer psn);
     void updateUploadStatus(StatusUpdateRequest statusUpdateRequest);
     void updateTrainStatus(TrainResults trainResults);

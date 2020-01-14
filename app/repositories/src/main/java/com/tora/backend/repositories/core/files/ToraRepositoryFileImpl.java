@@ -4,7 +4,6 @@ import amten.ml.NeuralNetwork;
 import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.messaging.TrainResults;
-import com.tora.backend.domain.model.TORAProfile;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.response.ClassifyResponse;
@@ -32,56 +31,12 @@ public class ToraRepositoryFileImpl implements ToraRepository {
 
     //private Map<String,List<ComparableImageData>> pagesCache=new HashMap<>();
     private Map<String,NeuralNetwork> nnCache=new LinkedHashMap<>();
-    private Map<String,TORAProfile> profilesCache=new LinkedHashMap<>();
     //private Map<String,BufferedImage> imageCache=new LinkedHashMap<>();
     //private Map<String,UploadResponse> uploadResponseCache=new LinkedHashMap<>();
 
     @Autowired
     public ToraRepositoryFileImpl(final SecurityManagerInt securityManager) {
         this.securityManager=securityManager;
-    }
-
-    @Override
-    public void saveTORAProfile(TORAProfile toraProfile) {
-        String toraProfilePath=String.format("%s/%s/toraProfie.obj",DB_FILES_PATH,getTenant());
-        checkDir(toraProfilePath);
-        try {
-            ObjectOutputStream objectOut = new ObjectOutputStream(new FileOutputStream(toraProfilePath));
-            objectOut.writeObject(toraProfile);
-            objectOut.close();
-            logger.info("Save toraProfile successfully!");
-            profilesCache.put(getTenant(),toraProfile);
-        } catch (IOException e) {
-            e.printStackTrace();
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    public TORAProfile getTORAProfile() {
-        if (profilesCache.containsKey(getTenant())) {
-            return profilesCache.get(getTenant());
-        }
-        String toraProfilePath=String.format("%s/%s/toraProfie.obj",DB_FILES_PATH,getTenant());
-        File file=new File(toraProfilePath);
-        if (!file.exists()) {
-            return null;
-        }
-        TORAProfile toraProfile=null;
-        try {
-            ObjectInputStream readObject=new ObjectInputStream(new FileInputStream(toraProfilePath));
-            toraProfile=(TORAProfile)readObject.readObject();
-            readObject.close();
-            profilesCache.put(getTenant(),toraProfile);
-        } catch (IOException e) {
-            e.printStackTrace();
-            throw new RuntimeException(e);
-        } catch (ClassNotFoundException e) {
-            e.printStackTrace();
-            throw new RuntimeException(e);
-        } finally {
-            return toraProfile;
-        }
     }
 
     @Override

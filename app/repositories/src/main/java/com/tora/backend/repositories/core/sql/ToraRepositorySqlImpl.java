@@ -5,7 +5,6 @@ import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.ComparableImageData;
-import com.tora.backend.domain.model.TORAProfile;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.response.ClassifyResponse;
@@ -30,16 +29,6 @@ public class ToraRepositorySqlImpl implements ToraRepository {
     @Autowired
     public ToraRepositorySqlImpl(final ComparableDataDao comparableDataDao) {
         this.comparableDataDao=comparableDataDao;
-    }
-
-    @Override
-    public void saveTORAProfile(TORAProfile toraProfile) {
-
-    }
-
-    @Override
-    public TORAProfile getTORAProfile() {
-        return null;
     }
 
     @Override

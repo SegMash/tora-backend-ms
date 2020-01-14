@@ -84,7 +84,7 @@ public class ImageApiEndpoint implements ImagesApi {
         if (dirtySize!=null) {
             userProfileHolder.setDirtySize(dirtySize);
         }
-        logger.info(String.format("NOSHACH: %s, Page#%d",nosach,psn));
+        logger.info(String.format("User: %s, NOSHACH: %s, Page#%d",securityManager.getUserName(), nosach,psn));
         try {
             NosachType nosachType = NosachType.valueOf(nosach);
         } catch (IllegalArgumentException e) {
