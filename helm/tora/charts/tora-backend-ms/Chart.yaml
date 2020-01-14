@@ -1,0 +1,4 @@
+apiVersion: v1
+description: CHART-TORA-BACKEND_MS-1
+name: tora-backend-ms
+version: 1.0.0

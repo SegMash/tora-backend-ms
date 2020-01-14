@@ -1,6 +1,9 @@
 package com.tora.backend.domain.messaging;
 
+import com.tora.backend.domain.model.enums.ToraCharacterType;
+
 import java.io.Serializable;
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -10,6 +13,7 @@ public class TrainRequest implements Serializable{
 
     private Set<Integer> includePages;
     private int maxPerLetter;
+    private Set<ToraCharacterType> specificLetters=null;
 
     public TrainRequest() {}
 
@@ -32,5 +36,20 @@ public class TrainRequest implements Serializable{
 
     public void setMaxPerLetter(int maxPerLetter) {
         this.maxPerLetter = maxPerLetter;
+    }
+
+    public Set<ToraCharacterType> getSpecificLetters() {
+        return specificLetters;
+    }
+
+    public void setSpecificLetters(Set<ToraCharacterType> specificLetters) {
+        this.specificLetters = specificLetters;
+    }
+
+    public void addSpecificLetters(ToraCharacterType specificLetter) {
+        if (this.specificLetters==null) {
+            this.specificLetters=new HashSet<>();
+        }
+        this.specificLetters.add(specificLetter);
     }
 }

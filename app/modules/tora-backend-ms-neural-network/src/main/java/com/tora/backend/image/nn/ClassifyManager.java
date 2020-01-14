@@ -37,9 +37,9 @@ public class ClassifyManager {
     private static final int MIN_CHECK_FORWARD_FACTOR=3;
     private static final int CHECK_FORWARD_STEPS=4; //support up to 3 missing or extra letters
     private static final float CHECK_FORWARD_CORRECT_PERCENT=0.9f;
-    private final float IGNORE_ON_CORRECT_CHANCE=0.06f;
+    private final float DEFAULT_IGNORE_ON_CORRECT_CHANCE=0.1f;
     private final float MAX_LETTER_RESPONSES=100;
-    private final float IGNORE_ON_CORRECT_HE_QUF_CHANCE=0.01f;
+    private final float DEFAULT_IGNORE_ON_CORRECT_HE_QUF_CHANCE=0.1f;
     private final float MIN_VALUE_FOR_TRUST_LETTER=0.8f;
     private final ToraRepository toraRepository;
     private final ToraDataManager toraDataManager;
@@ -68,17 +68,25 @@ public class ClassifyManager {
         List<ComparableImageData> comparableImageDataList=classifyProcessingRequest.getComparableImageDataList();
 
         LetterResponseHelper letterResponseHelper = new LetterResponseHelper(userProfileHolder.getUserProfile().getNosachType(), imageHolder, psn, comparableImageDataList);
-        Matrix classifyMatrix = NNClassifyHelper.buildMatrix(comparableImageDataList, false);
+        Matrix classifyMatrix = NNClassifyHelper.buildMatrix(comparableImageDataList, null, false);
 
         // First column contains the classification label. The rest are the indata.
         Matrix xCV = classifyMatrix.getColumns(2, -1);
         Matrix yCV = classifyMatrix.getColumns(1, 1);
 
-        NeuralNetwork nn = toraRepository.getNeuralNetwork(NeuralNetworkEnum.TORA_LETTERS);
-        return classify(letterResponseHelper,nn,xCV,yCV,comparableImageDataList,true);
+        Map<String,NeuralNetwork> nnMap = toraRepository.getNeuralNetworks(NeuralNetworkEnum.TORA_LETTERS);
+        return classify(letterResponseHelper,nnMap,xCV,yCV,comparableImageDataList,true);
     }
 
-    private List<LetterResponse> classify(LetterResponseHelper letterResponseHelper, NeuralNetwork nn, Matrix xCV, Matrix yCV, List<ComparableImageData> comparableImageDataList, boolean stepInto) throws Exception {
+    private List<LetterResponse> classify(LetterResponseHelper letterResponseHelper, Map<String,NeuralNetwork> nnMap, Matrix xCV, Matrix yCV, List<ComparableImageData> comparableImageDataList, boolean stepInto) throws Exception {
+        NeuralNetwork nn=nnMap.get(CommonMethods.EMPTY_STRING);
+        float IGNORE_ON_CORRECT_CHANCE=DEFAULT_IGNORE_ON_CORRECT_CHANCE;
+        float IGNORE_ON_CORRECT_HE_QUF_CHANCE=DEFAULT_IGNORE_ON_CORRECT_HE_QUF_CHANCE;
+        if (userProfileHolder.getUserProfile().getMinCorrectChance()>0) {
+            IGNORE_ON_CORRECT_CHANCE=userProfileHolder.getUserProfile().getMinCorrectChance();
+            IGNORE_ON_CORRECT_HE_QUF_CHANCE=userProfileHolder.getUserProfile().getMinCorrectChance();
+        }
+        //TODO in case nn is null throw applicative exception
         List<LetterResponse> letterResponses = new LinkedList<>();
         Map<Integer,Integer> mapLineToIndexStartLetterInPage=new HashMap<>();
         Map<Integer,Integer> mapLineToIndexEndLetterInPage=new HashMap<>();
@@ -122,9 +130,9 @@ public class ClassifyManager {
                 if (maxCol != shouldBeLetter) {
                     //בדיקת נכונות עם הזזת האות למעלה ולמטה ולצדדים
                     //אותיות מסויימות שיש להן אותיות דומות לא יכולות להכלל בבדיקה הבאה. למשל ד-ר או ח-ת
-                    boolean check=false;
+                    boolean check=true;
                     if (check || !DO_NOT_CHECK_Y_OFFSET.contains(ToraCharacterType.forindexNumber(shouldBeLetter))) {
-                        int checkOffsetHeight = 4;//(int) (COMPARABLE_IMAGE_HEIGHT * NOT_IN_LINE_FACTOR);
+                        int checkOffsetHeight = 0;//(int) (COMPARABLE_IMAGE_HEIGHT * NOT_IN_LINE_FACTOR);
                         int checkOffsetWidth = 1;//(int) (COMPARABLE_IMAGE_WIDTH * 0.05f);
                         double maxCorrectChance = Integer.MIN_VALUE;
                         int maxCorrectOffset = 0;
@@ -132,9 +140,9 @@ public class ClassifyManager {
                         double maxCorrectOnShouldBeColChance = 0;
                         int yOffsetForCorrect = 0;
                         int xOffsetForCorrect = 0;
-                        for (int xOffset = -1 * checkOffsetWidth; xOffset < checkOffsetWidth; xOffset++) {
-                            for (int yOffset = -1 * checkOffsetHeight; yOffset < checkOffsetHeight; yOffset++) {
-                                Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(currentComparableImageData), false, xOffset, yOffset);
+                        for (int xOffset = -1 * checkOffsetWidth; xOffset <= checkOffsetWidth; xOffset++) {
+                            for (int yOffset = -1 * checkOffsetHeight; yOffset <= checkOffsetHeight; yOffset++) {
+                                Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(currentComparableImageData), null, false, xOffset, yOffset);
                                 Matrix newHeightXCV = newHeightMatrix.getColumns(2, -1);
                                 double[][] newHeightPredictedClasses = getFirstThreePredictedClasses(nn, newHeightXCV);
                                 if (maxCorrectOnShouldBeColChance < newHeightPredictedClasses[0][shouldBeLetter]) {
@@ -165,9 +173,11 @@ public class ClassifyManager {
                             continue;
                         }
                     }
+                    //בדיקה עם רשתות נוספות יותר ממוקדות
+                    //getNeuralNetworkByLetter(xCV,i,nnMap,shouldBeLetter,maxCol);
                     //בדיקה לאות חתוכה
                     if (!CommonMethods.isEmpty(currentComparableImageData.getLetterIndications())) {
-                        LetterIndicationAnswer letterIndicationAnswer=matchLetterIndications(nn,currentComparableImageData.getLetterIndications(),maxCol, correctChance,shouldBeLetter);
+                        LetterIndicationAnswer letterIndicationAnswer=matchLetterIndications(nn,currentComparableImageData.getLetterIndications(),maxCol, correctChance,shouldBeLetter,IGNORE_ON_CORRECT_CHANCE);
                         if (letterIndicationAnswer!=null && letterIndicationAnswer.correctChance>MIN_VALUE_FOR_TRUST_LETTER && correctChance<letterIndicationAnswer.correctChance) { //וודאות לאות חתוכה
                             letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, letterIndicationAnswer.correctChance, letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0), i, indent, ResponseLetterReasonEnum.CUT_LETTER.toString() + "(" + letterIndicationAnswer.letterIndication.getMinDistanceOfLetters() + ")",1,!stepInto));
                             i += (letterIndicationAnswer.letterIndication.getLetters().length - 1);
@@ -206,7 +216,7 @@ public class ClassifyManager {
                                 subList = getSubComparableImageDataList(comparableImageDataList,i, i + MAX_CHECK_FORWARD_FACTOR);
                             }
                             if (subXCV!=null && subXCV.numRows()>0 && subYCV.numRows()>=MIN_CHECK_FORWARD_FACTOR && subYCV.get(0,0)!=-1) { // && subXCV.numRows()>=MIN_CHECK_FORWARD_FACTOR) {
-                                List<LetterResponse> checkLetterResponses = classify(letterResponseHelper, nn, subXCV, subYCV, subList, false);
+                                List<LetterResponse> checkLetterResponses = classify(letterResponseHelper, nnMap, subXCV, subYCV, subList, false);
                                 if (CommonMethods.isEmpty(checkLetterResponses)) {
                                     step = currentStep;
                                     break;
@@ -265,7 +275,7 @@ public class ClassifyManager {
                     //}
                 } else {
                     if (!CommonMethods.isEmpty(currentComparableImageData.getLetterIndications())) { //בדיקה לאות חתוכה במקרה שגם החלק החתוך מזוהה כמו שצריך
-                        LetterIndicationAnswer letterIndicationAnswer = matchLetterIndications(nn, currentComparableImageData.getLetterIndications(), maxCol, correctChance, shouldBeLetter);
+                        LetterIndicationAnswer letterIndicationAnswer = matchLetterIndications(nn, currentComparableImageData.getLetterIndications(), maxCol, correctChance, shouldBeLetter,IGNORE_ON_CORRECT_CHANCE);
                         if (letterIndicationAnswer!=null
                                 && letterIndicationAnswer.correctChance>IGNORE_ON_CORRECT_CHANCE
                                 //&& letterIndicationAnswer.correctChance>correctChance
@@ -285,7 +295,8 @@ public class ClassifyManager {
                        prevComparableImageData=currentComparableImageData;
                        continue; //אות נכונה ממשיכים הלאה
                     } else {
-                        throw new RuntimeException("Should not be here!");
+                        //אות משובשת! זוהתה האות אך לא נמצאה אות בסבירות יותר גבוהה מהמינימום
+                        letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, ResponseLetterReasonEnum.CORRUPTED_LETTER.toString(),1,!stepInto));
                     }
                 }
             } else { //אמור להיות כאן ה או ק
@@ -311,9 +322,9 @@ public class ClassifyManager {
                             int maxOffsetCheckCol=-1;
                             double maxCorrectOnShouldBeColChance=0;
                             int maxCorrectOnShouldBeOffset=0;
-                            for (int xOffset = -1 * checkOffsetWidth; xOffset < checkOffsetWidth; xOffset++) {
-                                for (int yOffset = -1 * checkOffsetHeight; yOffset < checkOffsetHeight; yOffset++) {
-                                    Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0)), false, xOffset, yOffset);
+                            for (int xOffset = -1 * checkOffsetWidth; xOffset <= checkOffsetWidth; xOffset++) {
+                                for (int yOffset = -1 * checkOffsetHeight; yOffset <= checkOffsetHeight; yOffset++) {
+                                    Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0)), null, false, xOffset, yOffset);
                                     Matrix newHeightXCV = newHeightMatrix.getColumns(2, -1);
                                     double[][] newHeightPredictedClasses = getFirstThreePredictedClasses(nn, newHeightXCV);
                                     if (maxCorrectOnShouldBeColChance < newHeightPredictedClasses[0][shouldBeLetter]) {
@@ -409,7 +420,7 @@ public class ClassifyManager {
                                 subYCV = getSubMatrix(yCV, i + indent-currentStep, MAX_CHECK_FORWARD_FACTOR);
                                 subList = getSubComparableImageDataList(comparableImageDataList,i, i + MAX_CHECK_FORWARD_FACTOR);
                             }
-                            List<LetterResponse> checkLetterResponses = classify(letterResponseHelper, nn, subXCV, subYCV, subList, false);
+                            List<LetterResponse> checkLetterResponses = classify(letterResponseHelper, nnMap, subXCV, subYCV, subList, false);
                             if (subXCV!=null && subXCV.numRows()>0 && subYCV.numRows()>=MIN_CHECK_FORWARD_FACTOR && subXCV.numRows()>=MIN_CHECK_FORWARD_FACTOR) {
                                 if (CommonMethods.isEmpty(checkLetterResponses)) {
                                     step = currentStep;
@@ -497,7 +508,7 @@ public class ClassifyManager {
         List<LetterIndicationAnswer> listAnswer=new ArrayList<>();
         for (LetterIndication letterIndication : letterIndicationList) {
             if (!CommonMethods.isEmpty(letterIndication.getComparableImageDataList())) {
-                Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), false);
+                Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), null, false);
                 Matrix secondaryXCV = secondaryClassifyMatrix.getColumns(2, -1);
                 double[][] secondaryPredictedClasses = getFirstThreePredictedClasses(nn, secondaryXCV);
                 double max=Math.max(secondaryPredictedClasses[0][ToraCharacterType.HE.getLetterIndex()],secondaryPredictedClasses[0][ToraCharacterType.QOF.getLetterIndex()]);
@@ -515,7 +526,7 @@ public class ClassifyManager {
         return listAnswer;
     }
 
-    private LetterIndicationAnswer matchLetterIndications(NeuralNetwork nn, List<LetterIndication> letterIndicationList, int maxCol, double correctChance, int shouldBeLetter) throws Exception {
+    private LetterIndicationAnswer matchLetterIndications(NeuralNetwork nn, List<LetterIndication> letterIndicationList, int maxCol, double correctChance, int shouldBeLetter, float IGNORE_ON_CORRECT_CHANCE) throws Exception {
         int secondaryMaxCol=0;
         int bestSecondaryMaxCol=0;
         double maxLetterIndicationValue=correctChance;
@@ -523,7 +534,7 @@ public class ClassifyManager {
         boolean otherLetterFound=false;
         for (LetterIndication letterIndication : letterIndicationList) {
             if (!CommonMethods.isEmpty(letterIndication.getComparableImageDataList())) {
-                Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), false);
+                Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), null, false);
                 Matrix secondaryXCV = secondaryClassifyMatrix.getColumns(2, -1);
                 double[][] secondaryPredictedClasses = getFirstThreePredictedClasses(nn, secondaryXCV);
                 double secondaryMaxValue = -1.0D;
@@ -626,7 +637,21 @@ public class ClassifyManager {
         }
     }
 
+    private void getNeuralNetworkByLetter(Matrix xCV, int index, Map<String,NeuralNetwork> nnMap, int shouldBeLetter, int maxCol) throws Exception {
+        ToraCharacterType shouldBeLtterType=ToraCharacterType.forindexNumber(shouldBeLetter);
+        ToraCharacterType maxColType=ToraCharacterType.forindexNumber(maxCol);
 
+        List<NeuralNetwork> neuralNetworkList=new ArrayList<>();
+        for (String key : nnMap.keySet()) {
+            if (key.contains(shouldBeLtterType.toString()) && key.contains(maxColType.toString())) {
+                neuralNetworkList.add(nnMap.get(key));
+            }
+        }
+        Matrix letterMatrix=xCV.getRows(index,index);
+        for (NeuralNetwork nn : neuralNetworkList) {
+            double[][] predictedClasses = getFirstThreePredictedClasses(nn, xCV);
+        }
+    }
 
     private LetterIndication getLerrerIndicationMaxNum(ComparableImageData comparableImageData, boolean onlyCutLetter) {
         int maxIndications=1;

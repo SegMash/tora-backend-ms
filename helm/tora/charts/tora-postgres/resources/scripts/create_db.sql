@@ -1,6 +1,6 @@
-CREATE TABLE public.comparable_data
+CREATE TABLE IF NOT EXISTS public.comparable_data
 (
-    uuid VARCHAR(36) PRIMARY KEY NOT NULL,
+    uuid VARCHAR(36) NOT NULL,
     xUserId VARCHAR(36) NOT NULL,
     charType INT,
     xLeft INT,
@@ -17,11 +17,12 @@ CREATE TABLE public.comparable_data
     letterIndicationsRef VARCHAR(36),
     comparableDataGroupRef VARCHAR(36),
     imageBytes BYTEA
-);
+) PARTITION BY list (psn);
 
-CREATE TABLE public.letter_indication (
+CREATE TABLE IF NOT EXISTS public.letter_indication (
     uuid character varying(36) NOT NULL,
     xUserId VARCHAR(36) NOT NULL,
+    psn INT,
     reasonenum character varying(100),
     letterlist character varying(20),
     startx integer,
@@ -33,19 +34,20 @@ CREATE TABLE public.letter_indication (
     hidebydefault boolean,
     letterindicationgroupref character varying(36),
     comparabledatagroupref character varying(36)
-);
+) PARTITION BY list (psn);
 
-CREATE TABLE public.neural_network
+CREATE TABLE IF NOT EXISTS public.neural_network
 (
     uuid VARCHAR(36) PRIMARY KEY NOT NULL,
     xUserId VARCHAR(36) NOT NULL,
     nnType VARCHAR(20) NOT NULL,
-    nnBytes BYTEA
+    nnBytes BYTEA,
+    filterLetters VARCHAR(100)
 );
-CREATE UNIQUE INDEX neural_network_uuid_index ON public.neural_network (uuid);
+CREATE UNIQUE INDEX IF NOT EXISTS neural_network_uuid_index ON public.neural_network (uuid);
 
 
-CREATE TABLE public.letter_response (
+CREATE TABLE IF NOT EXISTS public.letter_response (
     xUserId VARCHAR(36) NOT NULL,
     psn integer,
     linenum integer,
@@ -67,14 +69,14 @@ CREATE TABLE public.letter_response (
     responselettertext character varying(100)
 );
 
-CREATE TABLE classify_response
+CREATE TABLE IF NOT EXISTS classify_response
 (
     xUserId VARCHAR(36),
     psn INT,
     pagePrefix VARCHAR(100)
 );
 
-CREATE TABLE public.upload_status
+CREATE TABLE IF NOT EXISTS public.upload_status
 (
     xUserId VARCHAR(36),
     transactionId VARCHAR(36),
@@ -90,12 +92,14 @@ CREATE TABLE public.upload_status
 );
 
 
-CREATE TABLE public.train_result
+CREATE TABLE IF NOT EXISTS public.train_result
 (
     xUserId VARCHAR(36),
-    goodPages VARCHAR(200),
-    badPages VARCHAR(200),
+    transactionId VARCHAR(36),
+    goodPages VARCHAR(1000),
+    badPages VARCHAR(1000),
     trainStatusEnum VARCHAR(100),
     crossValidationResult DOUBLE PRECISION,
-    countLettersMap VARCHAR(300)
+    countLettersMap VARCHAR(300),
+    updateTime TIMESTAMP
 );

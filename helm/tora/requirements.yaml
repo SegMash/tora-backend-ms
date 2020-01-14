@@ -1,0 +1,13 @@
+dependencies:
+- name: tora-rabbitmq
+  version: 0.1.3
+  repository: '@rancher-server'
+  condition: tora-rabbitmq.enabled
+- name: tora-postgres
+  repository: '@rancher-server'
+  condition: tora-postgres.enabled
+  version: 1.0.0
+- name: tora-backend-ms
+  version: 1.0.0
+  repository: '@rancher-server'
+  condition: tora-backend-ms.enabled

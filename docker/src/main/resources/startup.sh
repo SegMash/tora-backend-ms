@@ -60,7 +60,7 @@ JAVA_OPTS="${JAVA_OPTS} -agentlib:jdwp=transport=dt_socket,server=y,suspend=${JA
 
 #JAVA_OPTS="${JAVA_OPTS} -Xmx${JAVA_HEAP_SIZE-512}m"
 #JAVA_OPTS="${JAVA_OPTS} -Xms${JAVA_HEAP_SIZE-512}m"
-JAVA_OPTS="${JAVA_OPTS} -Xss2m -Xms1g -Xmx4g"
+JAVA_OPTS="${JAVA_OPTS} -Xss2m -Xms2g -Xmx6g"
 JAVA_OPTS="${JAVA_OPTS} -XX:+UseGCOverheadLimit"
 JAVA_OPTS="${JAVA_OPTS} -XX:ParallelGCThreads=2"
 

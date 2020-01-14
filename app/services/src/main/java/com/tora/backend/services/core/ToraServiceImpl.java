@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.time.OffsetDateTime;
 import java.util.*;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.DB_FILES_PATH;
@@ -125,7 +126,9 @@ public class ToraServiceImpl implements ToraService {
     public void trainPages(TrainRequest trainRequest) {
         logger.info("Training...");
         try {
-            List<ComparableImageData> comparableImageDataList=getComparableImageDataList(trainRequest.getMaxPerLetter(),null, new ArrayList<>(trainRequest.getIncludePages()));
+            logger.info(OffsetDateTime.now().toString());
+            List<ComparableImageData> comparableImageDataList=getComparableImageDataList(trainRequest);
+            logger.info(OffsetDateTime.now().toString());
             if (CommonMethods.isEmpty(comparableImageDataList)) {
                 this.updateTrainStatus(new TrainResults(
                         null,
@@ -134,6 +137,7 @@ public class ToraServiceImpl implements ToraService {
                         null));
                 return;
             }
+            logger.info(OffsetDateTime.now().toString());
             TrainResults trainResults=nnToraCharacterClassification.train(trainRequest,comparableImageDataList);
             this.updateTrainStatus(trainResults);
 
@@ -184,9 +188,9 @@ public class ToraServiceImpl implements ToraService {
                 }*/
                 if (!letterResponse.getClassified().equals(letterResponse.getTrained()) || !letterResponse.getResponseLetterReasonText().equals(ResponseLetterReasonEnum.WRONG_LETTER.toString()))
                 {
-                    if (!correctChanceHelper.canFilterOut(letterResponse)) {
+                    //if (!correctChanceHelper.canFilterOut(letterResponse)) {
                         newLetterResponses.add(letterResponse);
-                    }
+                    //}
                 }
             }
 
@@ -216,7 +220,7 @@ public class ToraServiceImpl implements ToraService {
                 if (excludePages!=null && excludePages.contains(psn)) {
                     continue;
                 }
-                List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn).getListOfLetters();
+                List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn,null).getListOfLetters();
                 for (ComparableImageData comparableImageData : comparableImageDataList) {
                     if (comparableImageData.getRepresentCharacter()!=null &&
                             comparableImageData.getRepresentCharacter().getLetterIndex()==letterId) {
@@ -239,12 +243,15 @@ public class ToraServiceImpl implements ToraService {
 
 
 
-    private List<ComparableImageData> getComparableImageDataList(Integer letterCount, List<Integer> excludePages, List<Integer> includePages) {
+    private List<ComparableImageData> getComparableImageDataList(TrainRequest trainRequest) {
+        Integer letterCount = trainRequest.getMaxPerLetter();
+        List<Integer> includePages = new ArrayList<>(trainRequest.getIncludePages());
+
         List<ComparableImageData> allComparableImageDataList=new LinkedList<>();
         Map<String,List<ComparableImageData>> mapHelper=new HashMap<>();
         for (int psn : includePages) {
             logger.info(String.format("Load Letters Of page: %d",psn));
-            List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn).getListOfLetters();
+            List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn,trainRequest.getSpecificLetters()).getListOfLetters();
             for (ComparableImageData comparableImageData : comparableImageDataList) {
                 if (comparableImageData.getRepresentCharacter() != null) {
                     String letterKey = comparableImageData.getRepresentCharacter().toString();
@@ -335,7 +342,7 @@ public class ToraServiceImpl implements ToraService {
                 if (includePages!=null && !includePages.contains(psn)) {
                     continue;
                 }
-                List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn).getListOfLetters();
+                List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn,null).getListOfLetters();
                 for (ComparableImageData comparableImageData : comparableImageDataList) {
                     if (comparableImageData.getRepresentCharacter() != null) {
                         LetterImageInfo letterImageInfo = new LetterImageInfo();
@@ -367,7 +374,7 @@ public class ToraServiceImpl implements ToraService {
     public List<LetterImageInfo> getLetters(NosachType nosachType, Integer psn) {
         List<LetterImageInfo> lettersList=new LinkedList<>();
         //TORAProfile toraProfile=toraRepository.getTORAProfile();
-        List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn).getListOfLetters();
+        List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn,null).getListOfLetters();
         for (ComparableImageData comparableImageData : comparableImageDataList) {
             LetterImageInfo letterImageInfo = new LetterImageInfo();
             letterImageInfo.setImage(comparableImageData.getImage());
@@ -388,7 +395,10 @@ public class ToraServiceImpl implements ToraService {
 
     @Override
     public void updateTrainStatus(TrainResults trainResults) {
+        logger.info("Before TrainStatus Saving");
         toraRepository.saveTrainResult(trainResults);
+        logger.info(OffsetDateTime.now().toString());
+        logger.info("After TrainStatus Saving");
     }
 
     @Override

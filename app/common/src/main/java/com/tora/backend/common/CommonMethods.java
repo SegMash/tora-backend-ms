@@ -1,20 +1,21 @@
 package com.tora.backend.common;
 
 import org.apache.tomcat.util.codec.binary.Base64;
+import org.slf4j.Logger;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.List;
+import java.util.Collection;
 import java.util.Map;
 
 /**
  * Created by SEGEVM on 7/17/2019.
  */
 public class CommonMethods {
-    private final static String EMPTY_STRING="";
+    public final static String EMPTY_STRING="";
     public static boolean isEmpty(String string) {
         if (null==string || string.trim().length()==0) {
             return true;
@@ -22,8 +23,8 @@ public class CommonMethods {
         return false;
     }
 
-    public static boolean isEmpty(List list) {
-        if (list!=null && list.size()>0) {
+    public static boolean isEmpty(Collection collection) {
+        if (collection!=null && collection.size()>0) {
             return false;
         }
         return true;
@@ -64,4 +65,11 @@ public class CommonMethods {
         return new String(Base64.encodeBase64(bytes));
     }
 
+    public static void logProgress(Logger logger, int step, int jump, int numOfSteps) {
+        if (step % jump ==0 || step>=numOfSteps-1) {
+            String msg="%d of %d have done.";
+            logger.info(String.format(msg,step,numOfSteps));
+        }
+
+    }
 }

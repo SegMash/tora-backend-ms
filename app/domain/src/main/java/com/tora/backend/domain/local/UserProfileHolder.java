@@ -170,6 +170,16 @@ public class UserProfileHolder {
         userProfile.setDoClassify(doClassify);
         userThreadLocal.set(userProfile);
     }
+
+    public void setMinCorrectChance(float minCorrectChance) {
+        UserProfile userProfile = userThreadLocal.get();
+        if (userProfile == null) {
+            userProfile = new UserProfile();
+        }
+        userProfile.setMinCorrectChance(minCorrectChance);
+        userThreadLocal.set(userProfile);
+    }
+
     public UserProfile getUserProfile() {
         return userThreadLocal.get();
     }

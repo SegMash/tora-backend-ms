@@ -1,0 +1,78 @@
+global:
+  namespace: tora
+  namePrefix: tora-
+  postgresFilesLocation: /dockerdata-nfs/tora
+  tora:
+    createNamespace: true
+    pullPolicy: Always
+    repository:
+      tora: master:5000
+    services:
+      rabbitMQ:
+        name: "tora-rabbitmq"
+        port: 5672
+        serverVirtualHost: /
+
+pullPolicy: true
+
+tora-backend-ms:
+  enabled: true
+tora-rabbitmq:
+  enabled: true
+tora-postgres:
+  enabled: true
+
+tora-backend-ms:
+  app:
+    services:
+      rabbitmq:
+        name: '{{tpl .Values.global.tora.services.rabbitMQ.name .}}'
+        port: '{{.Values.global.tora.services.rabbitMQ.port}}'
+        virtualHost: '{{.Values.global.tora.services.rabbitMQ.serverVirtualHost}}'
+      
+tora-rabbitmq:
+  namespace: "{{.Values.global.namespace}}"
+  namePrefix: "{{.Values.global.tora.namePrefix}}"
+  nameSuffix: '{{tpl .Values.global.ca.job.nameSuffix .}}'
+  pullPolicy: "{{.Values.global.tora.pullPolicy}}"
+  repository:
+    tora: "{{tpl .Values.global.tora.repository.tora .}}"
+    toraCred:
+      u: "{{tpl .Values.global.tora.repository.toraCred.u .}}"
+      p: "{{tpl .Values.global.tora.repository.toraCred.p .}}"
+      m: "{{tpl .Values.global.tora.repository.toraCred.m .}}"
+  image:
+    readiness: "{{.Values.global.tora.image.readiness}}"
+  developmentMode: '{{.Values.global.tora.developmentMode}}'
+  deployment:
+    secrets:
+      cacert: "{{tpl .Values.global.ca.secrets.cacert .}}"
+      catruststore: "{{tpl .Values.global.ca.secrets.commontruststore .}}"
+      caauth: '{{tpl .Values.global.ca.secrets.caauth .}}'
+  initSecret:
+    restartPolicy: '{{tpl .Values.global.tora.initSecret.restartPolicy .}}'
+    image: '{{tpl .Values.global.tora.initSecret.image .}}'
+  nodePorts:
+    useFixed: '{{.Values.global.tora.nodePorts.useFixed}}'
+    rabbitmq:
+      amqp: '{{.Values.global.tora.nodePorts.rabbitmq.amqp}}'
+      epmd: '{{.Values.global.tora.nodePorts.rabbitmq.epmd}}'
+  ca:
+    job:
+      restartPolicy: '{{.Values.global.ca.job.restartPolicy}}'
+    image:
+      initCaKey: '{{tpl .Values.global.ca.image.initCaKey .}}'
+    endpoint:
+      host: '{{tpl .Values.global.ca.endpoint.host .}}'
+  rba:
+    enabled: "{{.Values.global.tora.rba.enabled}}"
+  truststore:
+    storePath: '{{.Values.global.tora.truststore.storePath}}'
+  app:
+    services:
+      rabbitMQ:
+        name: '{{tpl .Values.global.tora.services.rabbitMQ.name .}}'
+        port: '{{.Values.global.tora.services.rabbitMQ.port}}'
+        serverVirtualHost: '{{.Values.global.tora.services.rabbitMQ.serverVirtualHost}}'
+        secret: '{{tpl .Values.global.tora.services.rabbitMQ.secret .}}'
+

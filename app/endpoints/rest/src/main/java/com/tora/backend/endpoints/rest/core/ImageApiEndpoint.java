@@ -15,9 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.Valid;
@@ -47,7 +45,7 @@ public class ImageApiEndpoint implements ImagesApi {
     }
 
     @Override
-    public ResponseEntity<String> uploadPageImage(@ApiParam(value = "", required=true, allowableValues="ASHKENAZ, SFARAD, TEMAN, MEGILA_TEMAN") @RequestParam(value="nosach", required=true)  String nosach, @ApiParam(value = "Page Serial Number (1...)", required=true) @RequestParam(value="psn", required=true)  Integer psn, @ApiParam(value = "", defaultValue="false") @RequestParam(value="debug", required=false)  Boolean debug, @ApiParam(value = "", defaultValue="false") @RequestParam(value="classify", required=false)  Boolean classify, @ApiParam(value = "", defaultValue="false") @RequestParam(value="removeTags", required=false)  Boolean removeTags, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageWidth", required=false)  Integer imageWidth, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageHeight", required=false)  Integer imageHeight, @ApiParam(value = "Black-White Threshold of grayscale image") @RequestParam(value="threshold", required=false)  Integer threshold, @ApiParam(value = "Width Of Tag On a Letter") @RequestParam(value="tagWidth", required=false)  Integer tagWidth, @ApiParam(value = "common area factor between 2 parts of lettter") @RequestParam(value="commonFactor", required=false)  Float commonFactor, @ApiParam(value = "Max Size of Dirty In Pixels. default 100. (600 DPI)") @RequestParam(value="dirtySize", required=false)  Integer dirtySize, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile image, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile zip) {
+    public ResponseEntity<String> uploadPageImage(@ApiParam(value = "", required=true, allowableValues="ASHKENAZ, SFARAD, TEMAN, MEGILA_TEMAN") @RequestParam(value="nosach", required=true)  String nosach, @ApiParam(value = "Page Serial Number (1...)", required=true) @RequestParam(value="psn", required=true)  Integer psn, @ApiParam(value = "", defaultValue="false") @RequestParam(value="debug", required=false)  Boolean debug, @ApiParam(value = "", defaultValue="false") @RequestParam(value="classify", required=false)  Boolean classify, @ApiParam(value = "", defaultValue="false") @RequestParam(value="removeTags", required=false)  Boolean removeTags, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageWidth", required=false)  Integer imageWidth, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageHeight", required=false)  Integer imageHeight, @ApiParam(value = "Black-White Threshold of grayscale image") @RequestParam(value="threshold", required=false)  Integer threshold, @ApiParam(value = "Width Of Tag On a Letter") @RequestParam(value="tagWidth", required=false)  Integer tagWidth, @ApiParam(value = "common area factor between 2 parts of lettter") @RequestParam(value="commonFactor", required=false)  Float commonFactor, @ApiParam(value = "min value for correct chance. default 0.1 (10%)") @RequestParam(value="minCorrectChance", required=false)  Float minCorrectChance, @ApiParam(value = "Max Size of Dirty In Pixels. default 100. (600 DPI)") @RequestParam(value="dirtySize", required=false)  Integer dirtySize, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile image, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile zip) {
         if (classify==null) {
             classify=Boolean.FALSE;
         } else {
@@ -79,6 +77,9 @@ public class ImageApiEndpoint implements ImagesApi {
         }
         if (commonFactor!=null) {
             userProfileHolder.setCommonFactor(commonFactor);
+        }
+        if (minCorrectChance!=null) {
+            userProfileHolder.setMinCorrectChance(minCorrectChance);
         }
         if (dirtySize!=null) {
             userProfileHolder.setDirtySize(dirtySize);

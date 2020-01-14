@@ -31,13 +31,14 @@ public class TrainListener {
         logger.info("Accept trainProcessingRequest: " + trainRequest.toString());
         try {
             toraService.trainPages(trainRequest);
-        } catch (RuntimeException e) {
+        } catch (Throwable e) {
             toraService.updateTrainStatus(new TrainResults(
                     null,
                     null,
                     TrainStatusEnum.TRAIN_FAILED,0,
                     null));
-            throw e;
+            logger.error(e.getMessage(),e);
+            return;
         }
     }
 }

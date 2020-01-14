@@ -35,17 +35,37 @@ public class SecurityFilter extends GenericFilterBean {
         if (transactionId.isPresent()) {
             securityManager.setTransactionId(transactionId.get());
         } else {
-            securityManager.setTransactionId(UUID.randomUUID().toString());
+            transactionId = Optional.ofNullable(httpRequest.getHeader(SecurityConstants.HEADER_X_TRANSACTION_ID_LOWER));
+            if (transactionId.isPresent()) {
+                securityManager.setTransactionId(transactionId.get());
+            } else {
+                securityManager.setTransactionId(UUID.randomUUID().toString());
+            }
         }
+        HttpServletRequest req = (HttpServletRequest) request;
+        HttpServletResponse res = (HttpServletResponse) response;
+        res.setHeader("Access-Control-Allow-Origin", req.getHeader("Origin"));
+        res.setHeader("Access-Control-Allow-Credentials", "true");
+        res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE");
+        res.setHeader("Access-Control-Max-Age", "3600");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, X-Requested-With, remember-me, X-User, X-TransactionID");
 
         Optional<String> user = Optional.ofNullable(httpRequest.getHeader(SecurityConstants.HEADER_X_USER));
         if (user.isPresent()) {
             securityManager.setUserName(user.get());
             chain.doFilter(request, response);
         } else {
-            httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            httpResponse.setContentType("application/json");
-            httpResponse.getWriter().append("{\"message\" : \"HTTP header '"+SecurityConstants.HEADER_X_USER+"' is missing\"}");
+            user = Optional.ofNullable(httpRequest.getHeader(SecurityConstants.HEADER_X_USER_LOWER));
+            if (user.isPresent()) {
+                securityManager.setUserName(user.get());
+                chain.doFilter(request, response);
+            } else {
+                /*httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                httpResponse.setContentType("application/json");
+                httpResponse.getWriter().append("{\"message\" : \"HTTP header '" + SecurityConstants.HEADER_X_USER + "' is missing\"}");*/
+                securityManager.setUserName("default");
+                chain.doFilter(request, response);
+            }
         }
     }
 }

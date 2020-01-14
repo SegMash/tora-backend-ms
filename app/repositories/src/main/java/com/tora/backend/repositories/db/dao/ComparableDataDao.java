@@ -23,6 +23,8 @@ import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.util.*;
 
+import static com.tora.backend.common.CommonMethods.EMPTY_STRING;
+
 /**
  * Created by SEGEVM on 12/13/2019.
  */
@@ -32,7 +34,7 @@ public class ComparableDataDao {
     private final SecurityManagerInt securityManager;
 
     private final static String SET_DELIMITER=",";
-    private final static String ENTRY_DELIMITER="|";
+    private final static String ENTRY_DELIMITER="#";
 
     @Autowired
     public ComparableDataDao(final ConnectionFactory connectionFactory,final SecurityManagerInt securityManager) {
@@ -80,7 +82,7 @@ public class ComparableDataDao {
                 String letterIndicationGroupRef=UUID.randomUUID().toString();
                 pst.setString(15, letterIndicationGroupRef);
                 for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
-                    insertLetterIndication(letterIndicationGroupRef,letterIndication);
+                    insertLetterIndication(comparableImageData.getPsn(),letterIndicationGroupRef,letterIndication);
                 }
             } else {
                 pst.setString(15,CommonMethods.getEmptyString());
@@ -93,30 +95,31 @@ public class ComparableDataDao {
         }
     }
 
-    private void insertLetterIndication(String letterIndicationGroupRef, LetterIndication letterIndication) {
+    private void insertLetterIndication(int psn, String letterIndicationGroupRef, LetterIndication letterIndication) {
         try {
-            String sql = "Insert INTO letter_indication (uuid,xuserid,reasonenum,letterlist,startx,endx,starty,endy,commonpercent,mindistanceofletters,hidebydefault,letterindicationgroupref,comparabledatagroupref) values(?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            String sql = "Insert INTO letter_indication (uuid,xuserid,psn,reasonenum,letterlist,startx,endx,starty,endy,commonpercent,mindistanceofletters,hidebydefault,letterindicationgroupref,comparabledatagroupref) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1, letterIndication.getUuid());
             pst.setString(2, getXUserUID());
-            pst.setString(3, letterIndication.getReasonEnum().name());
-            pst.setString(4,getListAsString(letterIndication.getLetters()));
-            pst.setInt(5,letterIndication.getStartX());
-            pst.setInt(6,letterIndication.getEndX());
-            pst.setInt(7,letterIndication.getStartY());
-            pst.setInt(8,letterIndication.getEndY());
-            pst.setFloat(9,letterIndication.getCommonPercent());
-            pst.setInt(10,letterIndication.getMinDistanceOfLetters());
-            pst.setBoolean(11,letterIndication.isHideByDefault());
-            pst.setString(12,letterIndicationGroupRef);
+            pst.setInt(3, psn);
+            pst.setString(4, letterIndication.getReasonEnum().name());
+            pst.setString(5,getListAsString(letterIndication.getLetters()));
+            pst.setInt(6,letterIndication.getStartX());
+            pst.setInt(7,letterIndication.getEndX());
+            pst.setInt(8,letterIndication.getStartY());
+            pst.setInt(9,letterIndication.getEndY());
+            pst.setFloat(10,letterIndication.getCommonPercent());
+            pst.setInt(11,letterIndication.getMinDistanceOfLetters());
+            pst.setBoolean(12,letterIndication.isHideByDefault());
+            pst.setString(13,letterIndicationGroupRef);
             if (!CommonMethods.isEmpty(letterIndication.getComparableImageDataList())) {
                 String comparableDataGroupref=UUID.randomUUID().toString();
-                pst.setString(13,comparableDataGroupref);
+                pst.setString(14,comparableDataGroupref);
                 for (ComparableImageData comparableImageData : letterIndication.getComparableImageDataList()) {
                     insertComparableData(comparableDataGroupref,comparableImageData);
                 }
             } else {
-                pst.setString(13,CommonMethods.getEmptyString());
+                pst.setString(14,CommonMethods.getEmptyString());
             }
             pst.executeUpdate();
         } catch (SQLException e) {
@@ -124,10 +127,14 @@ public class ComparableDataDao {
         }
     }
 
-    public List<ComparableImageData> getComparableImageDataList(int psn, String comparableDataGroupRef) {
+    public List<ComparableImageData> getComparableImageDataList(int psn, String comparableDataGroupRef,Set<ToraCharacterType> filterLetters ) {
         List<ComparableImageData> comparableImageDataList=new ArrayList();
         try {
             String sql = "Select * from comparable_data where xuserid=? and psn=? and comparableDataGroupRef=?";
+            //sql=String.format(sql,psn);
+            if (!CommonMethods.isEmpty(filterLetters)) {
+                sql=String.format("%s and charType in (%s)",sql,convertSetToString(convertSetOfCharToSetOfInteger(filterLetters)));
+            }
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1, getXUserUID());
             pst.setInt(2, psn);
@@ -149,7 +156,7 @@ public class ComparableDataDao {
                 comparableImageData.setPsn(psn);
                 comparableImageData.setLineNum(rs.getInt("lineNum"));
                 String letterIndicationGroupRef=rs.getString("letterIndicationsRef");
-                if (!CommonMethods.getEmptyString().equals("letterIndicationRef")) {
+                if (!CommonMethods.getEmptyString().equals("letterIndicationRef") && CommonMethods.isEmpty(filterLetters)) { //לא רלוונטי להחזיר אינדיקציות כששולפים אותיות ספציפיות
                     comparableImageData.setLetterIndications(this.getLetterIndicationList(psn, letterIndicationGroupRef));
                 }
                 comparableImageData.setImageBytes(rs.getBytes("imageBytes"));
@@ -166,7 +173,8 @@ public class ComparableDataDao {
     private List<LetterIndication> getLetterIndicationList(int psn, String letterIndicationGroupRef) {
         List<LetterIndication> letterIndicationList=new ArrayList();
         try {
-            String sql = "Select * from letter_indication where xuserid=? and letterindicationgroupref=?";
+            String sql = "Select * from letter_indication_%d where xuserid=? and letterindicationgroupref=?";
+            sql=String.format(sql,psn);
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1, getXUserUID());
             pst.setString(2, letterIndicationGroupRef);
@@ -185,7 +193,7 @@ public class ComparableDataDao {
                 letterIndication.setHideByDefault(rs.getBoolean("hidebydefault"));
                 String comparableDataGroupRef=rs.getString("comparabledatagroupref");
                 if (!CommonMethods.getEmptyString().equals(comparableDataGroupRef)) {
-                    letterIndication.setComparableImageDataList(this.getComparableImageDataList(psn,comparableDataGroupRef));
+                    letterIndication.setComparableImageDataList(this.getComparableImageDataList(psn,comparableDataGroupRef,null));
                 }
                 letterIndicationList.add(letterIndication);
             }
@@ -212,51 +220,53 @@ public class ComparableDataDao {
             throw new RuntimeException(e);
         }
     }
-    public void insertNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, NeuralNetwork nn) {
+    public void insertNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, NeuralNetwork nn, Set<ToraCharacterType> filterLetters) {
         try {
-            String sql = "Insert INTO neural_network (uuid,xuserid,nnType,nnBytes) values(?,?,?,?)";
+            String sql = "Insert INTO neural_network (uuid,xuserid,nnType,nnBytes,filterLetters) values(?,?,?,?,?)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1, UUID.randomUUID().toString());
             pst.setString(2, getXUserUID());
             pst.setString(3, neuralNetworkEnum.name());
             byte[] data = SerializationUtils.serialize(nn);
             pst.setBytes(4,data);
+            pst.setString(5,convertSetToString(filterLetters));
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public void deleteNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum) {
+    public void deleteNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, Set<ToraCharacterType> filterLetters) {
         try {
-            String sql = "delete from neural_network where xuserid=? and nnType=?";
+            String sql = "delete from neural_network where xuserid=? and nnType=? and filterLetters=?";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
             pst.setString(2,neuralNetworkEnum.name());
+            pst.setString(3,convertSetToString(filterLetters));
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public NeuralNetwork getNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum) {
+    public Map<String,NeuralNetwork> getNeuralNetworks(NeuralNetworkEnum neuralNetworkEnum) {
         try {
-            String sql="Select nnBytes from neural_network where xuserid=? and nnType=?";
+            String sql="Select nnBytes,filterLetters from neural_network where xuserid=? and nnType=?";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
             pst.setString(2,neuralNetworkEnum.name());
             ResultSet rs = pst.executeQuery();
-            if (rs.next()) {
+            Map<String,NeuralNetwork> neuralNetworkMap=new HashMap<>();
+            while (rs.next()) {
                 byte[] data=rs.getBytes("nnBytes");
-                NeuralNetwork nn= (NeuralNetwork) SerializationUtils.deserialize(data);
-                return nn;
-            } else {
-                throw new RuntimeException("No Neural Network found!"); //TODO - throw applicative exception
+                String toraCharacterTypes=rs.getString("filterLetters");
+                NeuralNetwork nn=(NeuralNetwork) SerializationUtils.deserialize(data);
+                neuralNetworkMap.put(toraCharacterTypes,nn);
             }
+            return neuralNetworkMap;
         }catch (SQLException e) {
             throw new RuntimeException(e);
         }
-
     }
 
     private void insertLetterResponse(LetterResponse letterResponse) {
@@ -314,17 +324,20 @@ public class ComparableDataDao {
     }
 
     public void insertTrainResult(TrainResults trainResults) {
+
         try {
             String sql = "Insert INTO train_result " +
-                    "(xUserId,goodPages,badPages,trainStatusEnum,crossValidationResult,countLettersMap) " +
-                    "VALUES (?,?,?,?,?,?)";
+                    "(xUserId,transactionId,goodPages,badPages,trainStatusEnum,crossValidationResult,countLettersMap,updateTime) " +
+                    "VALUES (?,?,?,?,?,?,?,?)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
-            pst.setString(2,convertSetIntegerToString(trainResults.getGoodPages()));
-            pst.setString(3,convertSetIntegerToString(trainResults.getBadPages()));
-            pst.setString(4,trainResults.getTrainStatusEnum().name());
-            pst.setDouble(5,trainResults.getCrossValidationResult());
-            pst.setString(6,convertMapToString(trainResults.getCountLettersMap()));
+            pst.setString(2,getTransactionId());
+            pst.setString(3,convertSetToString(trainResults.getGoodPages()));
+            pst.setString(4,convertSetToString(trainResults.getBadPages()));
+            pst.setString(5,trainResults.getTrainStatusEnum().name());
+            pst.setDouble(6,trainResults.getCrossValidationResult());
+            pst.setString(7,convertMapToString(trainResults.getCountLettersMap()));
+            pst.setTimestamp(8,Timestamp.from(OffsetDateTime.now().toInstant()));
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -348,14 +361,13 @@ public class ComparableDataDao {
     public List<StatusUpdateRequest> getStatusUpdateRequests() {
         List<StatusUpdateRequest> statusUpdateRequests=new ArrayList<>();
         try {
-            String sql = "Select * from upload_status where xuserid=? and transactionId=? and updatetime in (select max(updatetime) from upload_status where xuserid=? and transactionId=?)";
+            //String sql = "Select * from upload_status where xuserid=? and transactionId=? and updatetime in (select max(updatetime) from upload_status where xuserid=? and transactionId=?)";
+            String sql = "select * from upload_status where (psn,updateTime) in (select psn,max(updateTime) from upload_status where xuserid=? and transactionId=? GROUP BY psn)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1, getXUserUID());
             pst.setString(2, getTransactionId());
-            pst.setString(3, getXUserUID());
-            pst.setString(4, getTransactionId());
             ResultSet rs = pst.executeQuery();
-            if (rs.next()) {
+            while (rs.next()) {
                 StatusUpdateRequest statusUpdateRequest=new StatusUpdateRequest(
                         NosachType.valueOf(rs.getString("nosachType")),
                         rs.getInt("psn"),
@@ -376,13 +388,14 @@ public class ComparableDataDao {
     public TrainResults getTrainResult() {
         TrainResults trainResults=new TrainResults();
         try {
-            String sql = "Select * from train_result where xuserid=?";
+            String sql = "select * from train_result where (updateTime) in (select max(updateTime) from train_result where xuserid=? and transactionId=?)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
+            pst.setString(2,getTransactionId());
             ResultSet rs = pst.executeQuery();
             if (rs.next()) {
-                trainResults.setGoodPages(convertStringToSetOfInteger(rs.getString("goodPages")));
-                trainResults.setBadPages(convertStringToSetOfInteger(rs.getString("badPages")));
+                trainResults.setGoodPages(convertStringToSetOfTypeX(rs.getString("goodPages"),Integer.class));
+                trainResults.setBadPages(convertStringToSetOfTypeX(rs.getString("badPages"),Integer.class));
                 trainResults.setTrainStatusEnum(TrainStatusEnum.valueOf(rs.getString("trainStatusEnum")));
                 trainResults.setCrossValidationResult(rs.getDouble("crossValidationResult"));
                 trainResults.setCountLettersMap(convertStringToMap(rs.getString("countLettersMap")));
@@ -521,9 +534,12 @@ public class ComparableDataDao {
         }
     }
 
-    private String convertSetIntegerToString(Set<Integer> set) {
+    private <T> String convertSetToString(Set<T> set) {
+        if (CommonMethods.isEmpty(set)) {
+            return EMPTY_STRING;
+        }
         StringBuilder sb=new StringBuilder();
-        for (Integer i : set) {
+        for (T i : set) {
             sb.append(i).append(SET_DELIMITER);
         }
         String ret=sb.toString();
@@ -533,7 +549,18 @@ public class ComparableDataDao {
         return ret;
     }
 
+    private Set<Integer> convertSetOfCharToSetOfInteger(Set<ToraCharacterType> toraCharacterTypeSet) {
+        Set<Integer> integerSet=new HashSet<>();
+        for (ToraCharacterType toraCharacterType : toraCharacterTypeSet) {
+            integerSet.add(toraCharacterType.getLetterIndex());
+        }
+        return integerSet;
+    }
+
     private String convertMapToString(Map<ToraCharacterType, Integer> map) {
+        if (CommonMethods.isEmpty(map)) {
+            return EMPTY_STRING;
+        }
         StringBuilder sb=new StringBuilder();
         for (Map.Entry<ToraCharacterType,Integer> entry : map.entrySet()) {
             sb.append(entry.getKey().getLetterIndex()).append(ENTRY_DELIMITER).append(entry.getValue()).append(SET_DELIMITER);
@@ -545,12 +572,27 @@ public class ComparableDataDao {
         return ret;
     }
 
-    private Set<Integer> convertStringToSetOfInteger(String setString) {
-        Set<Integer> set=new HashSet(Arrays.asList(setString.split(SET_DELIMITER)));
+    private <T> Set<T> convertStringToSetOfTypeX(String setString, Class<T> type) {
+        if (CommonMethods.isEmpty(setString)) {
+            return null;
+        }
+        Set<T> set=new HashSet<>();
+
+        for (String s : setString.split(SET_DELIMITER)) {
+            if (type.equals(Integer.class)) {
+                set.add((T)Integer.valueOf(s));
+            } else {
+                set.add((T)ToraCharacterType.valueOf(s));
+            }
+
+        }
         return set;
     }
 
     private Map<ToraCharacterType, Integer> convertStringToMap(String mapString) {
+        if (CommonMethods.isEmpty(mapString)) {
+            return null;
+        }
         Map<ToraCharacterType,Integer> map=new LinkedHashMap<>();
         for (String entryStr : mapString.split(SET_DELIMITER)) {
             String key=entryStr.split(ENTRY_DELIMITER)[0];
@@ -559,4 +601,6 @@ public class ComparableDataDao {
         }
         return map;
     }
+
+
 }

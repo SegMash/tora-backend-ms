@@ -1,0 +1,14 @@
+env:
+  app:
+    db:
+      type: sql
+  services:
+    rabbitmq:
+      name: {{ tpl .Values.app.services.rabbitmq.name . | required "A valid RabbitMQ service name is required"}}
+      port: {{ tpl .Values.app.services.rabbitmq.port . | required "A valid RabbitMQ port number is required" }}
+      virtual-host: {{ tpl .Values.app.services.rabbitmq.virtualHost . | required "A valid RabbitMQ virtual host name is required" }}
+    postgres:
+      name: tora-postgres
+      port: 5432
+      user: postgres
+      pass: admin

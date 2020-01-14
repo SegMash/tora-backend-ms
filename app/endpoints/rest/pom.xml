@@ -120,9 +120,9 @@
                                         <include>**/invoker/*</include>
                                         <include>*.*</include>
                                         <include>io/**</include>
-                                        <include>src/**</include>
+                                        <!--<include>src/**</include>-->
                                         <include>.swagger-codegen/**</include>
-                                        <include>**/ApiOriginFilter.java</include>
+                                        <!--<include>**/ApiOriginFilter.java</include>-->
                                         <include>**/ApiException.java</include>
                                         <include>**/ApiResponseMessage.java</include>
                                         <include>**/NotFoundException.java</include>

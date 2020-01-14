@@ -1,0 +1,162 @@
+{{- if not .Values.externalRabbitmqAddress}}
+apiVersion: apps/v1beta1
+kind: StatefulSet
+metadata:
+  name: {{tpl .Values.namePrefix .}}rabbitmq
+  namespace: "{{tpl .Values.namespace .}}"
+  labels:
+    app: {{tpl .Values.namePrefix .}}rabbitmq
+    chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  serviceName: {{tpl .Values.app.services.rabbitMQ.name .}}
+  replicas: {{ .Values.replicaCount }}
+  updateStrategy:
+    type: {{.Values.strategy.type}}
+{{- if eq .Values.strategy.type "RollingUpdate"}}
+    rollingUpdate:
+      maxSurge: {{.Values.strategy.rollingUpdate.maxSurge}}
+      maxUnavailable: {{.Values.strategy.rollingUpdate.maxUnavailable}}
+{{- end}}
+  template:
+    metadata:
+      labels:
+        app: {{tpl .Values.namePrefix .}}rabbitmq
+        release: {{ .Release.Name }}
+      annotations:
+    spec:
+      terminationGracePeriodSeconds: 10
+      serviceAccountName: {{ if .Values.rbac.create }}{{tpl .Values.namePrefix .}}rabbitmq{{ else }}"{{ .Values.rbac.serviceAccountName }}"{{ end }}
+      containers:
+        - name: rabbitmq
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          lifecycle:
+            postStart:
+              exec:
+                command: ["/bin/sh", "-c", "/tmp/scripts/init.sh > /tmp/init.log 2>&1 &"]
+          command: ["/bin/sh", "-c", "cp -Lrf /tmp/etc/rabbitmq/* /etc/rabbitmq/; docker-entrypoint.sh rabbitmq-server"]
+          ports:
+            - name: epmd
+              protocol: TCP
+              containerPort: 4369
+            - name: amqp
+              protocol: TCP
+              containerPort: 5672
+            - name: http
+              protocol: TCP
+              containerPort: 15672
+          livenessProbe:
+            exec:
+              command:
+                - rabbitmqctl
+                - status
+            initialDelaySeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command:
+                - cat
+                - /tmp/ready
+            initialDelaySeconds: 10
+            timeoutSeconds: 5
+          env:
+            - name: MY_POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: RABBITMQ_USE_LONGNAME
+              value: "true"
+            - name: RABBITMQ_NODENAME
+              value: "rabbit@$(MY_POD_IP)"
+            - name: K8S_SERVICE_NAME
+              value: {{tpl .Values.namePrefix .}}rabbitmq
+            {{- if .Values.rabbitmqHipeCompile }}
+            - name: RABBITMQ_HIPE_COMPILE
+              value: {{ .Values.rabbitmqHipeCompile | quote }}
+            {{- end }}
+#            - name: RABBITMQ_DEFAULT_USER
+#              value: {{ .Values.rabbitmqUsername | quote }}
+            - name: RABBITMQ_DEFAULT_VHOST
+              value: {{ .Values.rabbitmqVhost | quote }}
+          resources:
+{{ toYaml .Values.resources | indent 12 }}
+          volumeMounts:
+            - name: localtime
+              mountPath: /etc/localtime
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/rabbitmq/
+            - name: config
+              mountPath: /tmp/etc/rabbitmq/
+            - name: scripts
+              mountPath: /tmp/scripts/
+  {{- if .Values.nodeSelector }}
+      nodeSelector:
+{{ toYaml .Values.nodeSelector | indent 8 }}
+      {{- end }}
+      {{- if .Values.tolerations }}
+      tolerations:
+{{ toYaml .Values.tolerations | indent 8 }}
+      {{- end }}
+      {{- if eq .Values.podAntiAffinity "hard" }}
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: "kubernetes.io/hostname"
+              labelSelector:
+                matchLabels:
+                  app: {{tpl .Values.namePrefix .}}{{ template "rabbitmq-ha.name" . }}
+                  release: {{ .Release.Name }}
+      {{- else if eq .Values.podAntiAffinity "soft" }}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 1
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: {{tpl .Values.namePrefix .}}{{ template "rabbitmq-ha.name" . }}
+                    release: {{ .Release.Name }}
+      {{- end }}
+      volumes:
+        - name: localtime
+          hostPath:
+            path: /etc/localtime
+        - name: config
+          configMap:
+            name: {{tpl .Values.namePrefix .}}rabbitmq-config
+        - name: scripts
+          configMap:
+            name: {{tpl .Values.namePrefix .}}rabbitmq-scripts
+            defaultMode: 0755
+{{- if .Values.persistentVolume.enabled }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        annotations:
+        {{- range $key, $value := .Values.persistentVolume.annotations }}
+          {{ $key }}: {{ $value }}
+        {{- end }}
+      spec:
+        accessModes:
+        {{- range .Values.persistentVolume.accessModes }}
+          - {{ . | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.persistentVolume.size | quote }}
+      {{- if .Values.persistentVolume.storageClass }}
+      {{- if (eq "-" .Values.persistentVolume.storageClass) }}
+        storageClassName: ""
+      {{- else }}
+        storageClassName: "{{ .Values.persistentVolume.storageClass }}"
+      {{- end }}
+      {{- end }}
+{{- else }}
+        - name: data
+          emptyDir: {}
+{{- end }}
+{{- end}}

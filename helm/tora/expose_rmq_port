@@ -1,0 +1,2 @@
+#!/bin/bash
+kubectl -n tora expose service tora-rabbitmq --name=tora-rabbitmq-manager --type=NodePort --port=15672 -o=jsonpath='{"\n\t"}NodePort: {.spec.ports[*].nodePort}{"\n\n"}' 

@@ -1,0 +1,2267 @@
+{
+  "inProcessPages": 0,
+  "doneProcessPages": 159,
+  "failedProcessPages": 67,
+  "uploads": [
+    {
+      "psn": 1,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1331,
+      "numOfFetchLetters": 1331,
+      "threshold": 60
+    },
+    {
+      "psn": 10,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1336,
+      "numOfFetchLetters": 1336,
+      "threshold": 60
+    },
+    {
+      "psn": 100,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1280,
+      "numOfFetchLetters": 1280,
+      "threshold": 60
+    },
+    {
+      "psn": 101,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1260,
+      "numOfFetchLetters": 1260,
+      "threshold": 60
+    },
+    {
+      "psn": 102,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1272,
+      "numOfFetchLetters": 1272,
+      "threshold": 60
+    },
+    {
+      "psn": 103,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1304,
+      "numOfFetchLetters": 1305,
+      "threshold": 60
+    },
+    {
+      "psn": 104,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1228,
+      "numOfFetchLetters": 1228,
+      "threshold": 60
+    },
+    {
+      "psn": 105,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1142,
+      "numOfFetchLetters": 1142,
+      "threshold": 60
+    },
+    {
+      "psn": 106,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1302,
+      "numOfFetchLetters": 1302,
+      "threshold": 60
+    },
+    {
+      "psn": 107,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1239,
+      "numOfFetchLetters": 1240,
+      "threshold": 60
+    },
+    {
+      "psn": 108,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1301,
+      "numOfFetchLetters": 1301,
+      "threshold": 60
+    },
+    {
+      "psn": 109,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1281,
+      "numOfFetchLetters": 1281,
+      "threshold": 60
+    },
+    {
+      "psn": 11,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1325,
+      "numOfFetchLetters": 1325,
+      "threshold": 60
+    },
+    {
+      "psn": 110,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1272,
+      "numOfFetchLetters": 1272,
+      "threshold": 60
+    },
+    {
+      "psn": 111,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1273,
+      "numOfFetchLetters": 1273,
+      "threshold": 60
+    },
+    {
+      "psn": 112,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1356,
+      "numOfFetchLetters": 1354,
+      "threshold": 60
+    },
+    {
+      "psn": 113,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1362,
+      "numOfFetchLetters": 1362,
+      "threshold": 60
+    },
+    {
+      "psn": 114,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1369,
+      "numOfFetchLetters": 1369,
+      "threshold": 60
+    },
+    {
+      "psn": 115,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1387,
+      "numOfFetchLetters": 1387,
+      "threshold": 60
+    },
+    {
+      "psn": 116,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1323,
+      "numOfFetchLetters": 1323,
+      "threshold": 60
+    },
+    {
+      "psn": 117,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1280,
+      "numOfFetchLetters": 1280,
+      "threshold": 60
+    },
+    {
+      "psn": 118,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1267,
+      "numOfFetchLetters": 1267,
+      "threshold": 60
+    },
+    {
+      "psn": 119,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1339,
+      "numOfFetchLetters": 1339,
+      "threshold": 60
+    },
+    {
+      "psn": 12,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1367,
+      "numOfFetchLetters": 1367,
+      "threshold": 60
+    },
+    {
+      "psn": 120,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1304,
+      "numOfFetchLetters": 1304,
+      "threshold": 60
+    },
+    {
+      "psn": 121,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1306,
+      "numOfFetchLetters": 1306,
+      "threshold": 60
+    },
+    {
+      "psn": 122,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1373,
+      "numOfFetchLetters": 1373,
+      "threshold": 60
+    },
+    {
+      "psn": 123,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1325,
+      "numOfFetchLetters": 1325,
+      "threshold": 60
+    },
+    {
+      "psn": 124,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1311,
+      "numOfFetchLetters": 1311,
+      "threshold": 60
+    },
+    {
+      "psn": 125,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1315,
+      "numOfFetchLetters": 1315,
+      "threshold": 60
+    },
+    {
+      "psn": 126,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1284,
+      "numOfFetchLetters": 1283,
+      "threshold": 60
+    },
+    {
+      "psn": 127,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1237,
+      "numOfFetchLetters": 1237,
+      "threshold": 60
+    },
+    {
+      "psn": 128,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1345,
+      "numOfFetchLetters": 1345,
+      "threshold": 60
+    },
+    {
+      "psn": 129,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1313,
+      "numOfFetchLetters": 1313,
+      "threshold": 60
+    },
+    {
+      "psn": 13,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1346,
+      "numOfFetchLetters": 1346,
+      "threshold": 60
+    },
+    {
+      "psn": 130,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1284,
+      "numOfFetchLetters": 1283,
+      "threshold": 60
+    },
+    {
+      "psn": 131,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1401,
+      "numOfFetchLetters": 1401,
+      "threshold": 60
+    },
+    {
+      "psn": 132,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1282,
+      "numOfFetchLetters": 1282,
+      "threshold": 60
+    },
+    {
+      "psn": 133,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1320,
+      "numOfFetchLetters": 1320,
+      "threshold": 60
+    },
+    {
+      "psn": 134,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1318,
+      "numOfFetchLetters": 1318,
+      "threshold": 60
+    },
+    {
+      "psn": 135,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1355,
+      "numOfFetchLetters": 1354,
+      "threshold": 60
+    },
+    {
+      "psn": 136,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1374,
+      "numOfFetchLetters": 1373,
+      "threshold": 60
+    },
+    {
+      "psn": 137,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1382,
+      "numOfFetchLetters": 1382,
+      "threshold": 60
+    },
+    {
+      "psn": 138,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1379,
+      "numOfFetchLetters": 1379,
+      "threshold": 60
+    },
+    {
+      "psn": 139,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1231,
+      "numOfFetchLetters": 1231,
+      "threshold": 60
+    },
+    {
+      "psn": 14,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1379,
+      "numOfFetchLetters": 1379,
+      "threshold": 60
+    },
+    {
+      "psn": 140,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1289,
+      "numOfFetchLetters": 1287,
+      "threshold": 60
+    },
+    {
+      "psn": 141,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1296,
+      "numOfFetchLetters": 1293,
+      "threshold": 60
+    },
+    {
+      "psn": 142,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1299,
+      "numOfFetchLetters": 1299,
+      "threshold": 60
+    },
+    {
+      "psn": 143,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1372,
+      "numOfFetchLetters": 1372,
+      "threshold": 60
+    },
+    {
+      "psn": 144,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1365,
+      "numOfFetchLetters": 1366,
+      "threshold": 60
+    },
+    {
+      "psn": 145,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1350,
+      "numOfFetchLetters": 1348,
+      "threshold": 60
+    },
+    {
+      "psn": 146,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1291,
+      "numOfFetchLetters": 1290,
+      "threshold": 60
+    },
+    {
+      "psn": 147,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1328,
+      "numOfFetchLetters": 1328,
+      "threshold": 60
+    },
+    {
+      "psn": 148,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1402,
+      "numOfFetchLetters": 1401,
+      "threshold": 60
+    },
+    {
+      "psn": 149,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1281,
+      "numOfFetchLetters": 1281,
+      "threshold": 60
+    },
+    {
+      "psn": 15,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1420,
+      "numOfFetchLetters": 1420,
+      "threshold": 60
+    },
+    {
+      "psn": 150,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1277,
+      "numOfFetchLetters": 1277,
+      "threshold": 60
+    },
+    {
+      "psn": 151,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1305,
+      "numOfFetchLetters": 1305,
+      "threshold": 60
+    },
+    {
+      "psn": 152,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1391,
+      "numOfFetchLetters": 1391,
+      "threshold": 60
+    },
+    {
+      "psn": 153,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1361,
+      "numOfFetchLetters": 1361,
+      "threshold": 60
+    },
+    {
+      "psn": 154,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1365,
+      "numOfFetchLetters": 1365,
+      "threshold": 60
+    },
+    {
+      "psn": 155,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1357,
+      "numOfFetchLetters": 1359,
+      "threshold": 60
+    },
+    {
+      "psn": 156,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1348,
+      "numOfFetchLetters": 1349,
+      "threshold": 60
+    },
+    {
+      "psn": 157,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1346,
+      "numOfFetchLetters": 1346,
+      "threshold": 60
+    },
+    {
+      "psn": 158,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1438,
+      "numOfFetchLetters": 1438,
+      "threshold": 60
+    },
+    {
+      "psn": 159,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1429,
+      "numOfFetchLetters": 1428,
+      "threshold": 60
+    },
+    {
+      "psn": 16,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1367,
+      "numOfFetchLetters": 1367,
+      "threshold": 60
+    },
+    {
+      "psn": 160,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1330,
+      "numOfFetchLetters": 1330,
+      "threshold": 60
+    },
+    {
+      "psn": 161,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1312,
+      "numOfFetchLetters": 1311,
+      "threshold": 60
+    },
+    {
+      "psn": 162,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1316,
+      "numOfFetchLetters": 1316,
+      "threshold": 60
+    },
+    {
+      "psn": 163,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1286,
+      "numOfFetchLetters": 1286,
+      "threshold": 60
+    },
+    {
+      "psn": 164,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1320,
+      "numOfFetchLetters": 1321,
+      "threshold": 60
+    },
+    {
+      "psn": 165,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1346,
+      "numOfFetchLetters": 1346,
+      "threshold": 60
+    },
+    {
+      "psn": 166,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1375,
+      "numOfFetchLetters": 1375,
+      "threshold": 60
+    },
+    {
+      "psn": 167,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1314,
+      "numOfFetchLetters": 1314,
+      "threshold": 60
+    },
+    {
+      "psn": 168,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1365,
+      "numOfFetchLetters": 1366,
+      "threshold": 60
+    },
+    {
+      "psn": 169,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1472,
+      "numOfFetchLetters": 1472,
+      "threshold": 60
+    },
+    {
+      "psn": 17,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1478,
+      "numOfFetchLetters": 1478,
+      "threshold": 60
+    },
+    {
+      "psn": 170,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1437,
+      "numOfFetchLetters": 1437,
+      "threshold": 60
+    },
+    {
+      "psn": 171,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1448,
+      "numOfFetchLetters": 1448,
+      "threshold": 60
+    },
+    {
+      "psn": 172,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1330,
+      "numOfFetchLetters": 1330,
+      "threshold": 60
+    },
+    {
+      "psn": 173,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1343,
+      "numOfFetchLetters": 1344,
+      "threshold": 60
+    },
+    {
+      "psn": 174,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1309,
+      "numOfFetchLetters": 1309,
+      "threshold": 60
+    },
+    {
+      "psn": 175,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1384,
+      "numOfFetchLetters": 1384,
+      "threshold": 60
+    },
+    {
+      "psn": 176,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1333,
+      "numOfFetchLetters": 1332,
+      "threshold": 60
+    },
+    {
+      "psn": 177,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1339,
+      "numOfFetchLetters": 1339,
+      "threshold": 60
+    },
+    {
+      "psn": 178,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1264,
+      "numOfFetchLetters": 1263,
+      "threshold": 60
+    },
+    {
+      "psn": 179,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1361,
+      "numOfFetchLetters": 1362,
+      "threshold": 60
+    },
+    {
+      "psn": 18,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1405,
+      "numOfFetchLetters": 1405,
+      "threshold": 60
+    },
+    {
+      "psn": 180,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1385,
+      "numOfFetchLetters": 1385,
+      "threshold": 60
+    },
+    {
+      "psn": 181,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1356,
+      "numOfFetchLetters": 1355,
+      "threshold": 60
+    },
+    {
+      "psn": 182,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1431,
+      "numOfFetchLetters": 1430,
+      "threshold": 60
+    },
+    {
+      "psn": 183,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1419,
+      "numOfFetchLetters": 1418,
+      "threshold": 60
+    },
+    {
+      "psn": 184,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1402,
+      "numOfFetchLetters": 1402,
+      "threshold": 60
+    },
+    {
+      "psn": 185,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1388,
+      "numOfFetchLetters": 1388,
+      "threshold": 60
+    },
+    {
+      "psn": 186,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1274,
+      "numOfFetchLetters": 1274,
+      "threshold": 60
+    },
+    {
+      "psn": 187,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1400,
+      "numOfFetchLetters": 1401,
+      "threshold": 60
+    },
+    {
+      "psn": 188,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1429,
+      "numOfFetchLetters": 1429,
+      "threshold": 60
+    },
+    {
+      "psn": 189,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1338,
+      "numOfFetchLetters": 1337,
+      "threshold": 60
+    },
+    {
+      "psn": 19,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1333,
+      "numOfFetchLetters": 1332,
+      "threshold": 60
+    },
+    {
+      "psn": 190,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1445,
+      "numOfFetchLetters": 1445,
+      "threshold": 60
+    },
+    {
+      "psn": 191,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1380,
+      "numOfFetchLetters": 1380,
+      "threshold": 60
+    },
+    {
+      "psn": 192,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1424,
+      "numOfFetchLetters": 1424,
+      "threshold": 60
+    },
+    {
+      "psn": 193,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1419,
+      "numOfFetchLetters": 1419,
+      "threshold": 60
+    },
+    {
+      "psn": 194,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1358,
+      "numOfFetchLetters": 1358,
+      "threshold": 60
+    },
+    {
+      "psn": 195,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1354,
+      "numOfFetchLetters": 1354,
+      "threshold": 60
+    },
+    {
+      "psn": 196,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1508,
+      "numOfFetchLetters": 1508,
+      "threshold": 60
+    },
+    {
+      "psn": 197,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1457,
+      "numOfFetchLetters": 1457,
+      "threshold": 60
+    },
+    {
+      "psn": 198,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1414,
+      "numOfFetchLetters": 1414,
+      "threshold": 60
+    },
+    {
+      "psn": 199,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1403,
+      "numOfFetchLetters": 1403,
+      "threshold": 60
+    },
+    {
+      "psn": 2,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1339,
+      "numOfFetchLetters": 1338,
+      "threshold": 60
+    },
+    {
+      "psn": 20,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1316,
+      "numOfFetchLetters": 1316,
+      "threshold": 60
+    },
+    {
+      "psn": 200,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1351,
+      "numOfFetchLetters": 1350,
+      "threshold": 60
+    },
+    {
+      "psn": 201,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1271,
+      "numOfFetchLetters": 1271,
+      "threshold": 60
+    },
+    {
+      "psn": 202,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1386,
+      "numOfFetchLetters": 1386,
+      "threshold": 60
+    },
+    {
+      "psn": 203,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1366,
+      "numOfFetchLetters": 1366,
+      "threshold": 60
+    },
+    {
+      "psn": 204,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1295,
+      "numOfFetchLetters": 1295,
+      "threshold": 60
+    },
+    {
+      "psn": 205,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1339,
+      "numOfFetchLetters": 1339,
+      "threshold": 60
+    },
+    {
+      "psn": 206,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1349,
+      "numOfFetchLetters": 1349,
+      "threshold": 60
+    },
+    {
+      "psn": 207,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1252,
+      "numOfFetchLetters": 1252,
+      "threshold": 60
+    },
+    {
+      "psn": 208,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1322,
+      "numOfFetchLetters": 1322,
+      "threshold": 60
+    },
+    {
+      "psn": 209,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1389,
+      "numOfFetchLetters": 1388,
+      "threshold": 60
+    },
+    {
+      "psn": 21,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1304,
+      "numOfFetchLetters": 1304,
+      "threshold": 60
+    },
+    {
+      "psn": 210,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1427,
+      "numOfFetchLetters": 1427,
+      "threshold": 60
+    },
+    {
+      "psn": 211,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1255,
+      "numOfFetchLetters": 1255,
+      "threshold": 60
+    },
+    {
+      "psn": 212,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1158,
+      "numOfFetchLetters": 1157,
+      "threshold": 60
+    },
+    {
+      "psn": 213,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1231,
+      "numOfFetchLetters": 1231,
+      "threshold": 60
+    },
+    {
+      "psn": 214,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1310,
+      "numOfFetchLetters": 1310,
+      "threshold": 60
+    },
+    {
+      "psn": 215,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1311,
+      "numOfFetchLetters": 1311,
+      "threshold": 60
+    },
+    {
+      "psn": 216,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1428,
+      "numOfFetchLetters": 1428,
+      "threshold": 60
+    },
+    {
+      "psn": 217,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1268,
+      "numOfFetchLetters": 1268,
+      "threshold": 60
+    },
+    {
+      "psn": 218,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1387,
+      "numOfFetchLetters": 1387,
+      "threshold": 60
+    },
+    {
+      "psn": 219,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1434,
+      "numOfFetchLetters": 1433,
+      "threshold": 60
+    },
+    {
+      "psn": 22,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1314,
+      "numOfFetchLetters": 1314,
+      "threshold": 60
+    },
+    {
+      "psn": 220,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1353,
+      "numOfFetchLetters": 1352,
+      "threshold": 60
+    },
+    {
+      "psn": 221,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1421,
+      "numOfFetchLetters": 1421,
+      "threshold": 60
+    },
+    {
+      "psn": 222,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1400,
+      "numOfFetchLetters": 1400,
+      "threshold": 60
+    },
+    {
+      "psn": 223,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1369,
+      "numOfFetchLetters": 1369,
+      "threshold": 60
+    },
+    {
+      "psn": 224,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1367,
+      "numOfFetchLetters": 1367,
+      "threshold": 60
+    },
+    {
+      "psn": 225,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1560,
+      "numOfFetchLetters": 1560,
+      "threshold": 60
+    },
+    {
+      "psn": 226,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1564,
+      "numOfFetchLetters": 1564,
+      "threshold": 60
+    },
+    {
+      "psn": 23,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1374,
+      "numOfFetchLetters": 1373,
+      "threshold": 60
+    },
+    {
+      "psn": 24,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1422,
+      "numOfFetchLetters": 1420,
+      "threshold": 60
+    },
+    {
+      "psn": 25,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1275,
+      "numOfFetchLetters": 1275,
+      "threshold": 60
+    },
+    {
+      "psn": 26,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1369,
+      "numOfFetchLetters": 1369,
+      "threshold": 60
+    },
+    {
+      "psn": 27,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1371,
+      "numOfFetchLetters": 1371,
+      "threshold": 60
+    },
+    {
+      "psn": 28,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1423,
+      "numOfFetchLetters": 1424,
+      "threshold": 60
+    },
+    {
+      "psn": 29,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1360,
+      "numOfFetchLetters": 1360,
+      "threshold": 60
+    },
+    {
+      "psn": 3,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1355,
+      "numOfFetchLetters": 1355,
+      "threshold": 60
+    },
+    {
+      "psn": 30,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1417,
+      "numOfFetchLetters": 1416,
+      "threshold": 60
+    },
+    {
+      "psn": 31,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1402,
+      "numOfFetchLetters": 1402,
+      "threshold": 60
+    },
+    {
+      "psn": 32,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1416,
+      "numOfFetchLetters": 1417,
+      "threshold": 60
+    },
+    {
+      "psn": 33,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1430,
+      "numOfFetchLetters": 1428,
+      "threshold": 60
+    },
+    {
+      "psn": 34,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1431,
+      "numOfFetchLetters": 1431,
+      "threshold": 60
+    },
+    {
+      "psn": 35,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1374,
+      "numOfFetchLetters": 1375,
+      "threshold": 60
+    },
+    {
+      "psn": 36,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1402,
+      "numOfFetchLetters": 1402,
+      "threshold": 60
+    },
+    {
+      "psn": 37,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1432,
+      "numOfFetchLetters": 1432,
+      "threshold": 60
+    },
+    {
+      "psn": 38,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1308,
+      "numOfFetchLetters": 1309,
+      "threshold": 60
+    },
+    {
+      "psn": 39,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1368,
+      "numOfFetchLetters": 1368,
+      "threshold": 60
+    },
+    {
+      "psn": 4,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1441,
+      "numOfFetchLetters": 1441,
+      "threshold": 60
+    },
+    {
+      "psn": 40,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1351,
+      "numOfFetchLetters": 1351,
+      "threshold": 60
+    },
+    {
+      "psn": 41,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1416,
+      "numOfFetchLetters": 1416,
+      "threshold": 60
+    },
+    {
+      "psn": 42,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1406,
+      "numOfFetchLetters": 1406,
+      "threshold": 60
+    },
+    {
+      "psn": 43,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1281,
+      "numOfFetchLetters": 1281,
+      "threshold": 60
+    },
+    {
+      "psn": 44,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1360,
+      "numOfFetchLetters": 1360,
+      "threshold": 60
+    },
+    {
+      "psn": 45,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1336,
+      "numOfFetchLetters": 1336,
+      "threshold": 60
+    },
+    {
+      "psn": 46,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1374,
+      "numOfFetchLetters": 1374,
+      "threshold": 60
+    },
+    {
+      "psn": 47,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1396,
+      "numOfFetchLetters": 1396,
+      "threshold": 60
+    },
+    {
+      "psn": 48,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1373,
+      "numOfFetchLetters": 1371,
+      "threshold": 60
+    },
+    {
+      "psn": 49,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1425,
+      "numOfFetchLetters": 1421,
+      "threshold": 60
+    },
+    {
+      "psn": 5,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1275,
+      "numOfFetchLetters": 1275,
+      "threshold": 60
+    },
+    {
+      "psn": 50,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1349,
+      "numOfFetchLetters": 1349,
+      "threshold": 60
+    },
+    {
+      "psn": 51,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1404,
+      "numOfFetchLetters": 1403,
+      "threshold": 60
+    },
+    {
+      "psn": 52,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1469,
+      "numOfFetchLetters": 1470,
+      "threshold": 60
+    },
+    {
+      "psn": 53,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1418,
+      "numOfFetchLetters": 1416,
+      "threshold": 60
+    },
+    {
+      "psn": 54,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1406,
+      "numOfFetchLetters": 1406,
+      "threshold": 60
+    },
+    {
+      "psn": 55,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1338,
+      "numOfFetchLetters": 1336,
+      "threshold": 60
+    },
+    {
+      "psn": 56,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1246,
+      "numOfFetchLetters": 1247,
+      "threshold": 60
+    },
+    {
+      "psn": 57,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1288,
+      "numOfFetchLetters": 1288,
+      "threshold": 60
+    },
+    {
+      "psn": 58,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1347,
+      "numOfFetchLetters": 1347,
+      "threshold": 60
+    },
+    {
+      "psn": 59,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1342,
+      "numOfFetchLetters": 1341,
+      "threshold": 60
+    },
+    {
+      "psn": 6,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1307,
+      "numOfFetchLetters": 1307,
+      "threshold": 60
+    },
+    {
+      "psn": 60,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1344,
+      "numOfFetchLetters": 1344,
+      "threshold": 60
+    },
+    {
+      "psn": 61,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1326,
+      "numOfFetchLetters": 1326,
+      "threshold": 60
+    },
+    {
+      "psn": 62,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1434,
+      "numOfFetchLetters": 1435,
+      "threshold": 60
+    },
+    {
+      "psn": 63,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1290,
+      "numOfFetchLetters": 1291,
+      "threshold": 60
+    },
+    {
+      "psn": 64,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1348,
+      "numOfFetchLetters": 1350,
+      "threshold": 60
+    },
+    {
+      "psn": 65,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1383,
+      "numOfFetchLetters": 1384,
+      "threshold": 60
+    },
+    {
+      "psn": 66,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1273,
+      "numOfFetchLetters": 1273,
+      "threshold": 60
+    },
+    {
+      "psn": 67,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1332,
+      "numOfFetchLetters": 1333,
+      "threshold": 60
+    },
+    {
+      "psn": 68,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1340,
+      "numOfFetchLetters": 1341,
+      "threshold": 60
+    },
+    {
+      "psn": 69,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1333,
+      "numOfFetchLetters": 1333,
+      "threshold": 60
+    },
+    {
+      "psn": 7,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1386,
+      "numOfFetchLetters": 1386,
+      "threshold": 60
+    },
+    {
+      "psn": 70,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1370,
+      "numOfFetchLetters": 1369,
+      "threshold": 60
+    },
+    {
+      "psn": 71,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1330,
+      "numOfFetchLetters": 1330,
+      "threshold": 60
+    },
+    {
+      "psn": 72,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1375,
+      "numOfFetchLetters": 1375,
+      "threshold": 60
+    },
+    {
+      "psn": 73,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1447,
+      "numOfFetchLetters": 1447,
+      "threshold": 60
+    },
+    {
+      "psn": 74,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1528,
+      "numOfFetchLetters": 1528,
+      "threshold": 60
+    },
+    {
+      "psn": 75,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1428,
+      "numOfFetchLetters": 1428,
+      "threshold": 60
+    },
+    {
+      "psn": 76,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1334,
+      "numOfFetchLetters": 1334,
+      "threshold": 60
+    },
+    {
+      "psn": 77,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1331,
+      "numOfFetchLetters": 1331,
+      "threshold": 60
+    },
+    {
+      "psn": 78,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1380,
+      "numOfFetchLetters": 1380,
+      "threshold": 60
+    },
+    {
+      "psn": 79,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1232,
+      "numOfFetchLetters": 1231,
+      "threshold": 60
+    },
+    {
+      "psn": 8,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1352,
+      "numOfFetchLetters": 1353,
+      "threshold": 60
+    },
+    {
+      "psn": 80,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1240,
+      "numOfFetchLetters": 1238,
+      "threshold": 60
+    },
+    {
+      "psn": 81,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1291,
+      "numOfFetchLetters": 1290,
+      "threshold": 60
+    },
+    {
+      "psn": 82,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1242,
+      "numOfFetchLetters": 1242,
+      "threshold": 60
+    },
+    {
+      "psn": 83,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1342,
+      "numOfFetchLetters": 1342,
+      "threshold": 60
+    },
+    {
+      "psn": 84,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1345,
+      "numOfFetchLetters": 1346,
+      "threshold": 60
+    },
+    {
+      "psn": 85,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1311,
+      "numOfFetchLetters": 1311,
+      "threshold": 60
+    },
+    {
+      "psn": 86,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1317,
+      "numOfFetchLetters": 1317,
+      "threshold": 60
+    },
+    {
+      "psn": 87,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1346,
+      "numOfFetchLetters": 1346,
+      "threshold": 60
+    },
+    {
+      "psn": 88,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1213,
+      "numOfFetchLetters": 1213,
+      "threshold": 60
+    },
+    {
+      "psn": 89,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1351,
+      "numOfFetchLetters": 1351,
+      "threshold": 60
+    },
+    {
+      "psn": 9,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1377,
+      "numOfFetchLetters": 1378,
+      "threshold": 60
+    },
+    {
+      "psn": 90,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1392,
+      "numOfFetchLetters": 1393,
+      "threshold": 60
+    },
+    {
+      "psn": 91,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1343,
+      "numOfFetchLetters": 1343,
+      "threshold": 60
+    },
+    {
+      "psn": 92,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1272,
+      "numOfFetchLetters": 1272,
+      "threshold": 60
+    },
+    {
+      "psn": 93,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1286,
+      "numOfFetchLetters": 1286,
+      "threshold": 60
+    },
+    {
+      "psn": 94,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1340,
+      "numOfFetchLetters": 1340,
+      "threshold": 60
+    },
+    {
+      "psn": 95,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1318,
+      "numOfFetchLetters": 1319,
+      "threshold": 60
+    },
+    {
+      "psn": 96,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1374,
+      "numOfFetchLetters": 1374,
+      "threshold": 60
+    },
+    {
+      "psn": 97,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1277,
+      "numOfFetchLetters": 1277,
+      "threshold": 60
+    },
+    {
+      "psn": 98,
+      "pageStatusCode": "PAGE_PROCESSED_READY_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד בהצלחה מוכן לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1336,
+      "numOfFetchLetters": 1336,
+      "threshold": 60
+    },
+    {
+      "psn": 99,
+      "pageStatusCode": "PAGE_PROCESSED_FAILED_FOR_TRAIN",
+      "pageStatusDescription": "דף עובד אך לא נמצא מתאים לאימון",
+      "averageLetterWidth": 59,
+      "maxLetterHeight": 136,
+      "numOfExpectedLetters": 1258,
+      "numOfFetchLetters": 1259,
+      "threshold": 60
+    }
+  ]
+}

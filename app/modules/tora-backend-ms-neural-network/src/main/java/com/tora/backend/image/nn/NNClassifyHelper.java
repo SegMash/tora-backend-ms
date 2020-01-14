@@ -5,10 +5,12 @@ import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.ImageHolder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
+import java.util.*;
 import java.util.List;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_HEIGHT;
@@ -18,27 +20,62 @@ import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARAB
  * Created by SEGEVM on 11/9/2019.
  */
 public class NNClassifyHelper {
-    private static int numOfColls=COMPARABLE_IMAGE_HEIGHT * COMPARABLE_IMAGE_WIDTH+2; //עמודה נוספת למספר דף המקורי ועוד עמודה למספר האות הנכונה
     private static final int SHOW_LETTERS_IN_GRID_FACTOR=10;
     public static int HE_QUF_BIG_PART=0;
     public static int HE_QUF_SMALL_PART=1;
     public static int NOT_HE_QUF=2;
 
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, boolean isTrain) {
-        return buildMatrix(comparableImageDataList,isTrain,0,0);
+    private final static Logger logger = LoggerFactory.getLogger(NNClassifyHelper.class);
+
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, Set<ToraCharacterType> lettersFilter, boolean isTrain) {
+        return buildMatrix(comparableImageDataList,lettersFilter, isTrain,0,0, ImageAreasEnum.ALL);
     }
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, boolean isTrain, int xOffset, int yOffset) {
+
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, Set<ToraCharacterType> lettersFilter, boolean isTrain, ImageAreasEnum imageAreasEnum) {
+        return buildMatrix(comparableImageDataList,lettersFilter, isTrain,0,0, imageAreasEnum);
+    }
+
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, Set<ToraCharacterType> lettersFilter, boolean isTrain, int xOffset, int yOffset) {
+        return buildMatrix(comparableImageDataList,lettersFilter, isTrain,xOffset,yOffset, ImageAreasEnum.ALL);
+    }
+
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, Set<ToraCharacterType> lettersFilter, boolean isTrain, int xOffset, int yOffset, ImageAreasEnum imageAreasEnum) {
         List<int[]> lettersList=new ArrayList<>();
+        int startX=getStartX(imageAreasEnum);
+        int startY=getStartY(imageAreasEnum);
+        int endX=getEndX(imageAreasEnum);
+        int endY=getEndY(imageAreasEnum);
+        int width=(endX-startX);
+        int height=(endY-startY);
+        int numOfColls=(height * width)+2;
+
+        Map<Integer,Integer> letterNumClassNumMap=new HashMap<>();
+        int classIdx=0;
+        if (!CommonMethods.isEmpty(lettersFilter)) {
+            for (ToraCharacterType letterNum : lettersFilter) {
+                letterNumClassNumMap.put(letterNum.getLetterIndex(), classIdx);
+                classIdx++;
+            }
+        }
+
+        int printJump=comparableImageDataList.size()/10;
+        int step=0;
         for (ComparableImageData comparableImageData : comparableImageDataList) {
+
             if (comparableImageData.isIgnoreTrain() && isTrain) {
                 continue;
             }
+            if (printJump>0) {
+                CommonMethods.logProgress(logger, step++, printJump, comparableImageDataList.size());
+            }
             ToraCharacterType toraCharacterType=comparableImageData.getRepresentCharacter();
             BufferedImage image=comparableImageData.getImage();
-            int[] letterPixels=new int[numOfColls];
-            letterPixels[0]=comparableImageData.getPsn();
+            image=image.getSubimage(startX,startY,width,height);
+
+            //int[] letterPixels=new int[numOfColls];
+            //letterPixels[0]=comparableImageData.getPsn();
             if (toraCharacterType!=null) {
-                letterPixels[1] = toraCharacterType.getLetterIndex();
+                //letterPixels[1] = toraCharacterType.getLetterIndex();
                 //אם מתאמנים ויש 2 חלקים אזי בהחרח החלק התחתון שייך לה/ק
                 if (isTrain) {
                     if ((toraCharacterType.equals(ToraCharacterType.HE) || toraCharacterType.equals(ToraCharacterType.QOF))
@@ -56,17 +93,21 @@ public class NNClassifyHelper {
                 if (isTrain) {
                     throw new RuntimeException("Page is not good for training! He/Quf letters are not aligned with original text!");
                 } else {
-                    letterPixels[1] = -1; //it doesn't matter
+                    //letterPixels[1] = -1; //it doesn't matter
                 }
             }
-            addLetter(
-                    lettersList,
-                    image,
-                    comparableImageData.getPsn(),
-                    toraCharacterType!=null?toraCharacterType.getLetterIndex():-1,
-                    xOffset,
-                    yOffset
-            );
+            if (lettersFilter==null || (toraCharacterType!=null && lettersFilter.contains(toraCharacterType))) {
+                addLetter(
+                        lettersList,
+                        image,
+                        numOfColls,
+                        comparableImageData.getPsn(),
+                        toraCharacterType != null ? toraCharacterType.getLetterIndex() : -1,
+                        xOffset,
+                        yOffset,
+                        letterNumClassNumMap
+                );
+            }
 
         }
         Matrix matrix=new Matrix(lettersList.size(),numOfColls);
@@ -79,45 +120,53 @@ public class NNClassifyHelper {
         return matrix;
     }
 
-    private static void addLetter(List<int[]> lettersList,BufferedImage bufferedImage, int psn, int letterIndexType, int xOffset, int yOffset) {
+    private static void addLetter(List<int[]> lettersList,BufferedImage bufferedImage, int numOfColls, int psn, int letterIndexType, int xOffset, int yOffset, Map<Integer,Integer> letterNumClassNumMap) {
+
+         //עמודה נוספת למספר דף המקורי ועוד עמודה למספר האות הנכונה
+
         int[] letterPixels=new int[numOfColls];
         letterPixels[0]=psn;
-        letterPixels[1]=letterIndexType;
-        for (int py = 0; py < COMPARABLE_IMAGE_HEIGHT; py++) {
-            for (int px = 0; px < COMPARABLE_IMAGE_WIDTH; px++) {
-                int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+        if (!CommonMethods.isEmpty(letterNumClassNumMap)) {
+            letterPixels[1] = letterNumClassNumMap.get(letterIndexType);
+        } else {
+            letterPixels[1] = letterIndexType;
+        }
+
+        for (int py = 0; py < bufferedImage.getHeight(); py++) {
+            for (int px = 0; px < bufferedImage.getWidth(); px++) {
+                int idx = 2 + py * bufferedImage.getWidth() + px;
                 letterPixels[idx] = 0;
             }
         }
 
         if (yOffset>=0) {
             if (xOffset>=0) {
-                for (int py = yOffset; py < COMPARABLE_IMAGE_HEIGHT; py++) {
-                    for (int px = xOffset; px < COMPARABLE_IMAGE_WIDTH; px++) {
-                        int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                for (int py = yOffset; py < bufferedImage.getHeight(); py++) {
+                    for (int px = xOffset; px < bufferedImage.getWidth(); px++) {
+                        int idx = 2 + py * bufferedImage.getWidth() + px;
                         letterPixels[idx] = new Color(bufferedImage.getRGB(px - xOffset, py - yOffset)).getRed() > 0 ? 0 : 1;
                     }
                 }
             } else {
-                for (int py = yOffset; py < COMPARABLE_IMAGE_HEIGHT; py++) {
-                    for (int px = 0; px < COMPARABLE_IMAGE_WIDTH+xOffset; px++) {
-                        int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                for (int py = yOffset; py < bufferedImage.getHeight(); py++) {
+                    for (int px = 0; px < bufferedImage.getWidth()+xOffset; px++) {
+                        int idx = 2 + py * bufferedImage.getWidth() + px;
                         letterPixels[idx] = new Color(bufferedImage.getRGB(px - xOffset, py - yOffset)).getRed() > 0 ? 0 : 1;
                     }
                 }
             }
         } else {
             if (xOffset>=0) {
-                for (int py = 0; py < COMPARABLE_IMAGE_HEIGHT + yOffset; py++) {
-                    for (int px = xOffset; px < COMPARABLE_IMAGE_WIDTH; px++) {
-                        int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                for (int py = 0; py < bufferedImage.getHeight() + yOffset; py++) {
+                    for (int px = xOffset; px < bufferedImage.getWidth(); px++) {
+                        int idx = 2 + py * bufferedImage.getWidth() + px;
                         letterPixels[idx] = new Color(bufferedImage.getRGB(px - xOffset, py - yOffset)).getRed() > 0 ? 0 : 1;
                     }
                 }
             } else {
-                for (int py = 0; py < COMPARABLE_IMAGE_HEIGHT + yOffset; py++) {
-                    for (int px = 0; px < COMPARABLE_IMAGE_WIDTH + xOffset; px++) {
-                        int idx = 2 + py * COMPARABLE_IMAGE_WIDTH + px;
+                for (int py = 0; py < bufferedImage.getHeight() + yOffset; py++) {
+                    for (int px = 0; px < bufferedImage.getWidth() + xOffset; px++) {
+                        int idx = 2 + py * bufferedImage.getWidth() + px;
                         letterPixels[idx] = new Color(bufferedImage.getRGB(px - xOffset, py - yOffset)).getRed() > 0 ? 0 : 1;
                     }
                 }
@@ -126,54 +175,71 @@ public class NNClassifyHelper {
         lettersList.add(letterPixels);
     }
 
-
-    public static Matrix buildHeKufMatrix(List<ComparableImageData> comparableImageDataList, boolean isTrain) {
-        List<int[]> lettersList=new ArrayList<>();
-        List<HeQufImage> heQufImages=new ArrayList<>();
-        for (ComparableImageData comparableImageData : comparableImageDataList) {
-            if (comparableImageData.isIgnoreTrain() && isTrain) {
-                continue;
-            }
-            ToraCharacterType toraCharacterType = comparableImageData.getRepresentCharacter();
-            BufferedImage image;
-
-            if ((toraCharacterType.equals(ToraCharacterType.HE) || toraCharacterType.equals(ToraCharacterType.QOF))
-                    && !CommonMethods.isEmpty(comparableImageData.getLetterIndications())
-                    && !CommonMethods.isEmpty(comparableImageData.getLetterIndications().get(0).getComparableImageDataList())) {
-
-                image = comparableImageData.getLetterIndications().get(0).getComparableImageDataList().get(0).getImage();
-                heQufImages.add(new HeQufImage(image, HE_QUF_BIG_PART));
-
-                image = comparableImageData.getLetterIndications().get(1).getComparableImageDataList().get(0).getImage();
-                heQufImages.add(new HeQufImage(image, HE_QUF_SMALL_PART));
-            } else {
-                if (!ToraCharacterType.DALET.equals(toraCharacterType) && !ToraCharacterType.RESH.equals(toraCharacterType)) {
-                    image = comparableImageData.getImage();
-                    heQufImages.add(new HeQufImage(image, NOT_HE_QUF));
-                }
-            }
+    private static int getStartX(ImageAreasEnum imageAreasEnum) {
+        switch (imageAreasEnum) {
+            case ALL:
+            case UPPER_LEFT:
+            case CENTER_LEFT:
+            case BOTTOM_LEFT:
+                return 0;
+            case UPPER_CENTER:
+            case CENTER_CENTER:
+            case BOTTOM_CENTER:
+                return COMPARABLE_IMAGE_WIDTH/3;
+            case BOTTOM_2_RIGHT:
+                return COMPARABLE_IMAGE_WIDTH/2;
+            default:
+                return COMPARABLE_IMAGE_WIDTH*2/3;
         }
-        for (HeQufImage heQufImage : heQufImages) {
-            int[] letterPixels=new int[numOfColls];
-            letterPixels[0] = heQufImage.type;
-            for (int py=0;py<COMPARABLE_IMAGE_HEIGHT;py++) {
-                for (int px=0;px<COMPARABLE_IMAGE_WIDTH;px++) {
-                    int idx=1+py*COMPARABLE_IMAGE_WIDTH+px;
-                    letterPixels[idx]=new Color(heQufImage.image.getRGB(px,py)).getRed()>0?0:1;
-                }
-            }
-            lettersList.add(letterPixels);
-        }
-        Matrix matrix=new Matrix(lettersList.size(),numOfColls);
-        for (int row=0;row<lettersList.size();row++) {
-            int[] letters=lettersList.get(row);
-            for (int col=0;col<numOfColls;col++) {
-                matrix.set(row,col,letters[col]);
-            }
-        }
-        return matrix;
     }
 
+    private static int getEndX(ImageAreasEnum imageAreasEnum) {
+        switch (imageAreasEnum) {
+            case UPPER_LEFT:
+            case CENTER_LEFT:
+            case BOTTOM_LEFT:
+                return COMPARABLE_IMAGE_WIDTH/3;
+            case UPPER_CENTER:
+            case CENTER_CENTER:
+            case BOTTOM_CENTER:
+                return COMPARABLE_IMAGE_WIDTH*2/3;
+            default:
+                return COMPARABLE_IMAGE_WIDTH;
+        }
+    }
+
+    private static int getStartY(ImageAreasEnum imageAreasEnum) {
+        switch (imageAreasEnum) {
+            case ALL:
+            case UPPER_CENTER:
+            case UPPER_LEFT:
+            case UPPER_RIGHT:
+                return 0;
+            case CENTER_CENTER:
+            case CENTER_LEFT:
+            case CENTER_RIGHT:
+                return COMPARABLE_IMAGE_HEIGHT/3;
+            case BOTTOM_2_RIGHT:
+                return COMPARABLE_IMAGE_HEIGHT/2;
+            default:
+                return COMPARABLE_IMAGE_HEIGHT*2/3;
+        }
+    }
+
+    private static int getEndY(ImageAreasEnum imageAreasEnum) {
+        switch (imageAreasEnum) {
+            case UPPER_CENTER:
+            case UPPER_LEFT:
+            case UPPER_RIGHT:
+                return COMPARABLE_IMAGE_HEIGHT/3;
+            case CENTER_CENTER:
+            case CENTER_LEFT:
+            case CENTER_RIGHT:
+                return COMPARABLE_IMAGE_HEIGHT*2/3;
+            default:
+                return COMPARABLE_IMAGE_HEIGHT;
+        }
+    }
 
     public static BufferedImage getGridWordImage(ComparableImageData comparableImageData, ImageHolder imageHolder, int letterAvgWidth) {
         BufferedImage image=imageHolder.getImage();

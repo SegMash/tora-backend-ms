@@ -1,10 +1,12 @@
 package com.tora.backend.repositories.core.files;
 
 import amten.ml.NeuralNetwork;
+import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.TORAProfile;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
+import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.response.ClassifyResponse;
 import com.tora.backend.domain.response.UploadResponse;
 import com.tora.backend.repositories.api.ToraRepository;
@@ -15,9 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.DB_FILES_PATH;
 
@@ -85,7 +85,7 @@ public class ToraRepositoryFileImpl implements ToraRepository {
     }
 
     @Override
-    public void saveNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, NeuralNetwork nn) {
+    public void saveNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, NeuralNetwork nn, Set<ToraCharacterType> filterLetters) {
         String nnPath=String.format("%s/%s/%s.obj",DB_FILES_PATH,getTenant(),neuralNetworkEnum.toString());
         checkDir(nnPath);
         try {
@@ -101,9 +101,11 @@ public class ToraRepositoryFileImpl implements ToraRepository {
     }
 
     @Override
-    public NeuralNetwork getNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum) {
+    public Map<String,NeuralNetwork> getNeuralNetworks(NeuralNetworkEnum neuralNetworkEnum) {
+        Map<String,NeuralNetwork> neuralNetworkMap=new HashMap<>();
         if (nnCache.containsKey(getTenant())) {
-            return nnCache.get(getTenant());
+            neuralNetworkMap.put(CommonMethods.EMPTY_STRING,nnCache.get(getTenant()));
+            return neuralNetworkMap;
         }
         String nnPath=String.format("%s/%s/%s.obj",DB_FILES_PATH,getTenant(),neuralNetworkEnum.toString());
         File file=new File(nnPath);
@@ -123,7 +125,8 @@ public class ToraRepositoryFileImpl implements ToraRepository {
             e.printStackTrace();
             throw new RuntimeException(e);
         } finally {
-            return nn;
+            neuralNetworkMap.put(CommonMethods.EMPTY_STRING,nn);
+            return neuralNetworkMap;
         }
     }
 
@@ -145,7 +148,7 @@ public class ToraRepositoryFileImpl implements ToraRepository {
     }
 
     @Override
-    public UploadResponse getUploadResponse(int psn) {
+    public UploadResponse getUploadResponse(int psn, Set<ToraCharacterType> filterLetters) {
         String filePrefix="upload";
         String pagePath=String.format("%s/%s/%s_%d.obj",DB_FILES_PATH,getTenant(),filePrefix, psn);
         File file=new File(pagePath);

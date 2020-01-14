@@ -117,6 +117,12 @@ paths:
           description: common area factor between 2 parts of lettter
           type: number
           format: float
+        - name: minCorrectChance
+          in: formData
+          required: false
+          description: min value for correct chance. default 0.1 (10%)
+          type: number
+          format: float
         - name: dirtySize
           in: formData
           required: false
@@ -198,6 +204,12 @@ paths:
           description: common area factor between 2 parts of lettter
           type: number
           format: float
+        - name: minCorrectChance
+          in: formData
+          required: false
+          description: min value for correct chance. default 0.1 (10%)
+          type: number
+          format: float
         - name: dirtySize
           in: formData
           required: false
@@ -251,6 +263,8 @@ paths:
       responses:
         '200':
           description: Successful operation.
+          schema:
+            type: string
   /classify:
     post:
       consumes:
@@ -291,6 +305,11 @@ definitions:
           type: integer
           format: int32
       includePages:
+        type: array
+        items:
+          type: integer
+          format: int32
+      filterLetters:
         type: array
         items:
           type: integer

@@ -5,5 +5,7 @@ package com.tora.backend.security.core;
  */
 public class SecurityConstants {
     public static final String HEADER_X_USER = "X-User";
+    public static final String HEADER_X_USER_LOWER = "x-user";
     public static final String HEADER_X_TRANSACTION_ID = "X-TransactionID";
+    public static final String HEADER_X_TRANSACTION_ID_LOWER = "x-transactionid";
 }

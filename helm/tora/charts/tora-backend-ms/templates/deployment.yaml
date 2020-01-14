@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: tora-backend-ms
+    release: tora
+  name: tora-backend-ms
+  namespace: tora
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: tora-backend-ms
+  template:
+    metadata:
+      labels:
+        app: tora-backend-ms
+        release: tora
+      name: tora-backend-ms
+    spec:
+      containers:
+      - name: tora-backend-ms
+        image: master:5000/segev/td:latest
+        imagePullPolicy: {{tpl .Values.pullPolicy . | quote}}
+        env:
+        - name: PNAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: HOST_ID
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: APP_NAME
+          value: tora-backend-ms
+        ports:
+        - containerPort: 8000
+          name: transport
+          protocol: TCP
+        volumeMounts:
+        - name: tora-backend-ms-environment-volume
+          mountPath: /opt/tora/etc
+          readOnly: true
+      volumes:
+      - name: tora-backend-ms-environment-volume
+        configMap:
+          name: tora-backend-ms-environment-yaml
+

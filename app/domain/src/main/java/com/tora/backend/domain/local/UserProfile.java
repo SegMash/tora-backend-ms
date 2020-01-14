@@ -24,6 +24,7 @@ public class UserProfile implements Cloneable{
     boolean debug=false;
     boolean doClassify=false;
     int dirtySize=100;
+    float minCorrectChance=0;
 
     public UserProfile() {
     }
@@ -51,6 +52,7 @@ public class UserProfile implements Cloneable{
                 ", toRemoveTags=" + toRemoveTags +
                 ", debug=" + debug +
                 ", doClassify=" + doClassify +
+                ", minCorrectChance=" + minCorrectChance +
                 '}';
     }
 
@@ -180,5 +182,13 @@ public class UserProfile implements Cloneable{
 
     public void setDirtySize(int dirtySize) {
         this.dirtySize = dirtySize;
+    }
+
+    public float getMinCorrectChance() {
+        return minCorrectChance;
+    }
+
+    public void setMinCorrectChance(float minCorrectChance) {
+        this.minCorrectChance = minCorrectChance;
     }
 }
