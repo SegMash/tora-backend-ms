@@ -7,10 +7,10 @@ package com.tora.backend.endpoints.messaging.consumers;
 import com.tora.backend.common.CommonMethods;
 import com.tora.backend.connectors.amqp.api.ClassifyProcessingConnector;
 import com.tora.backend.domain.local.UserProfileHolder;
-import com.tora.backend.domain.messaging.ClassifyProcessingRequest;
 import com.tora.backend.domain.messaging.ImageProcessingRequest;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.model.enums.ImageStatusEnum;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.response.UploadResponse;
 import com.tora.backend.endpoints.messaging.bindings.ImageProcessingInputBindings;
 import com.tora.backend.services.api.ToraService;
@@ -48,15 +48,16 @@ public class ImageProcessingListener {
             //TODO - don't catch all exceptions. Only logic exceptions. System/network exception should be throw to messaging system, and then there will be retry.
             //Broker retry policy default is 3.
             toraService.updateUploadStatus(new StatusUpdateRequest(
-                    imageProcessingRequest.getNosachType(),
-                    imageProcessingRequest.getPsn(),
-                    userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
-                    userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
+                    new ImageMetadata(
+                            imageProcessingRequest.getPsn(),
+                            imageProcessingRequest.getNosachType(),
+                            userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
+                            userProfileHolder.getUserProfile().getMaxOfLetterHeight()),
                     ImageStatusEnum.PAGE_PROCESSED_FAIL));
             logger.error(e.getMessage(),e);
             return;
         }
-        if (imageProcessingRequest.isDoClassify()) {
+        /*if (imageProcessingRequest.isDoClassify()) {
             logger.info("Send upload response to classify");
             ClassifyProcessingRequest classifyProcessingRequest=new ClassifyProcessingRequest(
                     userProfileHolder.getUserProfile(),
@@ -65,36 +66,39 @@ public class ImageProcessingListener {
                     imageProcessingRequest.getImageBytes()
             );
             toraService.updateUploadStatus(new StatusUpdateRequest(
-                    imageProcessingRequest.getNosachType(),
-                    imageProcessingRequest.getPsn(),
-                    userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
-                    userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
+                    new ImageMetadata(
+                            imageProcessingRequest.getPsn(),
+                            imageProcessingRequest.getNosachType(),
+                            userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
+                            userProfileHolder.getUserProfile().getMaxOfLetterHeight()),
                     ImageStatusEnum.PAGE_PROCESSED_PRE_CLASSIFIED));
             classifyProcessingConnector.publish(classifyProcessingRequest);
-        } else {
+        } else {*/
             if (CommonMethods.isEmpty(uploadResponse.getListOfLetters())
                     || uploadResponse.getListOfLetters().size()!=uploadResponse.getNumOfExpectedLetters()) {
                 toraService.updateUploadStatus(new StatusUpdateRequest(
-                        imageProcessingRequest.getNosachType(),
-                        imageProcessingRequest.getPsn(),
-                        userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
-                        userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
-                        ImageStatusEnum.PAGE_PROCESSED_FAILED_FOR_TRAIN,
-                        uploadResponse.getThreshold(),
-                        uploadResponse.getNumOfExpectedLetters(),
-                        uploadResponse.getListOfLetters().size()));
+                        new ImageMetadata(
+                                imageProcessingRequest.getPsn(),
+                                imageProcessingRequest.getNosachType(),
+                                userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
+                                userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
+                                uploadResponse.getThreshold(),
+                                uploadResponse.getNumOfExpectedLetters(),
+                                uploadResponse.getListOfLetters().size()),
+                        ImageStatusEnum.PAGE_PROCESSED_FAILED_FOR_TRAIN));
 
             } else {
                 toraService.updateUploadStatus(new StatusUpdateRequest(
-                        imageProcessingRequest.getNosachType(),
-                        imageProcessingRequest.getPsn(),
-                        userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
-                        userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
-                        ImageStatusEnum.PAGE_PROCESSED_READY_FOR_TRAIN,
-                        uploadResponse.getThreshold(),
-                        uploadResponse.getNumOfExpectedLetters(),
-                        uploadResponse.getListOfLetters().size()));
+                        new ImageMetadata(
+                                imageProcessingRequest.getPsn(),
+                                imageProcessingRequest.getNosachType(),
+                                userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
+                                userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
+                                uploadResponse.getThreshold(),
+                                uploadResponse.getNumOfExpectedLetters(),
+                                uploadResponse.getListOfLetters().size()),
+                        ImageStatusEnum.PAGE_PROCESSED_READY_FOR_TRAIN));
             }
-        }
+        //}
     }
 }

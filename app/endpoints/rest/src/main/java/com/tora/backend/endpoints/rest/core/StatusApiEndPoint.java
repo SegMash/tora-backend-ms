@@ -1,5 +1,6 @@
 package com.tora.backend.endpoints.rest.core;
 
+import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -93,15 +95,15 @@ public class StatusApiEndPoint implements StatusApi {
                     numOfInProc++;
             }
             UploadStatusResponse uploadStatusResponse=new UploadStatusResponse();
-            uploadStatusResponse.setPsn(statusUpdateRequest.getPsn());
+            uploadStatusResponse.setPsn(statusUpdateRequest.getImageMetadata().getPsn());
             uploadStatusResponse.setPageStatusCode(statusUpdateRequest.getImageStatusEnum().name());
             uploadStatusResponse.setPageStatusDescription(statusUpdateRequest.getImageStatusEnum().toString());
-            uploadStatusResponse.setAverageLetterWidth(statusUpdateRequest.getAvgLetterWidth());
-            uploadStatusResponse.setMaxLetterHeight(statusUpdateRequest.getMaxLetterHeight());
+            uploadStatusResponse.setAverageLetterWidth(statusUpdateRequest.getImageMetadata().getAvgLetterWidth());
+            uploadStatusResponse.setMaxLetterHeight(statusUpdateRequest.getImageMetadata().getMaxLetterHeight());
             if (showTuningParams) {
-                uploadStatusResponse.setThreshold(statusUpdateRequest.getThreshold());
-                uploadStatusResponse.setNumOfExpectedLetters(statusUpdateRequest.getNumOfExpectedLetters());
-                uploadStatusResponse.setNumOfFetchLetters(statusUpdateRequest.getNumOfFetchLetters());
+                uploadStatusResponse.setThreshold(statusUpdateRequest.getImageMetadata().getThreshold());
+                uploadStatusResponse.setNumOfExpectedLetters(statusUpdateRequest.getImageMetadata().getNumOfExpectedLetters());
+                uploadStatusResponse.setNumOfFetchLetters(statusUpdateRequest.getImageMetadata().getNumOfFetchLetters());
             }
             uploadStatusCollection.add(uploadStatusResponse);
         }
@@ -119,7 +121,9 @@ public class StatusApiEndPoint implements StatusApi {
         }
         TrainStatus trainStatus=new TrainStatus();
         trainStatus.setTrainStatusCode(trainResults.getTrainStatusEnum().name());
-        trainStatus.setTrainStatusMessage(trainResults.getTrainStatusEnum().toString());
+        String msgFormat=trainResults.getTrainStatusEnum().toString();
+        Collection<String> msgParams=trainResults.getTrainStatusEnumParams();
+        trainStatus.setTrainStatusMessage(CommonMethods.formatMessage(msgFormat,msgParams));
         trainStatus.setCrossValidation(trainResults.getCrossValidationResult());
         if (trainResults.getBadPages()!=null) {
             trainStatus.badPages(new ArrayList<>(trainResults.getBadPages()));

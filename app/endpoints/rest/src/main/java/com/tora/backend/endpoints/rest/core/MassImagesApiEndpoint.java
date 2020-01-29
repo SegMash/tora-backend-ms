@@ -7,6 +7,7 @@ import com.tora.backend.domain.messaging.ImageProcessingRequest;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.model.enums.ImageStatusEnum;
 import com.tora.backend.domain.model.enums.NosachType;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.endpoints.rest.ImageBackgroundHelper;
 import com.tora.backend.endpoints.rest.api.interfaces.MassImagesApi;
 import com.tora.backend.security.api.SecurityManagerInt;
@@ -61,14 +62,14 @@ public class MassImagesApiEndpoint implements MassImagesApi {
 
     @Override
     public ResponseEntity<String> uploadZip(@ApiParam(value = "", required=true, allowableValues="ASHKENAZ, SFARAD, TEMAN, MEGILA_TEMAN") @RequestParam(value="nosach", required=true)  String nosach, @ApiParam(value = "Process Id to check later") @RequestParam(value="processId", required=false)  Integer processId, @ApiParam(value = "", defaultValue="false") @RequestParam(value="debug", required=false)  Boolean debug, @ApiParam(value = "", defaultValue="false") @RequestParam(value="classify", required=false)  Boolean classify, @ApiParam(value = "", defaultValue="false") @RequestParam(value="removeTags", required=false)  Boolean removeTags, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageWidth", required=false)  Integer imageWidth, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageHeight", required=false)  Integer imageHeight, @ApiParam(value = "Black-White Threshold of grayscale image") @RequestParam(value="threshold", required=false)  Integer threshold, @ApiParam(value = "common area factor between 2 parts of lettter") @RequestParam(value="commonFactor", required=false)  Float commonFactor, @ApiParam(value = "min value for correct chance. default 0.1 (10%)") @RequestParam(value="minCorrectChance", required=false)  Float minCorrectChance, @ApiParam(value = "Max Size of Dirty In Pixels. default 100. (600 DPI)") @RequestParam(value="dirtySize", required=false)  Integer dirtySize, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile zip) {
-        if (classify==null) {
+        /*if (classify==null) {
             classify=Boolean.FALSE;
             userProfileHolder.setDoClassify(false);
         } else {
             if (classify==Boolean.TRUE) {
                 userProfileHolder.setDoClassify(true);
             }
-        }
+        }*/
         if (removeTags==null) {
             userProfileHolder.setToRemoveTags(false);
         } else {
@@ -76,7 +77,7 @@ public class MassImagesApiEndpoint implements MassImagesApi {
                 userProfileHolder.setToRemoveTags(true);
             }
         }
-        final boolean doClassify=classify;
+        //final boolean doClassify=classify;
         if (debug==Boolean.TRUE) {
             userProfileHolder.setDebug(true);
         } else {
@@ -114,9 +115,11 @@ public class MassImagesApiEndpoint implements MassImagesApi {
                     int psn=Integer.parseInt(name.substring(0,name.indexOf(".")));
                     ByteArrayOutputStream bos = new ByteArrayOutputStream();
                     IOUtils.copy(zipFile.getInputStream(entry), bos);
-                    ImageProcessingRequest imageProcessingRequest=new ImageProcessingRequest(userProfile, NosachType.valueOf(nosach),bos.toByteArray(),psn,threshold,doClassify);
+                    ImageProcessingRequest imageProcessingRequest=new ImageProcessingRequest(userProfile, NosachType.valueOf(nosach),bos.toByteArray(),psn,threshold);
                     imageProcessingConnector.publish(imageProcessingRequest);
-                    toraService.updateUploadStatus(new StatusUpdateRequest(NosachType.valueOf(nosach),psn, 0, 0, ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
+                    toraService.updateUploadStatus(new StatusUpdateRequest(
+                            new ImageMetadata(psn, NosachType.valueOf(nosach),0, 0),
+                            ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
                 }
             } catch (IOException e) {
                 e.printStackTrace();

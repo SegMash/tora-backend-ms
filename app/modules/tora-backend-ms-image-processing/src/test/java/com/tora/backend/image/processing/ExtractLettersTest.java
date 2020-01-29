@@ -62,7 +62,7 @@ public class ExtractLettersTest {
         userProfileHolder.setNumOfLines(NUM_OF_LINES);
         userProfileHolder.setAverageOfLetterWidth(59);
         userProfileHolder.setCommonFactor(0.24f);
-        userProfileHolder.setDoClassify(true);
+        //userProfileHolder.setDoClassify(true);
         userProfileHolder.setDirtySize(120);
         spaceWidthGetter = new SpaceWidthGetter(userProfileHolder);
         rotateProcessing = new RotateProcessing(userProfileHolder);

@@ -35,7 +35,9 @@ public class TrainListener {
             toraService.updateTrainStatus(new TrainResults(
                     null,
                     null,
-                    TrainStatusEnum.TRAIN_FAILED,0,
+                    TrainStatusEnum.TRAIN_FAILED,
+                    null,
+                    0,
                     null));
             logger.error(e.getMessage(),e);
             return;

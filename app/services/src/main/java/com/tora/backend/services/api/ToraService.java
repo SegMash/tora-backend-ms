@@ -24,4 +24,5 @@ public interface ToraService {
     void updateTrainStatus(TrainResults trainResults);
     List<StatusUpdateRequest> getUserImagesStatus();
     TrainResults getUserTrainResult();
+    void populateUserProfile(int psn);
 }

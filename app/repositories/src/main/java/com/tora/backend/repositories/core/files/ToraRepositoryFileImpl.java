@@ -6,6 +6,8 @@ import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
+import com.tora.backend.domain.model.image.ImageHolder;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.response.ClassifyResponse;
 import com.tora.backend.domain.response.UploadResponse;
 import com.tora.backend.repositories.api.ToraRepository;
@@ -189,6 +191,21 @@ public class ToraRepositoryFileImpl implements ToraRepository {
 
     @Override
     public List<StatusUpdateRequest> getUpdateRequestList() {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public void saveImageHolder(int psn, ImageHolder imageHolder) {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public ImageHolder getImageHolder(int psn) {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public ImageMetadata getImageMetadata(int psn) {
         throw new RuntimeException("NOT SUPPORTED");
     }
 

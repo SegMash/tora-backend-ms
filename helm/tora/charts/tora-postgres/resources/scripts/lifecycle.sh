@@ -5,3 +5,4 @@ while [[ $STATUS != 0 ]]; do
   sleep 1
 done
 psql --host $POD_IP --file /tmp/scripts/create_db.sql
+psql --host $POD_IP --file /tmp/scripts/create_partitions.sql

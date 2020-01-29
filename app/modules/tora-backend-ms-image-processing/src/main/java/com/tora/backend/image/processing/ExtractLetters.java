@@ -371,13 +371,13 @@ public class ExtractLetters {
 
     private boolean isSignedMoreThanOneLetter(BufferedImage image, Grid grid, LetterRect letterRect, int letterNumber, MaxMinY maxMinY, WordSpace wordSpace, boolean lastLetterWasMerged) {
         boolean ret=false;
-        if (userProfileHolder.getUserProfile().isDoClassify()) {
+        /*if (userProfileHolder.getUserProfile().isDoClassify()) {
             for (int prevLetter = 1; prevLetter < letterNumber; prevLetter++) {
                 ret = (ret || isSignedMoreThanOneLetter(image, grid, letterRect, letterNumber, maxMinY, wordSpace, lastLetterWasMerged, prevLetter));
             }
-        } else {
+        } else {*/
             ret = (isSignedMoreThanOneLetter(image, grid, letterRect, letterNumber, maxMinY, wordSpace, lastLetterWasMerged, letterNumber-1));
-        }
+        //}
         return ret;
     }
     private boolean isSignedMoreThanOneLetter(BufferedImage image, Grid grid, LetterRect letterRect, int letterNumber, MaxMinY maxMinY, WordSpace wordSpace, boolean lastLetterWasMerged, int prevLetter) {
@@ -469,8 +469,7 @@ public class ExtractLetters {
         }
         float checkCommonCurrent=countCurrentNumber>0?(float)countCommonNumber/(float)(countCurrentNumber+countCommonNumber):1;
         float checkCommonPrev=countPrevNumber>0?(float)countCommonNumber/(float)(countPrevNumber+countCommonNumber):1;
-        int subLetterH=maxMinY.maxY-maxMinY.minY;
-        if (!userProfileHolder.getUserProfile().isDoClassify()) {
+        /*if (!userProfileHolder.getUserProfile().isDoClassify()) {
             if   ((checkCommonCurrent>=commonFactor || checkCommonPrev>=commonFactor) &&
                 (maxMinY.minY < minYPrev+(float)(maxYPrev-minYPrev)*0.8f) &&
                 (maxMinY.maxY > minYPrev+(float)(maxYPrev-minYPrev)*0.85f) &&
@@ -513,8 +512,7 @@ public class ExtractLetters {
                 }
                 return false;
             }
-        }
-        //int heightOf2Letters=Math.max(maxYPrev,maxMinY.maxY)-Math.min(maxMinY.minY,minYPrev);
+        }*/
         int minDistanceBetweenLetters=getMinDistanceBetweenLetters(grid,prevLetter,letterNumber);
         int minSizeOfLetter=userProfileHolder.getUserProfile().getDirtySize();
         if ((checkCommonCurrent>0 || checkCommonPrev>0) //it's not clear what's the idea of this condition but it's totally wrong! || minDistanceBetweenLetters<minSizeOfLetter)

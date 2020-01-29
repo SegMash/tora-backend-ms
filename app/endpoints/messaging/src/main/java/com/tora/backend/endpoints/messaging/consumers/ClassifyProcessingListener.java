@@ -8,7 +8,9 @@ import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.messaging.ClassifyProcessingRequest;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.model.enums.ImageStatusEnum;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.endpoints.messaging.bindings.ClassifyProcessingInputBindings;
+import com.tora.backend.exceptions.ToraApplicationException;
 import com.tora.backend.services.api.ToraService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,24 +35,31 @@ public class ClassifyProcessingListener {
     @StreamListener(target = ClassifyProcessingInputBindings.INPUT)
     public void handle(ClassifyProcessingRequest classifyProcessingRequest) {
         logger.info("Accept classifyProcessingRequest: " + classifyProcessingRequest.toString());
-        userProfileHolder.setUserProfile(classifyProcessingRequest.getUserProfile());
         try {
+            userProfileHolder.setUserProfile(classifyProcessingRequest.getUserProfile());
+            toraService.populateUserProfile(classifyProcessingRequest.getPsn());
             toraService.classifyPage(classifyProcessingRequest);
+        } catch (ToraApplicationException e) {
+            logger.error(e.getMessage(),e);
+            return;
+
         } catch (RuntimeException e) {
             toraService.updateUploadStatus(new StatusUpdateRequest(
-                    classifyProcessingRequest.getUserProfile().getNosachType(),
-                    classifyProcessingRequest.getPsn(),
-                    userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
-                    userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
+                    new ImageMetadata(
+                        classifyProcessingRequest.getPsn(),
+                        userProfileHolder.getUserProfile().getNosachType(),
+                        userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
+                        userProfileHolder.getUserProfile().getMaxOfLetterHeight()),
                     ImageStatusEnum.PAGE_CLASSIFIED_FAIL));
             logger.error(e.getMessage(),e);
             return;
         }
         toraService.updateUploadStatus(new StatusUpdateRequest(
-                classifyProcessingRequest.getUserProfile().getNosachType(),
-                classifyProcessingRequest.getPsn(),
-                userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
-                userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
+                new ImageMetadata(
+                        classifyProcessingRequest.getPsn(),
+                        userProfileHolder.getUserProfile().getNosachType(),
+                        userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
+                        userProfileHolder.getUserProfile().getMaxOfLetterHeight()),
                 ImageStatusEnum.PAGE_CLASSIFIED));
     }
 }

@@ -8,6 +8,7 @@ import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.messaging.ClassifyProcessingRequest;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.LetterIndication;
+import com.tora.backend.domain.model.ToraItem;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.NosachType;
 import com.tora.backend.domain.model.enums.ResponseLetterReasonEnum;
@@ -62,13 +63,22 @@ public class ClassifyManager {
         this.userProfileHolder=userProfileHolder;
     }
 
-    public List<LetterResponse> classify(ClassifyProcessingRequest classifyProcessingRequest) throws Exception {
+    public List<LetterResponse> classify(ClassifyProcessingRequest classifyProcessingRequest, List<ToraItem> toraItemList) throws Exception {
         int psn=classifyProcessingRequest.getPsn();
-        ImageHolder imageHolder=new ImageHolder(CommonMethods.getBufferedImage(classifyProcessingRequest.getImageBytes()));
-        List<ComparableImageData> comparableImageDataList=classifyProcessingRequest.getComparableImageDataList();
-
+        ImageHolder imageHolder=null;
+        if (classifyProcessingRequest.getImageBytes()!=null) {
+            imageHolder = new ImageHolder(CommonMethods.getBufferedImage(classifyProcessingRequest.getImageBytes()));
+        } else {
+            imageHolder = toraRepository.getImageHolder(psn);
+        }
+        List<ComparableImageData> comparableImageDataList=null;
+        if (!CommonMethods.isEmpty(classifyProcessingRequest.getComparableImageDataList())) {
+            comparableImageDataList = classifyProcessingRequest.getComparableImageDataList();
+        } else {
+            comparableImageDataList = toraRepository.getUploadResponse(psn,null).getListOfLetters();
+        }
         LetterResponseHelper letterResponseHelper = new LetterResponseHelper(userProfileHolder.getUserProfile().getNosachType(), imageHolder, psn, comparableImageDataList);
-        Matrix classifyMatrix = NNClassifyHelper.buildMatrix(comparableImageDataList, null, false);
+        Matrix classifyMatrix = NNClassifyHelper.buildMatrix(comparableImageDataList, toraItemList, null, false);
 
         // First column contains the classification label. The rest are the indata.
         Matrix xCV = classifyMatrix.getColumns(2, -1);
@@ -142,7 +152,7 @@ public class ClassifyManager {
                         int xOffsetForCorrect = 0;
                         for (int xOffset = -1 * checkOffsetWidth; xOffset <= checkOffsetWidth; xOffset++) {
                             for (int yOffset = -1 * checkOffsetHeight; yOffset <= checkOffsetHeight; yOffset++) {
-                                Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(currentComparableImageData), null, false, xOffset, yOffset);
+                                Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(currentComparableImageData), null,null, false, xOffset, yOffset);
                                 Matrix newHeightXCV = newHeightMatrix.getColumns(2, -1);
                                 double[][] newHeightPredictedClasses = getFirstThreePredictedClasses(nn, newHeightXCV);
                                 if (maxCorrectOnShouldBeColChance < newHeightPredictedClasses[0][shouldBeLetter]) {
@@ -324,7 +334,7 @@ public class ClassifyManager {
                             int maxCorrectOnShouldBeOffset=0;
                             for (int xOffset = -1 * checkOffsetWidth; xOffset <= checkOffsetWidth; xOffset++) {
                                 for (int yOffset = -1 * checkOffsetHeight; yOffset <= checkOffsetHeight; yOffset++) {
-                                    Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0)), null, false, xOffset, yOffset);
+                                    Matrix newHeightMatrix = NNClassifyHelper.buildMatrix(Arrays.asList(letterIndicationAnswer.letterIndication.getComparableImageDataList().get(0)), null,null, false, xOffset, yOffset);
                                     Matrix newHeightXCV = newHeightMatrix.getColumns(2, -1);
                                     double[][] newHeightPredictedClasses = getFirstThreePredictedClasses(nn, newHeightXCV);
                                     if (maxCorrectOnShouldBeColChance < newHeightPredictedClasses[0][shouldBeLetter]) {
@@ -508,7 +518,7 @@ public class ClassifyManager {
         List<LetterIndicationAnswer> listAnswer=new ArrayList<>();
         for (LetterIndication letterIndication : letterIndicationList) {
             if (!CommonMethods.isEmpty(letterIndication.getComparableImageDataList())) {
-                Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), null, false);
+                Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), null,null, false);
                 Matrix secondaryXCV = secondaryClassifyMatrix.getColumns(2, -1);
                 double[][] secondaryPredictedClasses = getFirstThreePredictedClasses(nn, secondaryXCV);
                 double max=Math.max(secondaryPredictedClasses[0][ToraCharacterType.HE.getLetterIndex()],secondaryPredictedClasses[0][ToraCharacterType.QOF.getLetterIndex()]);
@@ -534,7 +544,7 @@ public class ClassifyManager {
         boolean otherLetterFound=false;
         for (LetterIndication letterIndication : letterIndicationList) {
             if (!CommonMethods.isEmpty(letterIndication.getComparableImageDataList())) {
-                Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), null, false);
+                Matrix secondaryClassifyMatrix = NNClassifyHelper.buildMatrix(letterIndication.getComparableImageDataList(), null,null, false);
                 Matrix secondaryXCV = secondaryClassifyMatrix.getColumns(2, -1);
                 double[][] secondaryPredictedClasses = getFirstThreePredictedClasses(nn, secondaryXCV);
                 double secondaryMaxValue = -1.0D;

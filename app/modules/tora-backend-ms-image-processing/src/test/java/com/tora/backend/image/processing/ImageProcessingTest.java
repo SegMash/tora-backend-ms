@@ -55,7 +55,7 @@ public class ImageProcessingTest {
         userProfileHolder.setMaxOfLetterHeight(115);
         userProfileHolder.setAverageOfLetterWidth(41);
         userProfileHolder.setDirtySize(90);
-        userProfileHolder.setDoClassify(true);
+        //userProfileHolder.setDoClassify(true);
         userProfileHolder.setCommonFactor(0.24f);
 
         userProfileHolder.setNosachType(NosachType.TEMAN);

@@ -3,8 +3,11 @@ package com.tora.backend.image.nn;
 import amten.ml.matrix.Matrix;
 import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.model.ComparableImageData;
+import com.tora.backend.domain.model.ToraCharacter;
+import com.tora.backend.domain.model.ToraItem;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.ImageHolder;
+import com.tora.backend.exceptions.PageNotAlignedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,19 +30,19 @@ public class NNClassifyHelper {
 
     private final static Logger logger = LoggerFactory.getLogger(NNClassifyHelper.class);
 
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, Set<ToraCharacterType> lettersFilter, boolean isTrain) {
-        return buildMatrix(comparableImageDataList,lettersFilter, isTrain,0,0, ImageAreasEnum.ALL);
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraItem> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain) {
+        return buildMatrix(comparableImageDataList,toraItemList, lettersFilter, isTrain,0,0, ImageAreasEnum.ALL);
     }
 
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, Set<ToraCharacterType> lettersFilter, boolean isTrain, ImageAreasEnum imageAreasEnum) {
-        return buildMatrix(comparableImageDataList,lettersFilter, isTrain,0,0, imageAreasEnum);
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraItem> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain, ImageAreasEnum imageAreasEnum) {
+        return buildMatrix(comparableImageDataList,toraItemList, lettersFilter, isTrain,0,0, imageAreasEnum);
     }
 
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, Set<ToraCharacterType> lettersFilter, boolean isTrain, int xOffset, int yOffset) {
-        return buildMatrix(comparableImageDataList,lettersFilter, isTrain,xOffset,yOffset, ImageAreasEnum.ALL);
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraItem> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain, int xOffset, int yOffset) {
+        return buildMatrix(comparableImageDataList,toraItemList, lettersFilter, isTrain,xOffset,yOffset, ImageAreasEnum.ALL);
     }
 
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, Set<ToraCharacterType> lettersFilter, boolean isTrain, int xOffset, int yOffset, ImageAreasEnum imageAreasEnum) {
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraItem> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain, int xOffset, int yOffset, ImageAreasEnum imageAreasEnum) {
         List<int[]> lettersList=new ArrayList<>();
         int startX=getStartX(imageAreasEnum);
         int startY=getStartY(imageAreasEnum);
@@ -60,17 +63,18 @@ public class NNClassifyHelper {
 
         int printJump=comparableImageDataList.size()/10;
         int step=0;
-        for (ComparableImageData comparableImageData : comparableImageDataList) {
-
+        int itemIdx=0;
+        for (int idx=0;idx<comparableImageDataList.size();idx++) {
+            ComparableImageData comparableImageData=comparableImageDataList.get(idx);
             if (comparableImageData.isIgnoreTrain() && isTrain) {
                 continue;
             }
             if (printJump>0) {
                 CommonMethods.logProgress(logger, step++, printJump, comparableImageDataList.size());
             }
-            ToraCharacterType toraCharacterType=comparableImageData.getRepresentCharacter();
+            ToraCharacterType toraCharacterType=(toraItemList!=null && itemIdx<toraItemList.size())?((ToraCharacter)toraItemList.get(itemIdx)).getToraCharacterType():null;
             BufferedImage image=comparableImageData.getImage();
-            image=image.getSubimage(startX,startY,width,height);
+
 
             //int[] letterPixels=new int[numOfColls];
             //letterPixels[0]=comparableImageData.getPsn();
@@ -78,15 +82,13 @@ public class NNClassifyHelper {
                 //letterPixels[1] = toraCharacterType.getLetterIndex();
                 //אם מתאמנים ויש 2 חלקים אזי בהחרח החלק התחתון שייך לה/ק
                 if (isTrain) {
-                    if ((toraCharacterType.equals(ToraCharacterType.HE) || toraCharacterType.equals(ToraCharacterType.QOF))
-                            && !CommonMethods.isEmpty(comparableImageData.getLetterIndications())
-                            && !CommonMethods.isEmpty(comparableImageData.getLetterIndications().get(0).getComparableImageDataList())) {
-                        if (comparableImageData.getLetterIndications().size() < 2) {
-                            throw new RuntimeException("Page is not good for training! letters are not aligned with original text!");
+                    if (toraCharacterType.equals(ToraCharacterType.HE) || toraCharacterType.equals(ToraCharacterType.QOF)) {
+                        if (CommonMethods.isEmpty(comparableImageData.getLetterIndications()) || comparableImageData.getLetterIndications().get(0).getLetters().length < 2) {
+                            throw new PageNotAlignedException(comparableImageData.getPsn(),"Page is not good for training! letters are not aligned with original text!");
                         }
-                        //אם זו האות ה/ק אזי שמור רק את החלק הקטן של האות (החלק העליון צריך להיות כמו ד/ר
-                        //image = comparableImageData.getLetterIndications().get(1).getComparableImageDataList().get(0).getImage();
-
+                        //אם אנחנו באות ה/ק אזי קח את התו המאוחד של שני החלקים
+                        image = comparableImageData.getLetterIndications().get(0).getComparableImageDataList().get(0).getImage();
+                        idx++;
                     }
                 }
             } else {
@@ -96,6 +98,9 @@ public class NNClassifyHelper {
                     //letterPixels[1] = -1; //it doesn't matter
                 }
             }
+
+            image=image.getSubimage(startX,startY,width,height);
+
             if (lettersFilter==null || (toraCharacterType!=null && lettersFilter.contains(toraCharacterType))) {
                 addLetter(
                         lettersList,
@@ -109,6 +114,7 @@ public class NNClassifyHelper {
                 );
             }
 
+            itemIdx++;
         }
         Matrix matrix=new Matrix(lettersList.size(),numOfColls);
         for (int row=0;row<lettersList.size();row++) {
@@ -267,7 +273,6 @@ public class NNClassifyHelper {
         int invertStart=comparableImageData.getxLeft()/scale-x;
         int indexWidth=comparableImageData.getWidth()/scale;
         invertImage(newSubImage,invertStart,indexWidth,0,newSubImage.getHeight());
-
         return newSubImage;
     }
 

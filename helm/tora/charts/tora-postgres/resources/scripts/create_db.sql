@@ -80,14 +80,8 @@ CREATE TABLE IF NOT EXISTS public.upload_status
 (
     xUserId VARCHAR(36),
     transactionId VARCHAR(36),
-    nosachType VARCHAR(20),
     psn INT,
-    avgLetterWidth INT,
-    maxLetterHeight INT,
     imageStatusEnum VARCHAR(100),
-    threshold INT,
-    numOfExpectedLetters INT,
-    numOfFetchLetters INT,
     updateTime TIMESTAMP
 );
 
@@ -99,7 +93,28 @@ CREATE TABLE IF NOT EXISTS public.train_result
     goodPages VARCHAR(1000),
     badPages VARCHAR(1000),
     trainStatusEnum VARCHAR(100),
+    trainStatusEnumParams VARCHAR(1000),
     crossValidationResult DOUBLE PRECISION,
     countLettersMap VARCHAR(300),
     updateTime TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS public.upload_images
+(
+    xUserId    VARCHAR(36),
+    psn        INT,
+    scale      INT,
+    imageBytes BYTEA
+);
+
+CREATE TABLE IF NOT EXISTS public.image_metadata
+(
+    xUserId VARCHAR(36),
+    psn INT,
+    nosachType VARCHAR(20),
+    avgLetterWidth INT,
+    maxLetterHeight INT,
+    threshold INT,
+    numOfExpectedLetters INT,
+    numOfFetchLetters INT
 );

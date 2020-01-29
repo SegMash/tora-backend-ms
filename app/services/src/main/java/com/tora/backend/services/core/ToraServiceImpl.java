@@ -4,12 +4,22 @@ import com.tora.backend.common.CommonMethods;
 import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.messaging.*;
-import com.tora.backend.domain.model.*;
-import com.tora.backend.domain.model.enums.*;
+import com.tora.backend.domain.model.ComparableImageData;
+import com.tora.backend.domain.model.LetterImageInfo;
+import com.tora.backend.domain.model.Page;
+import com.tora.backend.domain.model.ToraItem;
+import com.tora.backend.domain.model.enums.ImageStatusEnum;
+import com.tora.backend.domain.model.enums.NosachType;
+import com.tora.backend.domain.model.enums.ResponseLetterReasonEnum;
+import com.tora.backend.domain.model.enums.TrainStatusEnum;
+import com.tora.backend.domain.model.image.ImageHolder;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.response.ClassifyResponse;
 import com.tora.backend.domain.response.LetterPlaceResponse;
 import com.tora.backend.domain.response.LetterResponse;
 import com.tora.backend.domain.response.UploadResponse;
+import com.tora.backend.exceptions.PageNotAlignedException;
+import com.tora.backend.exceptions.PageNotLoadedException;
 import com.tora.backend.image.nn.ClassifyManager;
 import com.tora.backend.image.nn.NNToraCharacterClassification;
 import com.tora.backend.image.processing.ImageProcessing;
@@ -91,7 +101,7 @@ public class ToraServiceImpl implements ToraService {
         int psn=imageProcessingRequest.getPsn();
         BufferedImage image=CommonMethods.getBufferedImage(imageProcessingRequest.getImageBytes());
         Integer threshold=imageProcessingRequest.getThreshold();
-        boolean doClassify=imageProcessingRequest.isDoClassify();
+        //boolean doClassify=imageProcessingRequest.isDoClassify();
 
         Page currentPage=toraDataManager.getToraPagesData(nosachType).get(psn);
         userProfileHolder.setNosachType(nosachType);
@@ -113,9 +123,10 @@ public class ToraServiceImpl implements ToraService {
 
         UploadResponse uploadResponse=new UploadResponse(psn,comparableImageDataList,currentPage.getNumOfLetters(),threshold);
         logger.info("Save Page "+currentPage.getPageIndex()+" Should has: "+currentPage.getNumOfLetters()+" Letters");
-        if (!doClassify) { //לשמור מידע לאימון עתידי
+        //if (!doClassify) { //לשמור מידע לאימון עתידי
             toraRepository.saveUploadResponse(uploadResponse,psn);
-        }
+            toraRepository.saveImageHolder(psn,new ImageHolder(image));
+        //}
         return uploadResponse;    }
 
     @Override
@@ -124,17 +135,20 @@ public class ToraServiceImpl implements ToraService {
         try {
             logger.info(OffsetDateTime.now().toString());
             List<ComparableImageData> comparableImageDataList=getComparableImageDataList(trainRequest);
+            List<ToraItem> toraItemList = getAllRepresentedLetters(trainRequest.getIncludePages());
             logger.info(OffsetDateTime.now().toString());
             if (CommonMethods.isEmpty(comparableImageDataList)) {
                 this.updateTrainStatus(new TrainResults(
                         null,
                         null,
-                        TrainStatusEnum.TRAIN_NO_LETTERS, 0,
+                        TrainStatusEnum.TRAIN_NO_LETTERS,
+                        null,
+                        0,
                         null));
                 return;
             }
             logger.info(OffsetDateTime.now().toString());
-            TrainResults trainResults=nnToraCharacterClassification.train(trainRequest,comparableImageDataList);
+            TrainResults trainResults=nnToraCharacterClassification.train(trainRequest,comparableImageDataList,toraItemList);
             this.updateTrainStatus(trainResults);
 
                 //nnToraCharacterClassification.trainHeKuf(comparableImageDataList);
@@ -143,7 +157,17 @@ public class ToraServiceImpl implements ToraService {
             //updateAvgPointsStatistics(toraProfile);
             //toraRepository.saveTORAProfile(toraProfile);
             logger.info("Done Training. Check Results.");
-        } catch (Exception e) {
+        } catch (PageNotAlignedException e) {
+            this.updateTrainStatus(new TrainResults(
+                    null,
+                    null,
+                    TrainStatusEnum.PAGE_NOT_ALIGNED,
+                    Arrays.asList(String.valueOf(e.getPsn())),
+                    0,
+                    null));
+            return;
+        }
+        catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException(e);
         }
@@ -169,7 +193,8 @@ public class ToraServiceImpl implements ToraService {
             //ImageHolder imageHolder=new ImageHolder(CommonMethods.getBufferedImage(classifyProcessingRequest.getImageBytes()));
             List<LetterResponse> pageLetterResponses=null;
             //pageLetterResponses=nnClassifyManager.classifyHeQuf(toraProfile, psn, image, comparableImageDataList);
-            pageLetterResponses = nnClassifyManager.classify(classifyProcessingRequest);
+            List<ToraItem> toraItemList = getAllRepresentedLetters(Arrays.asList(classifyProcessingRequest.getPsn()));
+            pageLetterResponses = nnClassifyManager.classify(classifyProcessingRequest,toraItemList);
             //toraDataManager.printResults(pageLetterResponses);
             List<LetterResponse> newLetterResponses=new ArrayList<>();
             for (LetterResponse letterResponse : pageLetterResponses) {
@@ -237,8 +262,39 @@ public class ToraServiceImpl implements ToraService {
     }
 
 
+    private List<ToraItem> getAllRepresentedLetters(Collection<Integer> psnList) {
+        List<ToraItem> allToraItems=new LinkedList<>();
+        for (int psn : psnList) {
+            ImageMetadata imageMetadata=toraRepository.getImageMetadata(psn);
+            if (imageMetadata==null) {
+                updateUploadStatus(new StatusUpdateRequest(
+                        new ImageMetadata(
+                                psn,
+                                userProfileHolder.getUserProfile().getNosachType(),
+                                0,
+                                0),
+                        ImageStatusEnum.PAGE_NOT_LOADED));
+                throw new PageNotLoadedException(psn,"Page not loaded yet!");
+            }
+            NosachType nosachType=imageMetadata.getNosachType();
+            Page currentPage=toraDataManager.getToraPagesData(nosachType).get(psn);
+            allToraItems.addAll(currentPage.getPageItemListNoSpaces());
+        }
+        return allToraItems;
+    }
 
     private List<ComparableImageData> getComparableImageDataList(TrainRequest trainRequest) {
+        List<Integer> includePages = new LinkedList<>(trainRequest.getIncludePages());
+        List<ComparableImageData> allComparableImageDataList=new LinkedList<>();
+        for (int psn : includePages) {
+            logger.info(String.format("Load Letters Of page: %d", psn));
+            List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn, trainRequest.getSpecificLetters()).getListOfLetters();
+            allComparableImageDataList.addAll(comparableImageDataList);
+        }
+        return allComparableImageDataList;
+    }
+
+    private List<ComparableImageData> getComparableImageDataListWithSelector(TrainRequest trainRequest) {
         Integer letterCount = trainRequest.getMaxPerLetter();
         List<Integer> includePages = new ArrayList<>(trainRequest.getIncludePages());
 
@@ -410,5 +466,24 @@ public class ToraServiceImpl implements ToraService {
     private String getStatusKey(int psn, NosachType nosachType) {
         String key=String.format("%d#%s",psn,nosachType.toString());
         return key;
+    }
+
+    @Override
+    public void populateUserProfile(int psn) {
+        ImageMetadata imageMetadata=toraRepository.getImageMetadata(psn);
+        if (imageMetadata!=null && imageMetadata.getNosachType()!=null) {
+            userProfileHolder.setNosachType(imageMetadata.getNosachType());
+            userProfileHolder.setAverageOfLetterWidth(imageMetadata.getAvgLetterWidth());
+            userProfileHolder.setMaxOfLetterHeight(imageMetadata.getMaxLetterHeight());
+        } else {
+            updateUploadStatus(new StatusUpdateRequest(
+                    new ImageMetadata(
+                            psn,
+                            userProfileHolder.getUserProfile().getNosachType(),
+                            0,
+                            0),
+                    ImageStatusEnum.PAGE_NOT_LOADED));
+            throw new PageNotLoadedException(psn,"Page not loaded yet!");
+        }
     }
 }

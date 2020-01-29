@@ -24,6 +24,11 @@ public class ImageHolder implements Serializable {
         scaleImageBuffer.getGraphics().drawImage(scaleImage,0,0,null);
     }
 
+    public ImageHolder(BufferedImage image, int scale) {
+        this.scaleImageBuffer=image;
+        this.scale=scale;
+    }
+
 
     private void writeObject(ObjectOutputStream out) throws IOException {
         out.defaultWriteObject();

@@ -7,6 +7,7 @@ import amten.ml.matrix.MatrixUtils;
 import com.tora.backend.domain.messaging.TrainRequest;
 import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.ComparableImageData;
+import com.tora.backend.domain.model.ToraItem;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
@@ -39,10 +40,11 @@ public class NNToraCharacterClassification {
         this.toraRepository=toraRepositoryConfiguration.getToraRepository();
     }
 
-    public TrainResults train(TrainRequest trainRequest, List<ComparableImageData> comparableImageDataList) throws Exception {
+    public TrainResults train(TrainRequest trainRequest, List<ComparableImageData> comparableImageDataList, List<ToraItem> toraItemList) throws Exception {
         logger.info("Build Matrix...");
         logger.info(OffsetDateTime.now().toString());
-        Matrix trainMatrix=NNClassifyHelper.buildMatrix(comparableImageDataList, trainRequest.getSpecificLetters(), true,ImageAreasEnum.ALL);
+
+        Matrix trainMatrix=NNClassifyHelper.buildMatrix(comparableImageDataList, toraItemList, trainRequest.getSpecificLetters(), true,ImageAreasEnum.ALL);
         logger.info(OffsetDateTime.now().toString());
         logger.info("Split Matrix...");
         logger.info(OffsetDateTime.now().toString());
@@ -118,7 +120,7 @@ public class NNToraCharacterClassification {
         double crossValidationResult=(double) correct/predictedClasses.length*100;
         System.out.println("Crossvalidation set accuracy: " + String.format("%.5g", crossValidationResult) + "%");
         TrainStatusEnum trainStatusEnum=crossValidationResult==100?TrainStatusEnum.TRAIN_SUCESS:TrainStatusEnum.TRAIN_FAILED;
-        TrainResults trainResults=new TrainResults(setOfGoodPages,setOfBadPages,trainStatusEnum,crossValidationResult,countLettersMap);
+        TrainResults trainResults=new TrainResults(setOfGoodPages,setOfBadPages,trainStatusEnum,null,crossValidationResult,countLettersMap);
         return trainResults;
     }
 

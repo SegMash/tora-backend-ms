@@ -162,7 +162,7 @@ public class UserProfileHolder {
         userThreadLocal.set(userProfile);
     }
 
-    public void setDoClassify(boolean doClassify) {
+    /*public void setDoClassify(boolean doClassify) {
         UserProfile userProfile = userThreadLocal.get();
         if (userProfile == null) {
             userProfile = new UserProfile();
@@ -170,7 +170,7 @@ public class UserProfileHolder {
         userProfile.setDoClassify(doClassify);
         userThreadLocal.set(userProfile);
     }
-
+*/
     public void setMinCorrectChance(float minCorrectChance) {
         UserProfile userProfile = userThreadLocal.get();
         if (userProfile == null) {

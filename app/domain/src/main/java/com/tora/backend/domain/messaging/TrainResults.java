@@ -4,6 +4,7 @@ import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
 
 import java.io.Serializable;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
@@ -14,18 +15,20 @@ public class TrainResults implements Serializable{
     private Set<Integer> goodPages;
     private Set<Integer> badPages;
     private TrainStatusEnum trainStatusEnum;
+    private Collection<String> trainStatusEnumParams;
     private double crossValidationResult;
     private Map<ToraCharacterType,Integer> countLettersMap;
 
 
     public TrainResults() {}
 
-    public TrainResults(Set<Integer> goodPages, Set<Integer> badPages, TrainStatusEnum trainStatusEnum, double crossValidationResult,Map<ToraCharacterType,Integer> countLettersMap) {
+    public TrainResults(Set<Integer> goodPages, Set<Integer> badPages, TrainStatusEnum trainStatusEnum, Collection<String> trainStatusEnumParams, double crossValidationResult,Map<ToraCharacterType,Integer> countLettersMap) {
         this.goodPages = goodPages;
         this.badPages = badPages;
         this.trainStatusEnum = trainStatusEnum;
         this.crossValidationResult = crossValidationResult;
         this.countLettersMap=countLettersMap;
+        this.trainStatusEnumParams = trainStatusEnumParams;
     }
 
     public Set<Integer> getGoodPages() {
@@ -66,5 +69,13 @@ public class TrainResults implements Serializable{
 
     public void setCountLettersMap(Map<ToraCharacterType, Integer> countLettersMap) {
         this.countLettersMap = countLettersMap;
+    }
+
+    public Collection<String> getTrainStatusEnumParams() {
+        return trainStatusEnumParams;
+    }
+
+    public void setTrainStatusEnumParams(Collection<String> trainStatusEnumParams) {
+        this.trainStatusEnumParams = trainStatusEnumParams;
     }
 }

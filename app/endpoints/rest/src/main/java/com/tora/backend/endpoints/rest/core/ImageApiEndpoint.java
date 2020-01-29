@@ -6,6 +6,7 @@ import com.tora.backend.domain.messaging.ImageProcessingRequest;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.model.enums.ImageStatusEnum;
 import com.tora.backend.domain.model.enums.NosachType;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.endpoints.rest.api.interfaces.ImagesApi;
 import com.tora.backend.security.api.SecurityManagerInt;
 import com.tora.backend.services.api.ToraService;
@@ -46,13 +47,13 @@ public class ImageApiEndpoint implements ImagesApi {
 
     @Override
     public ResponseEntity<String> uploadPageImage(@ApiParam(value = "", required=true, allowableValues="ASHKENAZ, SFARAD, TEMAN, MEGILA_TEMAN") @RequestParam(value="nosach", required=true)  String nosach, @ApiParam(value = "Page Serial Number (1...)", required=true) @RequestParam(value="psn", required=true)  Integer psn, @ApiParam(value = "", defaultValue="false") @RequestParam(value="debug", required=false)  Boolean debug, @ApiParam(value = "", defaultValue="false") @RequestParam(value="classify", required=false)  Boolean classify, @ApiParam(value = "", defaultValue="false") @RequestParam(value="removeTags", required=false)  Boolean removeTags, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageWidth", required=false)  Integer imageWidth, @ApiParam(value = "Average Size of a letter") @RequestParam(value="imageHeight", required=false)  Integer imageHeight, @ApiParam(value = "Black-White Threshold of grayscale image") @RequestParam(value="threshold", required=false)  Integer threshold, @ApiParam(value = "Width Of Tag On a Letter") @RequestParam(value="tagWidth", required=false)  Integer tagWidth, @ApiParam(value = "common area factor between 2 parts of lettter") @RequestParam(value="commonFactor", required=false)  Float commonFactor, @ApiParam(value = "min value for correct chance. default 0.1 (10%)") @RequestParam(value="minCorrectChance", required=false)  Float minCorrectChance, @ApiParam(value = "Max Size of Dirty In Pixels. default 100. (600 DPI)") @RequestParam(value="dirtySize", required=false)  Integer dirtySize, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile image, @ApiParam(value = "file detail") @Valid @RequestPart("file") MultipartFile zip) {
-        if (classify==null) {
+        /*if (classify==null) {
             classify=Boolean.FALSE;
         } else {
             if (classify==Boolean.TRUE) {
                 userProfileHolder.setDoClassify(true);
             }
-        }
+        }*/
         if (removeTags==null) {
             userProfileHolder.setToRemoveTags(false);
         } else {
@@ -102,9 +103,11 @@ public class ImageApiEndpoint implements ImagesApi {
                 logger.error("Can't parse image!");
                 return ResponseEntity.badRequest().build();
             }
-            ImageProcessingRequest request=new ImageProcessingRequest(userProfileHolder.getUserProfile(), NosachType.valueOf(nosach),imageBytes, psn,threshold,classify);
+            ImageProcessingRequest request=new ImageProcessingRequest(userProfileHolder.getUserProfile(), NosachType.valueOf(nosach),imageBytes, psn,threshold);
             imageProcessingConnector.publish(request);
-            toraService.updateUploadStatus(new StatusUpdateRequest(NosachType.valueOf(nosach),psn, 0, 0, ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
+            toraService.updateUploadStatus(new StatusUpdateRequest(
+                    new ImageMetadata(psn, NosachType.valueOf(nosach), 0, 0),
+                    ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
         }
         return new ResponseEntity<>(securityManager.getTransactionId(), HttpStatus.OK);
     }

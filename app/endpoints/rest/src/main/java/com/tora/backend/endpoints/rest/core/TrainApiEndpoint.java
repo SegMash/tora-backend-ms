@@ -52,6 +52,7 @@ public class TrainApiEndpoint implements TrainApi {
                 null,
                 null,
                 TrainStatusEnum.TRAIN_IN_PROC,
+                null,
                 0,
                 null));
         trainProcessingConnector.publish(trainRequest);

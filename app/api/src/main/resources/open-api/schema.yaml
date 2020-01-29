@@ -271,13 +271,30 @@ paths:
         - application/json
       summary: Classify a set of images.
       description: Classify a set of images.
-      operationId: classifyPages
+      operationId: doClassifyPages
       parameters:
         - name: pages
           in: body
           required: true
           schema:
             $ref: '#/definitions/PagesCollection'
+      responses:
+        '200':
+          description: Successful operation.
+          schema:
+            type: string
+  /classify/{psn}:
+    get:
+      summary: Get classify a set of images.
+      description: Get classify a set of images.
+      operationId: getClassifyPages
+      parameters:
+        - name: psn
+          in: path
+          description: The id of the page
+          required: true
+          type: integer
+          format: int32
       responses:
         '200':
           description: Successful operation.
@@ -317,6 +334,11 @@ definitions:
   PagesCollection:
     type: object
     properties:
+      minCorrectChance:
+          required: false
+          description: min value for correct chance. default 0.1 (10%)
+          type: number
+          format: float
       pages:
         type: array
         items:

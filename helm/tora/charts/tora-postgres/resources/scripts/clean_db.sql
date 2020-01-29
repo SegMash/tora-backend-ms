@@ -1,7 +1,9 @@
-drop table public.comparable_data;
-drop table public.letter_indication;
-drop table public.neural_network;
-drop table letter_response;
-drop table classify_response;
-drop table upload_status;
-drop table train_result;
+truncate table public.comparable_data;
+truncate table public.letter_indication;
+truncate table public.neural_network;
+truncate table letter_response;
+truncate table classify_response;
+truncate table upload_status;
+truncate table train_result;
+truncate table image_metadata;
+truncate table upload_images;

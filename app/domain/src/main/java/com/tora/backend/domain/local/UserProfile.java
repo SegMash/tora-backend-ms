@@ -22,7 +22,7 @@ public class UserProfile implements Cloneable{
     int maxHeightSubLetter=63;
     boolean toRemoveTags=false;
     boolean debug=false;
-    boolean doClassify=false;
+    //boolean doClassify=false;
     int dirtySize=100;
     float minCorrectChance=0;
 
@@ -51,12 +51,12 @@ public class UserProfile implements Cloneable{
                 ", maxHeightSubLetter=" + maxHeightSubLetter +
                 ", toRemoveTags=" + toRemoveTags +
                 ", debug=" + debug +
-                ", doClassify=" + doClassify +
+                //", doClassify=" + doClassify +
                 ", minCorrectChance=" + minCorrectChance +
                 '}';
     }
 
-    public long getNumOfLines() {
+    long getNumOfLines() {
         return numOfLines;
     }
 
@@ -64,7 +64,7 @@ public class UserProfile implements Cloneable{
         return nosachType;
     }
 
-    public void setNosachType(NosachType nosachType) {
+    void setNosachType(NosachType nosachType) {
         this.nosachType = nosachType;
     }
 
@@ -72,7 +72,7 @@ public class UserProfile implements Cloneable{
         return minSpaceBetweenWords;
     }
 
-    public void setMinSpaceBetweenWords(int minSpaceBetweenWords) {
+    void setMinSpaceBetweenWords(int minSpaceBetweenWords) {
         this.minSpaceBetweenWords = minSpaceBetweenWords;
     }
 
@@ -80,11 +80,11 @@ public class UserProfile implements Cloneable{
         return extraWrittenOnSpaceSize;
     }
 
-    public void setExtraWrittenOnSpaceSize(int extraWrittenOnSpaceSize) {
+    void setExtraWrittenOnSpaceSize(int extraWrittenOnSpaceSize) {
         this.extraWrittenOnSpaceSize = extraWrittenOnSpaceSize;
     }
 
-    public void setNumOfLines(long numOfLines) {
+    void setNumOfLines(long numOfLines) {
         this.numOfLines = numOfLines;
     }
 
@@ -92,7 +92,7 @@ public class UserProfile implements Cloneable{
         return imageThreshold;
     }
 
-    public void setImageThreshold(int imageThreshold) {
+    void setImageThreshold(int imageThreshold) {
         this.imageThreshold = imageThreshold;
     }
 
@@ -100,7 +100,7 @@ public class UserProfile implements Cloneable{
         return angleOfImageList;
     }
 
-    public void setAngleOfImageList(List<Float> angleOfImageList) {
+    void setAngleOfImageList(List<Float> angleOfImageList) {
         this.angleOfImageList = angleOfImageList;
     }
 
@@ -108,7 +108,7 @@ public class UserProfile implements Cloneable{
         return debug;
     }
 
-    public void setDebug(boolean debug) {
+    void setDebug(boolean debug) {
         this.debug = debug;
     }
 
@@ -116,7 +116,7 @@ public class UserProfile implements Cloneable{
         return averageOfLetterWidth;
     }
 
-    public void setAverageOfLetterWidth(int averageOfLetterWidth) {
+    void setAverageOfLetterWidth(int averageOfLetterWidth) {
         this.averageOfLetterWidth = averageOfLetterWidth;
     }
 
@@ -124,7 +124,7 @@ public class UserProfile implements Cloneable{
         return maxOfLetterHeight;
     }
 
-    public void setMaxOfLetterHeight(int maxOfLetterHeight) {
+    void setMaxOfLetterHeight(int maxOfLetterHeight) {
         this.maxOfLetterHeight = maxOfLetterHeight;
     }
 
@@ -132,7 +132,7 @@ public class UserProfile implements Cloneable{
         return tagWidth;
     }
 
-    public void setTagWidth(int tagWidth) {
+    void setTagWidth(int tagWidth) {
         this.tagWidth=tagWidth;
     }
 
@@ -140,7 +140,7 @@ public class UserProfile implements Cloneable{
         return commonFactor;
     }
 
-    public void setCommonFactor(float commonFactor) {
+    void setCommonFactor(float commonFactor) {
         this.commonFactor = commonFactor;
     }
 
@@ -148,7 +148,7 @@ public class UserProfile implements Cloneable{
         return spaceBetweenLines;
     }
 
-    public void setSpaceBetweenLines(int spaceBetweenLines) {
+    void setSpaceBetweenLines(int spaceBetweenLines) {
         this.spaceBetweenLines = spaceBetweenLines;
     }
 
@@ -156,7 +156,7 @@ public class UserProfile implements Cloneable{
         return toRemoveTags;
     }
 
-    public void setToRemoveTags(boolean toRemoveTags) {
+    void setToRemoveTags(boolean toRemoveTags) {
         this.toRemoveTags = toRemoveTags;
     }
 
@@ -164,23 +164,23 @@ public class UserProfile implements Cloneable{
         return maxHeightSubLetter;
     }
 
-    public void setMaxHeightSubLetter(int maxHeightSubLetter) {
+    void setMaxHeightSubLetter(int maxHeightSubLetter) {
         this.maxHeightSubLetter = maxHeightSubLetter;
     }
 
-    public boolean isDoClassify() {
+    /*public boolean isDoClassify() {
         return doClassify;
     }
 
-    public void setDoClassify(boolean doClassify) {
+    void setDoClassify(boolean doClassify) {
         this.doClassify = doClassify;
-    }
+    }*/
 
     public int getDirtySize() {
         return dirtySize;
     }
 
-    public void setDirtySize(int dirtySize) {
+    void setDirtySize(int dirtySize) {
         this.dirtySize = dirtySize;
     }
 
@@ -188,7 +188,7 @@ public class UserProfile implements Cloneable{
         return minCorrectChance;
     }
 
-    public void setMinCorrectChance(float minCorrectChance) {
+    void setMinCorrectChance(float minCorrectChance) {
         this.minCorrectChance = minCorrectChance;
     }
 }
