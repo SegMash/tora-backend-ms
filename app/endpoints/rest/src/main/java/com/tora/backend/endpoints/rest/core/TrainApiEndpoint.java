@@ -1,9 +1,11 @@
 package com.tora.backend.endpoints.rest.core;
 
 import com.tora.backend.common.CommonMethods;
-import com.tora.backend.connectors.amqp.api.TrainProcessingConnector;
-import com.tora.backend.domain.messaging.TrainRequest;
+import com.tora.backend.connectors.amqp.api.PreTrainProcessingConnector;
+import com.tora.backend.domain.messaging.PreTrainRequest;
+import com.tora.backend.domain.messaging.TrainPageStatus;
 import com.tora.backend.domain.messaging.TrainResults;
+import com.tora.backend.domain.model.enums.PageTrainStatusEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
 import com.tora.backend.endpoints.rest.api.interfaces.TrainApi;
@@ -18,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
-import java.util.HashSet;
 
 /**
  * Created by SEGEVM on 7/15/2019.
@@ -27,35 +28,45 @@ import java.util.HashSet;
 public class TrainApiEndpoint implements TrainApi {
 
     private final ToraService toraService;
-    private final TrainProcessingConnector trainProcessingConnector;
+    private final PreTrainProcessingConnector preTrainProcessingConnector;
     private final SecurityManagerInt securityManager;
 
     @Autowired
     public TrainApiEndpoint(final ToraService toraService,
-                            final TrainProcessingConnector trainProcessingConnector,
+                            final PreTrainProcessingConnector preTrainProcessingConnector,
                             final SecurityManagerInt securityManager) {
         this.toraService=toraService;
-        this.trainProcessingConnector=trainProcessingConnector;
+        this.preTrainProcessingConnector=preTrainProcessingConnector;
         this.securityManager=securityManager;
     }
 
     @Override
     public ResponseEntity<String> trainPages(@ApiParam(value = "" ,required=true )  @Valid @RequestBody LettersCollection letters) {
-        //toraService.trainPages(letters.getUuids(),letters.getMaxPerLetter(),letters.getExcludePages(), letters.getIncludePages());
-        TrainRequest trainRequest=new TrainRequest(new HashSet<>(letters.getIncludePages()),letters.getMaxPerLetter());
-        if (!CommonMethods.isEmpty(letters.getFilterLetters())) {
-            for (Integer letterInt : letters.getFilterLetters()) {
-                trainRequest.addSpecificLetters(ToraCharacterType.forindexNumber(letterInt));
+
+        for (Integer psn : letters.getIncludePages()) {
+
+            PreTrainRequest preTrainRequest = new PreTrainRequest(psn, letters.getIncludePages().size(), letters.getMaxPerLetter());
+            if (!CommonMethods.isEmpty(letters.getFilterLetters())) {
+                for (Integer letterInt : letters.getFilterLetters()) {
+                    preTrainRequest.addSpecificLetters(ToraCharacterType.forindexNumber(letterInt));
+                }
             }
+            toraService.updateTrainResults(new TrainResults(
+                    null,
+                    null,
+                    TrainStatusEnum.TRAIN_IN_PROC,
+                    null,
+                    0,
+                    null));
+            toraService.updatePageTrainStatus(new TrainPageStatus(
+                    psn,
+                    PageTrainStatusEnum.PRE_TRAIN_PENDING,
+                    null,
+                    0,
+                    null));
+            preTrainProcessingConnector.publish(preTrainRequest);
         }
-        toraService.updateTrainStatus(new TrainResults(
-                null,
-                null,
-                TrainStatusEnum.TRAIN_IN_PROC,
-                null,
-                0,
-                null));
-        trainProcessingConnector.publish(trainRequest);
+
         return new ResponseEntity<>(securityManager.getTransactionId(), HttpStatus.OK);
     }
 }

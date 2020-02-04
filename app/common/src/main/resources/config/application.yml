@@ -40,12 +40,22 @@ spring:
         ClassifyProcessingInput:
           group: ClassifyProcessQueue
           destination: ClassifyProcessing-Exchange
+        PreTrainChannelOutput:
+          group: PreTrainQueue
+          destination: PreTrain-Exchange
+        PreTrainChannelInput:
+          group: PreTrainQueue
+          destination: PreTrain-Exchange
         TrainChannelOutput:
-          group: TrainQueue
           destination: Train-Exchange
         TrainChannelInput:
-          group: TrainQueue
           destination: Train-Exchange
+        PostTrainChannelOutput:
+          group: PostTrainQueue
+          destination: PostTrain-Exchange
+        PostTrainChannelInput:
+          group: PostTrainQueue
+          destination: PostTrain-Exchange
       rabbit:
         bindings:
           ManagerApiOutput:
@@ -60,12 +70,28 @@ spring:
           ClassifyProcessingInput:
             consumer:
               exclusive: false
-          TrainChannelOutput:
+          PreTrainChannelOutput:
             producer:
               exchangeType: topic
+          PreTrainChannelInput:
+            group: PreTrainQueue
+            consumer:
+              exclusive: false
+
+          TrainChannelOutput:
+            producer:
+              exchangeType: fanout
           TrainChannelInput:
             consumer:
               exclusive: false
+
+          PostTrainChannelOutput:
+            producer:
+              exchangeType: topic
+          PostTrainChannelInput:
+            group: PostTrainQueue
+            consumer:
+              exclusive: true
 app:
   db: ${env.app.db.type}
   postgres:
@@ -73,3 +99,8 @@ app:
       port: ${env.services.postgres.port}
       user: ${env.services.postgres.user}
       pass: ${env.services.postgres.pass}
+
+logging:
+  level:
+    org.springframework.amqp.rabbit.connection.CachingConnectionFactory: WARN
+    org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer: ERROR

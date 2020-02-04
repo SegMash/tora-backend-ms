@@ -7,3 +7,4 @@ truncate table upload_status;
 truncate table train_result;
 truncate table image_metadata;
 truncate table upload_images;
+truncate table pre_train_matrix;

@@ -2,6 +2,7 @@ package com.tora.backend.endpoints.rest.core;
 
 import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
+import com.tora.backend.domain.messaging.TrainPageStatus;
 import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
@@ -46,7 +47,7 @@ public class StatusApiEndPoint implements StatusApi {
             } catch (InterruptedException e) {
                 return new ResponseEntity<TrainStatus>(trainStatus, HttpStatus.INTERNAL_SERVER_ERROR);
             }
-        } while (wait && trainStatus!=null && trainStatus.getTrainStatusCode().equals(TrainStatusEnum.TRAIN_IN_PROC.name()));
+        } while (wait && trainStatus!=null && trainStatus.getTrainStatusCode()!=null && (trainStatus.getTrainStatusCode().equals(TrainStatusEnum.TRAIN_IN_PROC.name())  || trainStatus.getTrainStatusCode().equals(TrainStatusEnum.TRAIN_PARTIAL_FINISHED.name())));
         return new ResponseEntity<TrainStatus>(trainStatus, HttpStatus.OK);
     }
 
@@ -67,7 +68,7 @@ public class StatusApiEndPoint implements StatusApi {
 
     private ActionStatus getActionStatus() {
         List<StatusUpdateRequest> userStatuses=toraService.getUserImagesStatus();
-        if (userStatuses==null) {
+        if (CommonMethods.isEmpty(userStatuses)) {
             return null;
         }
         ActionStatus actionStatus=new ActionStatus();
@@ -115,31 +116,44 @@ public class StatusApiEndPoint implements StatusApi {
     }
 
     private TrainStatus getTrainStatus() {
+        List<TrainPageStatus> trainPageStatuses=toraService.getUserTrainPageStatus();
         TrainResults trainResults=toraService.getUserTrainResult();
-        if (trainResults==null) {
+        if (CommonMethods.isEmpty(trainPageStatuses)) {
             return null;
         }
         TrainStatus trainStatus=new TrainStatus();
-        trainStatus.setTrainStatusCode(trainResults.getTrainStatusEnum().name());
-        String msgFormat=trainResults.getTrainStatusEnum().toString();
-        Collection<String> msgParams=trainResults.getTrainStatusEnumParams();
-        trainStatus.setTrainStatusMessage(CommonMethods.formatMessage(msgFormat,msgParams));
-        trainStatus.setCrossValidation(trainResults.getCrossValidationResult());
-        if (trainResults.getBadPages()!=null) {
-            trainStatus.badPages(new ArrayList<>(trainResults.getBadPages()));
-        }
-        if (trainResults.getGoodPages()!=null) {
-            trainStatus.goodPages(new ArrayList<>(trainResults.getGoodPages()));
-        }
-        Map<ToraCharacterType, Integer> countLetters=trainResults.getCountLettersMap();
-        if (countLetters!=null) {
-            for (ToraCharacterType toraCharacterType : countLetters.keySet()) {
-                TrainStatusLettersSummary trainStatusLettersSummary=new TrainStatusLettersSummary();
-                trainStatusLettersSummary.setLetterType(toraCharacterType.toString());
-                trainStatusLettersSummary.setLetterCount(countLetters.get(toraCharacterType));
-                trainStatus.addLettersSummaryItem(trainStatusLettersSummary);
+
+        if (trainResults!=null) {
+            trainStatus.setTrainStatusCode(trainResults.getTrainStatusEnum().name());
+            String msgFormat = trainResults.getTrainStatusEnum().toString();
+            Collection<String> msgParams = trainResults.getTrainStatusEnumParams();
+            trainStatus.setTrainStatusMessage(CommonMethods.formatMessage(msgFormat, msgParams));
+            trainStatus.setTotalCrossValidation(trainResults.getCrossValidationResult());
+            if (trainResults.getBadPages() != null) {
+                trainStatus.badPages(new ArrayList<>(trainResults.getBadPages()));
+            }
+            if (trainResults.getGoodPages() != null) {
+                trainStatus.goodPages(new ArrayList<>(trainResults.getGoodPages()));
+            }
+            Map<ToraCharacterType, Integer> countLetters = trainResults.getCountLettersMap();
+            if (countLetters != null) {
+                for (ToraCharacterType toraCharacterType : countLetters.keySet()) {
+                    TrainStatusLettersSummary trainStatusLettersSummary = new TrainStatusLettersSummary();
+                    trainStatusLettersSummary.setLetterType(toraCharacterType.toString());
+                    trainStatusLettersSummary.setLetterCount(countLetters.get(toraCharacterType));
+                    trainStatus.addLettersSummaryItem(trainStatusLettersSummary);
+                }
             }
         }
+        TrainPagesCollection trainPagesCollection=new TrainPagesCollection();
+        for (TrainPageStatus trainPageStatus : trainPageStatuses) {
+            TrainPageResponse trainPageResponse=new TrainPageResponse();
+            trainPageResponse.setPsn(trainPageStatus.getPsn());
+            trainPageResponse.setPageTrainStatusCode(trainPageStatus.getPageTrainStatusEnum().name());
+            trainPageResponse.setPageTrainDescription(CommonMethods.formatMessage(trainPageStatus.getPageTrainStatusEnum().toString(),trainPageStatus.getTrainStatusEnumParams()));
+            trainPagesCollection.add(trainPageResponse);
+        }
+        trainStatus.setTrainPages(trainPagesCollection);
         return trainStatus;
     }
 }

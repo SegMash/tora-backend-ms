@@ -2,8 +2,7 @@ package com.tora.backend.repositories.core.sql;
 
 import amten.ml.NeuralNetwork;
 import com.tora.backend.common.CommonMethods;
-import com.tora.backend.domain.messaging.StatusUpdateRequest;
-import com.tora.backend.domain.messaging.TrainResults;
+import com.tora.backend.domain.messaging.*;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
@@ -34,14 +33,19 @@ public class ToraRepositorySqlImpl implements ToraRepository {
     }
 
     @Override
-    public void saveNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, NeuralNetwork nn, Set<ToraCharacterType> filterLetters) {
-        comparableDataDao.deleteNeuralNetwork(neuralNetworkEnum,filterLetters);
-        comparableDataDao.insertNeuralNetwork(neuralNetworkEnum,nn,filterLetters);
+    public void saveNeuralNetwork(PostTrainRequest postTrainRequest) {
+        comparableDataDao.deleteNeuralNetwork(postTrainRequest);
+        comparableDataDao.insertNeuralNetwork(postTrainRequest);
     }
 
     @Override
     public Map<String,NeuralNetwork> getNeuralNetworks(NeuralNetworkEnum neuralNetworkEnum) {
         return comparableDataDao.getNeuralNetworks(neuralNetworkEnum);
+    }
+
+    @Override
+    public double getMaxResultOfNeuralNetworks(PostTrainRequest postTrainRequest) {
+        return comparableDataDao.getMaxResultOfNeuralNetworks(postTrainRequest);
     }
 
     @Override
@@ -74,14 +78,23 @@ public class ToraRepositorySqlImpl implements ToraRepository {
     }
 
     @Override
-    public void saveTrainResult(TrainResults trainResults) {
-        //comparableDataDao.deleteTrainResult();
-        comparableDataDao.insertTrainResult(trainResults);
+    public void saveTrainResults(TrainResults trainResults) {
+        comparableDataDao.insertTrainResults(trainResults);
     }
 
     @Override
     public TrainResults getTrainResults() {
-        return comparableDataDao.getTrainResult();
+        return comparableDataDao.getTrainResults();
+    }
+
+    @Override
+    public void saveTrainPageStatus(TrainPageStatus trainPageStatus) {
+        comparableDataDao.insertTrainPageStatus(trainPageStatus);
+    }
+
+    @Override
+    public List<TrainPageStatus> getTrainPageStatus() {
+        return comparableDataDao.getTrainPagesStatus();
     }
 
     @Override
@@ -108,5 +121,20 @@ public class ToraRepositorySqlImpl implements ToraRepository {
     @Override
     public ImageMetadata getImageMetadata(int psn) {
         return comparableDataDao.getImageMetadata(psn);
+    }
+
+    @Override
+    public int countMatrixTrainRequest() {
+        return comparableDataDao.countMatrixTrainRequest();
+    }
+
+    @Override
+    public List<byte[]> getAllMatrixTrainRequest() {
+        return comparableDataDao.getAllMatrixTrainRequest();
+    }
+
+    @Override
+    public void insertPreTrainMatrix(TrainRequest trainRequest) {
+        comparableDataDao.insertPreTrainMatrix(trainRequest);
     }
 }

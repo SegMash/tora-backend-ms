@@ -7,3 +7,4 @@ drop table upload_status;
 drop table train_result;
 drop table image_metadata;
 drop table upload_images;
+drop table pre_train_matrix;

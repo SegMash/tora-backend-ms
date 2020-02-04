@@ -4,7 +4,6 @@ package com.tora.backend.endpoints.messaging.consumers;
  * Created by SEGEVM on 12/4/2019.
  */
 
-import com.tora.backend.common.CommonMethods;
 import com.tora.backend.connectors.amqp.api.ClassifyProcessingConnector;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.messaging.ImageProcessingRequest;
@@ -74,31 +73,18 @@ public class ImageProcessingListener {
                     ImageStatusEnum.PAGE_PROCESSED_PRE_CLASSIFIED));
             classifyProcessingConnector.publish(classifyProcessingRequest);
         } else {*/
-            if (CommonMethods.isEmpty(uploadResponse.getListOfLetters())
-                    || uploadResponse.getListOfLetters().size()!=uploadResponse.getNumOfExpectedLetters()) {
-                toraService.updateUploadStatus(new StatusUpdateRequest(
-                        new ImageMetadata(
-                                imageProcessingRequest.getPsn(),
-                                imageProcessingRequest.getNosachType(),
-                                userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
-                                userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
-                                uploadResponse.getThreshold(),
-                                uploadResponse.getNumOfExpectedLetters(),
-                                uploadResponse.getListOfLetters().size()),
-                        ImageStatusEnum.PAGE_PROCESSED_FAILED_FOR_TRAIN));
 
-            } else {
-                toraService.updateUploadStatus(new StatusUpdateRequest(
-                        new ImageMetadata(
-                                imageProcessingRequest.getPsn(),
-                                imageProcessingRequest.getNosachType(),
-                                userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
-                                userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
-                                uploadResponse.getThreshold(),
-                                uploadResponse.getNumOfExpectedLetters(),
-                                uploadResponse.getListOfLetters().size()),
-                        ImageStatusEnum.PAGE_PROCESSED_READY_FOR_TRAIN));
-            }
+            toraService.updateUploadStatus(new StatusUpdateRequest(
+                    new ImageMetadata(
+                            imageProcessingRequest.getPsn(),
+                            imageProcessingRequest.getNosachType(),
+                            userProfileHolder.getUserProfile().getAverageOfLetterWidth(),
+                            userProfileHolder.getUserProfile().getMaxOfLetterHeight(),
+                            uploadResponse.getThreshold(),
+                            uploadResponse.getNumOfExpectedLetters(),
+                            uploadResponse.getListOfLetters().size()),
+                    ImageStatusEnum.PAGE_PROCESSED_READY_FOR_TRAIN));
+
         //}
     }
 }

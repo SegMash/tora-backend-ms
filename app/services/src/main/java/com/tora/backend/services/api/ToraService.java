@@ -14,15 +14,20 @@ import java.util.Map;
  */
 public interface ToraService {
     UploadResponse uploadImage(ImageProcessingRequest imageProcessingRequest);
+    void preTrainPage(PreTrainRequest preTrainRequest);
     void trainPages(TrainRequest trainRequest);
+    void postTrain(PostTrainRequest postTrainRequest);
     List<ClassifyResponse> getClassifyResults(List<Integer> psnList);
     void classifyPage(ClassifyProcessingRequest classifyProcessingRequest);
     List<LetterImageInfo> getLetters(NosachType nosachType, Integer letterId, Integer letterCount, List<Integer> excludePages);
     Map<String,List<LetterImageInfo>> getLetters(NosachType nosachType, Integer letterCount, List<Integer> excludePages, List<Integer> includePages);
     List<LetterImageInfo> getLetters(NosachType nosachType, Integer psn);
     void updateUploadStatus(StatusUpdateRequest statusUpdateRequest);
-    void updateTrainStatus(TrainResults trainResults);
+    void updatePageTrainStatus(TrainPageStatus trainPageStatus);
+    void updateTrainResults(TrainResults trainResults);
     List<StatusUpdateRequest> getUserImagesStatus();
     TrainResults getUserTrainResult();
+    List<TrainPageStatus> getUserTrainPageStatus();
+
     void populateUserProfile(int psn);
 }

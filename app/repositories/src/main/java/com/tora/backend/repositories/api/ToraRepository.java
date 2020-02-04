@@ -1,8 +1,7 @@
 package com.tora.backend.repositories.api;
 
 import amten.ml.NeuralNetwork;
-import com.tora.backend.domain.messaging.StatusUpdateRequest;
-import com.tora.backend.domain.messaging.TrainResults;
+import com.tora.backend.domain.messaging.*;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.ImageHolder;
@@ -15,8 +14,9 @@ import java.util.Map;
 import java.util.Set;
 
 public interface ToraRepository {
-    void saveNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, NeuralNetwork nn, Set<ToraCharacterType> filterLetters);
+    void saveNeuralNetwork(PostTrainRequest postTrainRequest);
     Map<String,NeuralNetwork> getNeuralNetworks (NeuralNetworkEnum neuralNetworkEnum);
+    double getMaxResultOfNeuralNetworks(PostTrainRequest postTrainRequest);
 
     void saveUploadResponse(UploadResponse uploadResponse, int psn);
     UploadResponse getUploadResponse(int psn, Set<ToraCharacterType> filterLetters);
@@ -24,8 +24,11 @@ public interface ToraRepository {
     void saveClassifyResponse(int psn, ClassifyResponse classifyResponse);
     ClassifyResponse getClassifyResponse(int psn);
 
-    void saveTrainResult(TrainResults trainResults);
+    void saveTrainResults(TrainResults trainResults);
     TrainResults getTrainResults();
+
+    void saveTrainPageStatus(TrainPageStatus trainPageStatus);
+    List<TrainPageStatus> getTrainPageStatus();
 
     void saveStatusUpdateRequest(StatusUpdateRequest statusUpdateRequest);
     List<StatusUpdateRequest> getUpdateRequestList();
@@ -34,4 +37,8 @@ public interface ToraRepository {
     ImageHolder getImageHolder(int psn);
 
     ImageMetadata getImageMetadata(int psn);
+
+    int countMatrixTrainRequest();
+    List<byte[]> getAllMatrixTrainRequest();
+    void insertPreTrainMatrix(TrainRequest trainRequest);
 }

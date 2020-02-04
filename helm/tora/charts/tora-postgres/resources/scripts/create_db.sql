@@ -42,7 +42,8 @@ CREATE TABLE IF NOT EXISTS public.neural_network
     xUserId VARCHAR(36) NOT NULL,
     nnType VARCHAR(20) NOT NULL,
     nnBytes BYTEA,
-    filterLetters VARCHAR(100)
+    filterLetters VARCHAR(100),
+    crossValidationResult double precision
 );
 CREATE UNIQUE INDEX IF NOT EXISTS neural_network_uuid_index ON public.neural_network (uuid);
 
@@ -86,6 +87,18 @@ CREATE TABLE IF NOT EXISTS public.upload_status
 );
 
 
+CREATE TABLE IF NOT EXISTS public.train_page_status
+(
+    xUserId VARCHAR(36),
+    transactionId VARCHAR(36),
+    psn INT,
+    pageTrainStatusEnum VARCHAR(100),
+    pageTrainStatusEnumParams VARCHAR(1000),
+    pageCrossValidationResult DOUBLE PRECISION,
+    countLettersMap VARCHAR(300),
+    updateTime TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS public.train_result
 (
     xUserId VARCHAR(36),
@@ -117,4 +130,13 @@ CREATE TABLE IF NOT EXISTS public.image_metadata
     threshold INT,
     numOfExpectedLetters INT,
     numOfFetchLetters INT
+);
+
+CREATE TABLE IF NOT EXISTS public.pre_train_matrix
+(
+    xUserId VARCHAR(36),
+    transactionId VARCHAR(36),
+    numOfRequests INT,
+    psn INT,
+    matrix BYTEA
 );

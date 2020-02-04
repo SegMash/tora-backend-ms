@@ -4,22 +4,18 @@ import amten.ml.NNParams;
 import amten.ml.NeuralNetwork;
 import amten.ml.matrix.Matrix;
 import amten.ml.matrix.MatrixUtils;
-import com.tora.backend.domain.messaging.TrainRequest;
-import com.tora.backend.domain.messaging.TrainResults;
-import com.tora.backend.domain.model.ComparableImageData;
-import com.tora.backend.domain.model.ToraItem;
+import com.tora.backend.domain.messaging.PostTrainRequest;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
-import com.tora.backend.domain.model.enums.TrainStatusEnum;
-import com.tora.backend.repositories.api.ToraRepository;
-import com.tora.backend.repositories.core.ToraRepositoryConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.util.SerializationUtils;
 
-import java.time.OffsetDateTime;
-import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_HEIGHT;
 import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_WIDTH;
@@ -32,22 +28,14 @@ public class NNToraCharacterClassification {
 
     private float crossValidationPercent = 30; //TEMP for tests
     private int numOfColls=COMPARABLE_IMAGE_HEIGHT * COMPARABLE_IMAGE_WIDTH+1;
-    private final ToraRepository toraRepository;
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
-    @Autowired
-    public NNToraCharacterClassification(final ToraRepositoryConfiguration toraRepositoryConfiguration) {
-        this.toraRepository=toraRepositoryConfiguration.getToraRepository();
-    }
 
-    public TrainResults train(TrainRequest trainRequest, List<ComparableImageData> comparableImageDataList, List<ToraItem> toraItemList) throws Exception {
+    public PostTrainRequest train(Matrix trainMatrix, Set<ToraCharacterType> specificLetters) throws Exception {
         logger.info("Build Matrix...");
-        logger.info(OffsetDateTime.now().toString());
 
-        Matrix trainMatrix=NNClassifyHelper.buildMatrix(comparableImageDataList, toraItemList, trainRequest.getSpecificLetters(), true,ImageAreasEnum.ALL);
-        logger.info(OffsetDateTime.now().toString());
+        //Matrix trainMatrix=NNClassifyHelper.buildMatrix(comparableImageDataList, toraItemList, trainRequest.getSpecificLetters(), true,ImageAreasEnum.ALL);
         logger.info("Split Matrix...");
-        logger.info(OffsetDateTime.now().toString());
         Matrix[] split = MatrixUtils.split(trainMatrix, crossValidationPercent, 0);
         Matrix dataTrain = split[0];
         Matrix dataCV = split[1];
@@ -55,10 +43,6 @@ public class NNToraCharacterClassification {
         // First column contains the classification label. The rest are the indata.
         Matrix xTrain = dataTrain.getColumns(2, -1);
         Matrix yTrain = dataTrain.getColumns(1, 1);
-        //List<Matrix> matrixXList=new LinkedList<>();
-        //List<Matrix> matrixYList=new LinkedList<>();
-        //MatrixUtils.split(xTrain,yTrain,1000,matrixXList,matrixYList);
-
 
 
         Matrix xCV = dataCV.getColumns(2, -1);
@@ -75,13 +59,9 @@ public class NNToraCharacterClassification {
         NeuralNetwork nn = new NeuralNetwork(params);
 
         long startTime = System.currentTimeMillis();
-        /*for (int i=0;i<matrixXList.size();i++) {
-            nn.train(matrixXList.get(i), matrixYList.get(i));
-        }*/
-        logger.info("Start Training...");
+
         nn.train(xTrain,yTrain);
-        logger.info("Done. Save NN...");
-        toraRepository.saveNeuralNetwork(NeuralNetworkEnum.TORA_LETTERS, nn,trainRequest.getSpecificLetters());
+
         System.out.println("Done. \nTraining time: " + String.format("%.3g", (System.currentTimeMillis() - startTime) / 1000.0) + "s");
 
         Map<ToraCharacterType,Integer> countLettersMap=new HashMap<>();
@@ -119,9 +99,11 @@ public class NNToraCharacterClassification {
         }
         double crossValidationResult=(double) correct/predictedClasses.length*100;
         System.out.println("Crossvalidation set accuracy: " + String.format("%.5g", crossValidationResult) + "%");
-        TrainStatusEnum trainStatusEnum=crossValidationResult==100?TrainStatusEnum.TRAIN_SUCESS:TrainStatusEnum.TRAIN_FAILED;
-        TrainResults trainResults=new TrainResults(setOfGoodPages,setOfBadPages,trainStatusEnum,null,crossValidationResult,countLettersMap);
-        return trainResults;
+        PostTrainRequest postTrainRequest=new PostTrainRequest(crossValidationResult,
+                NeuralNetworkEnum.TORA_LETTERS,
+                SerializationUtils.serialize(nn),
+                specificLetters);
+        return postTrainRequest;
     }
 
 

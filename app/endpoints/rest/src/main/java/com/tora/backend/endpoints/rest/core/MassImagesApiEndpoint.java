@@ -113,13 +113,13 @@ public class MassImagesApiEndpoint implements MassImagesApi {
                     logger.info(entry.getName());
                     String name=entry.getName();
                     int psn=Integer.parseInt(name.substring(0,name.indexOf(".")));
+                    toraService.updateUploadStatus(new StatusUpdateRequest(
+                            new ImageMetadata(psn, NosachType.valueOf(nosach),0, 0),
+                            ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
                     ByteArrayOutputStream bos = new ByteArrayOutputStream();
                     IOUtils.copy(zipFile.getInputStream(entry), bos);
                     ImageProcessingRequest imageProcessingRequest=new ImageProcessingRequest(userProfile, NosachType.valueOf(nosach),bos.toByteArray(),psn,threshold);
                     imageProcessingConnector.publish(imageProcessingRequest);
-                    toraService.updateUploadStatus(new StatusUpdateRequest(
-                            new ImageMetadata(psn, NosachType.valueOf(nosach),0, 0),
-                            ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
                 }
             } catch (IOException e) {
                 e.printStackTrace();

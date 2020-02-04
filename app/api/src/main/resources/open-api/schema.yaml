@@ -395,7 +395,7 @@ definitions:
         type: string
       trainStatusMessage:
         type: string
-      crossValidation:
+      totalCrossValidation:
         type: number
         format: double
       goodPages:
@@ -408,6 +408,35 @@ definitions:
         items:
           type: integer
           format: int32
+      trainPages:
+        $ref: '#/definitions/TrainPagesCollection'
+      lettersSummary:
+        type: array
+        items:
+          type: object
+          properties:
+            letterType:
+              type: string
+            letterCount:
+              type: integer
+              format: int32
+  TrainPagesCollection:
+    type: array
+    items:
+      $ref: '#/definitions/TrainPageResponse'
+  TrainPageResponse:
+    type: object
+    properties:
+      psn:
+        type: integer
+        format: int32
+      pageTrainStatusCode:
+        type: string
+      pageTrainDescription:
+        type: string
+      pageCrossValidation:
+        type: number
+        format: double
       lettersSummary:
         type: array
         items:

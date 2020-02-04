@@ -93,7 +93,7 @@ public class NNClassifyHelper {
                 }
             } else {
                 if (isTrain) {
-                    throw new RuntimeException("Page is not good for training! He/Quf letters are not aligned with original text!");
+                    throw new PageNotAlignedException(comparableImageData.getPsn(),"Page is not good for training! letters are not aligned with original text!");
                 } else {
                     //letterPixels[1] = -1; //it doesn't matter
                 }

@@ -2,8 +2,7 @@ package com.tora.backend.repositories.db.dao;
 
 import amten.ml.NeuralNetwork;
 import com.tora.backend.common.CommonMethods;
-import com.tora.backend.domain.messaging.StatusUpdateRequest;
-import com.tora.backend.domain.messaging.TrainResults;
+import com.tora.backend.domain.messaging.*;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.LetterIndication;
 import com.tora.backend.domain.model.enums.*;
@@ -222,31 +221,49 @@ public class ComparableDataDao {
             throw new RuntimeException(e);
         }
     }
-    public void insertNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, NeuralNetwork nn, Set<ToraCharacterType> filterLetters) {
+    public void insertNeuralNetwork(PostTrainRequest postTrainRequest) {
         try {
-            String sql = "Insert INTO neural_network (uuid,xuserid,nnType,nnBytes,filterLetters) values(?,?,?,?,?)";
+            String sql = "Insert INTO neural_network (uuid,xuserid,nnType,nnBytes,filterLetters,crossValidationResult) values(?,?,?,?,?,?)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1, UUID.randomUUID().toString());
             pst.setString(2, getXUserUID());
-            pst.setString(3, neuralNetworkEnum.name());
-            byte[] data = SerializationUtils.serialize(nn);
-            pst.setBytes(4,data);
-            pst.setString(5,convertSetToString(filterLetters));
+            pst.setString(3, postTrainRequest.getNeuralNetworkEnum().name());
+            pst.setBytes(4,postTrainRequest.getNnBytes());
+            pst.setString(5,convertSetToString(postTrainRequest.getFilterLetters()));
+            pst.setDouble(6,postTrainRequest.getCrossValidationResult());
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public void deleteNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, Set<ToraCharacterType> filterLetters) {
+    public void deleteNeuralNetwork(PostTrainRequest postTrainRequest) {
         try {
             String sql = "delete from neural_network where xuserid=? and nnType=? and filterLetters=?";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
-            pst.setString(2,neuralNetworkEnum.name());
-            pst.setString(3,convertSetToString(filterLetters));
+            pst.setString(2,postTrainRequest.getNeuralNetworkEnum().name());
+            pst.setString(3,convertSetToString(postTrainRequest.getFilterLetters()));
             pst.executeUpdate();
         } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public double getMaxResultOfNeuralNetworks(PostTrainRequest postTrainRequest) {
+        try {
+            String sql="Select max(crossValidationResult) mcvr from neural_network where xuserid=? and nnType=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setString(2,postTrainRequest.getNeuralNetworkEnum().name());
+            ResultSet rs = pst.executeQuery();
+            Map<String,NeuralNetwork> neuralNetworkMap=new HashMap<>();
+            if (rs.next()) {
+                double maxCrossValidationResult=rs.getDouble("mcvr");
+                return maxCrossValidationResult;
+            }
+            return 0;
+        }catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
@@ -355,7 +372,7 @@ public class ComparableDataDao {
         }
     }
 
-    public void insertTrainResult(TrainResults trainResults) {
+    public void insertTrainResults(TrainResults trainResults) {
 
         try {
             String sql = "Insert INTO train_result " +
@@ -376,6 +393,28 @@ public class ComparableDataDao {
             throw new RuntimeException(e);
         }
     }
+
+    public void insertTrainPageStatus(TrainPageStatus trainPageStatus) {
+
+        try {
+            String sql = "Insert INTO train_page_status " +
+                    "(xUserId,transactionId,psn,pageTrainStatusEnum,pageTrainStatusEnumParams,pageCrossValidationResult,countLettersMap,updateTime) " +
+                    "VALUES (?,?,?,?,?,?,?,?)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setString(2,getTransactionId());
+            pst.setInt(3,trainPageStatus.getPsn());
+            pst.setString(4,trainPageStatus.getPageTrainStatusEnum().name());
+            pst.setString(5,convertCollectionToString(trainPageStatus.getTrainStatusEnumParams()));
+            pst.setDouble(6,trainPageStatus.getCrossValidationResult());
+            pst.setString(7,convertMapToString(trainPageStatus.getCountLettersMap()));
+            pst.setTimestamp(8,Timestamp.from(OffsetDateTime.now().toInstant()));
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 
     public void deleteStatusUpdateRequest() {
         //TODO
@@ -439,7 +478,7 @@ public class ComparableDataDao {
         }
     }
 
-    public TrainResults getTrainResult() {
+    public TrainResults getTrainResults() {
         TrainResults trainResults=new TrainResults();
         try {
             String sql = "select * from train_result where (updateTime) in (select max(updateTime) from train_result where xuserid=? and transactionId=?)";
@@ -458,6 +497,30 @@ public class ComparableDataDao {
                 return null;
             }
             return trainResults;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public List<TrainPageStatus> getTrainPagesStatus() {
+        List<TrainPageStatus> trainPageStatuses = new LinkedList<>();
+        try {
+            String sql = "select * from train_page_status where (psn,updateTime) in (select psn,max(updateTime) from train_page_status where xuserid=? and transactionId=? GROUP BY psn)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setString(2,getTransactionId());
+            ResultSet rs = pst.executeQuery();
+
+            while (rs.next()) {
+                TrainPageStatus trainPageStatus = new TrainPageStatus();
+                trainPageStatus.setPsn(rs.getInt("psn"));
+                trainPageStatus.setPageTrainStatusEnum(PageTrainStatusEnum.valueOf(rs.getString("pageTrainStatusEnum")));
+                trainPageStatus.setTrainStatusEnumParams(convertStringToSetOfTypeX(rs.getString("pageTrainStatusEnumParams"),String.class));
+                trainPageStatus.setCrossValidationResult(rs.getDouble("pageCrossValidationResult"));
+                trainPageStatus.setCountLettersMap(convertStringToMap(rs.getString("countLettersMap")));
+                trainPageStatuses.add(trainPageStatus);
+            }
+            return trainPageStatuses;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -555,6 +618,57 @@ public class ComparableDataDao {
     }
 
 
+    public int countMatrixTrainRequest() {
+        try {
+            String sql = "Select count(psn) cnt from pre_train_matrix where xuserid=? and transactionId=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1, getXUserUID());
+            pst.setString(2, getTransactionId());
+            ResultSet rs = pst.executeQuery();
+            if (rs.next()) {
+                return rs.getInt("cnt");
+            } else {
+                return 0;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public List<byte[]> getAllMatrixTrainRequest() {
+        try {
+            String sql = "Select matrix from pre_train_matrix where xuserid=? and transactionId=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1, getXUserUID());
+            pst.setString(2, getTransactionId());
+            ResultSet rs = pst.executeQuery();
+            List<byte[]> matrixesBytes=new LinkedList<>();
+            while (rs.next()) {
+                matrixesBytes.add(rs.getBytes("matrix"));
+            }
+            return matrixesBytes;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void insertPreTrainMatrix(TrainRequest trainRequest) {
+        try {
+            String sql="Insert into pre_train_matrix (xuserid,transactionId,numOfRequests,psn,matrix) values(?,?,?,?,?)";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1,getXUserUID());
+            pst.setString(2,getTransactionId());
+            pst.setInt(3,trainRequest.getNumOfRequests());
+            pst.setInt(4,trainRequest.getPsn());
+            pst.setBytes(5,trainRequest.getMatrixBytes());
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+
     private List<LetterResponse> getLetterResponses(int psn) {
         List<LetterResponse> letterResponseList=new ArrayList<>();
         try {
@@ -598,6 +712,7 @@ public class ComparableDataDao {
         }
         return letterResponseList;
     }
+
 
     private String getListAsString(int[] list) {
         StringBuilder sb=new StringBuilder();

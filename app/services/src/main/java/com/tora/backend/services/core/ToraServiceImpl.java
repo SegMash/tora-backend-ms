@@ -1,6 +1,9 @@
 package com.tora.backend.services.core;
 
+import amten.ml.matrix.Matrix;
 import com.tora.backend.common.CommonMethods;
+import com.tora.backend.connectors.amqp.api.PostTrainProcessingConnector;
+import com.tora.backend.connectors.amqp.api.TrainProcessingConnector;
 import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.messaging.*;
@@ -8,10 +11,7 @@ import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.LetterImageInfo;
 import com.tora.backend.domain.model.Page;
 import com.tora.backend.domain.model.ToraItem;
-import com.tora.backend.domain.model.enums.ImageStatusEnum;
-import com.tora.backend.domain.model.enums.NosachType;
-import com.tora.backend.domain.model.enums.ResponseLetterReasonEnum;
-import com.tora.backend.domain.model.enums.TrainStatusEnum;
+import com.tora.backend.domain.model.enums.*;
 import com.tora.backend.domain.model.image.ImageHolder;
 import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.response.ClassifyResponse;
@@ -21,6 +21,8 @@ import com.tora.backend.domain.response.UploadResponse;
 import com.tora.backend.exceptions.PageNotAlignedException;
 import com.tora.backend.exceptions.PageNotLoadedException;
 import com.tora.backend.image.nn.ClassifyManager;
+import com.tora.backend.image.nn.ImageAreasEnum;
+import com.tora.backend.image.nn.NNClassifyHelper;
 import com.tora.backend.image.nn.NNToraCharacterClassification;
 import com.tora.backend.image.processing.ImageProcessing;
 import com.tora.backend.image.processing.RotateProcessing;
@@ -35,6 +37,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.SerializationUtils;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -62,6 +65,8 @@ public class ToraServiceImpl implements ToraService {
     private final ClassifyHelper classifyHelper;
     private final CorrectChanceHelper correctChanceHelper;
     private final RotateProcessing rotateProcessing;
+    private final TrainProcessingConnector trainProcessingConnector;
+    private final PostTrainProcessingConnector postTrainProcessingConnector;
 
     //private Map<String,Map<String,StatusUpdateRequest>> imageStatusCache=new ConcurrentHashMap<>();
     //private Map<String,TrainResults> trainStatusCache=new ConcurrentHashMap<>();
@@ -77,7 +82,9 @@ public class ToraServiceImpl implements ToraService {
                            final UserProfileHolder userProfileHolder,
                            final ClassifyHelper classifyHelper,
                            final CorrectChanceHelper correctChanceHelper,
-                           final RotateProcessing rotateProcessing) {
+                           final RotateProcessing rotateProcessing,
+                           final TrainProcessingConnector trainProcessingConnector,
+                           final PostTrainProcessingConnector postTrainProcessingConnector) {
         this.securityManager=securityManager;
         this.toraDataManager=toraDataManager;
         this.thresholdProcessing=thresholdProcessing;
@@ -89,6 +96,8 @@ public class ToraServiceImpl implements ToraService {
         this.classifyHelper=classifyHelper;
         this.correctChanceHelper=correctChanceHelper;
         this.rotateProcessing=rotateProcessing;
+        this.trainProcessingConnector=trainProcessingConnector;
+        this.postTrainProcessingConnector=postTrainProcessingConnector;
     }
 
     private String getUser() {
@@ -130,38 +139,51 @@ public class ToraServiceImpl implements ToraService {
         return uploadResponse;    }
 
     @Override
-    public void trainPages(TrainRequest trainRequest) {
-        logger.info("Training...");
+    public void preTrainPage(PreTrainRequest preTrainRequest) {
+        logger.info(String.format("Pre Training %d",preTrainRequest.getPsn()));
         try {
-            logger.info(OffsetDateTime.now().toString());
-            List<ComparableImageData> comparableImageDataList=getComparableImageDataList(trainRequest);
-            List<ToraItem> toraItemList = getAllRepresentedLetters(trainRequest.getIncludePages());
-            logger.info(OffsetDateTime.now().toString());
+            List<ComparableImageData> comparableImageDataList=getComparableImageDataList(preTrainRequest);
+            List<ToraItem> toraItemList = getAllRepresentedLetters(preTrainRequest.getPsn());
             if (CommonMethods.isEmpty(comparableImageDataList)) {
-                this.updateTrainStatus(new TrainResults(
-                        null,
-                        null,
-                        TrainStatusEnum.TRAIN_NO_LETTERS,
+                this.updatePageTrainStatus(new TrainPageStatus(
+                        preTrainRequest.getPsn(),
+                        PageTrainStatusEnum.PAGE_LOAD_FAILED,
                         null,
                         0,
                         null));
                 return;
             }
-            logger.info(OffsetDateTime.now().toString());
-            TrainResults trainResults=nnToraCharacterClassification.train(trainRequest,comparableImageDataList,toraItemList);
-            this.updateTrainStatus(trainResults);
+            Matrix trainMatrix=NNClassifyHelper.buildMatrix(comparableImageDataList, toraItemList, preTrainRequest.getSpecificLetters(), true, ImageAreasEnum.ALL);
+            TrainRequest trainRequest=new TrainRequest(
+                    preTrainRequest.getNumOfRequests(),
+                    preTrainRequest.getPsn(),
+                    SerializationUtils.serialize(trainMatrix),
+                    preTrainRequest.getSpecificLetters());
 
-                //nnToraCharacterClassification.trainHeKuf(comparableImageDataList);
+            toraRepository.insertPreTrainMatrix(trainRequest);
+
+            trainProcessingConnector.publish(trainRequest);
+
+            //TrainResults trainResults=nnToraCharacterClassification.train(trainRequest,comparableImageDataList,toraItemList);
+            //this.updateTrainStatus(trainResults);
+
+            //nnToraCharacterClassification.trainHeKuf(comparableImageDataList);
 
             //Calculate Statistics
             //updateAvgPointsStatistics(toraProfile);
             //toraRepository.saveTORAProfile(toraProfile);
-            logger.info("Done Training. Check Results.");
+            this.updatePageTrainStatus(new TrainPageStatus(
+                    preTrainRequest.getPsn(),
+                    PageTrainStatusEnum.PRE_TRAIN_SUCESS,
+                    null,
+                    0,
+                    null));
+            logger.info("Done Pre Training.");
         } catch (PageNotAlignedException e) {
-            this.updateTrainStatus(new TrainResults(
-                    null,
-                    null,
-                    TrainStatusEnum.PAGE_NOT_ALIGNED,
+            logger.error(e.getMessage());
+            this.updatePageTrainStatus(new TrainPageStatus(
+                    preTrainRequest.getPsn(),
+                    PageTrainStatusEnum.PAGE_NOT_ALIGNED,
                     Arrays.asList(String.valueOf(e.getPsn())),
                     0,
                     null));
@@ -170,6 +192,94 @@ public class ToraServiceImpl implements ToraService {
         catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void trainPages(TrainRequest trainRequest) {
+        //Steps:
+        //1. Get matrix from DB.
+        //2. If not null - Merge request into matrix, else insert into DB
+        //3. if counter=request.getNumOfRequests - train, else save merged matrix into DB.
+        logger.info("Before fetch count from DB:"+OffsetDateTime.now().toString());
+        int count=toraRepository.countMatrixTrainRequest();
+        logger.info("After fetch count from DB:"+OffsetDateTime.now().toString());
+        if (count==trainRequest.getNumOfRequests()) {
+            List<byte[]> listOfMatrixBytes=toraRepository.getAllMatrixTrainRequest();
+            Matrix matrix=null;
+            logger.info("Before Merge Matrix:"+OffsetDateTime.now().toString());
+            int iteration=1;
+            for (byte[] matrixBytes : listOfMatrixBytes) {
+                Matrix subMatrix=(Matrix)SerializationUtils.deserialize(matrixBytes);
+                matrix=mergeMatrixRows(matrix,subMatrix);
+                logger.info("Iteration: "+iteration+"   "+OffsetDateTime.now().toString());
+                iteration++;
+            }
+            logger.info("After Merge Matrix:"+OffsetDateTime.now().toString());
+            logger.info("Training...");
+            try {
+                PostTrainRequest postTrainRequest=nnToraCharacterClassification.train(matrix, trainRequest.getSpecificLetters());
+                postTrainProcessingConnector.publish(postTrainRequest);
+                this.updateTrainResults(new TrainResults(
+                        null,
+                        null,
+                        TrainStatusEnum.TRAIN_SUCESS,
+                        null,
+                        0,
+                        null));
+            }catch (Exception e) {
+                this.updateTrainResults(new TrainResults(
+                        null,
+                        null,
+                        TrainStatusEnum.TRAIN_FAILED,
+                        null,
+                        0,
+                        null));
+            }
+            logger.info("Done Training.");
+        } else {
+            logger.info("Skip Training. Waiting to all requests!");
+        }
+    }
+
+    @Override
+    public void postTrain(PostTrainRequest postTrainRequest) {
+        double maxPrevResult=toraRepository.getMaxResultOfNeuralNetworks(postTrainRequest);
+        if (maxPrevResult<postTrainRequest.getCrossValidationResult()) {
+            logger.info("Save Better NN, result: "+postTrainRequest.getCrossValidationResult());
+            toraRepository.saveNeuralNetwork(postTrainRequest);
+        } else {
+            logger.info("Found better NN in DB. Skipping...");
+        }
+    }
+
+    /*private Matrix merge2Matrix(Matrix matrixBytes1, byte[] matrixBytes2) {
+
+        Matrix matrix2=(Matrix)SerializationUtils.deserialize(matrixBytes2);
+        Matrix matrix=mergeMatrixRows(matrix1,matrix2);
+        return matrix;
+    }*/
+
+
+    private Matrix mergeMatrixRows(Matrix m1, Matrix m2) {
+        if (m1==null) {
+            return m2.copy();
+        }
+        if(m1.numColumns() != m2.numColumns()) {
+            throw new IndexOutOfBoundsException("A.numColumns != B.numColumns (" + m1.numColumns() + " != " + m2.numColumns() + ")");
+        } else {
+            Matrix m3 = new Matrix(m1.numRows()+m2.numRows(), m2.numColumns());
+            double[] target=m3.getData();
+            int destPosition=0;
+            for (int col=0;col<m1.numColumns();col++) {
+                double[] dataCol1 = m1.getCol(col);
+                double[] dataCol2 = m2.getCol(col);
+                System.arraycopy(dataCol1, 0, target, destPosition, dataCol1.length);
+                destPosition+=dataCol1.length;
+                System.arraycopy(dataCol2, 0, target, destPosition, dataCol2.length);
+                destPosition+=dataCol2.length;
+            }
+            return m3;
         }
     }
 
@@ -193,7 +303,7 @@ public class ToraServiceImpl implements ToraService {
             //ImageHolder imageHolder=new ImageHolder(CommonMethods.getBufferedImage(classifyProcessingRequest.getImageBytes()));
             List<LetterResponse> pageLetterResponses=null;
             //pageLetterResponses=nnClassifyManager.classifyHeQuf(toraProfile, psn, image, comparableImageDataList);
-            List<ToraItem> toraItemList = getAllRepresentedLetters(Arrays.asList(classifyProcessingRequest.getPsn()));
+            List<ToraItem> toraItemList = getAllRepresentedLetters(classifyProcessingRequest.getPsn());
             pageLetterResponses = nnClassifyManager.classify(classifyProcessingRequest,toraItemList);
             //toraDataManager.printResults(pageLetterResponses);
             List<LetterResponse> newLetterResponses=new ArrayList<>();
@@ -262,39 +372,31 @@ public class ToraServiceImpl implements ToraService {
     }
 
 
-    private List<ToraItem> getAllRepresentedLetters(Collection<Integer> psnList) {
+    private List<ToraItem> getAllRepresentedLetters(int psn) {
         List<ToraItem> allToraItems=new LinkedList<>();
-        for (int psn : psnList) {
-            ImageMetadata imageMetadata=toraRepository.getImageMetadata(psn);
-            if (imageMetadata==null) {
-                updateUploadStatus(new StatusUpdateRequest(
-                        new ImageMetadata(
-                                psn,
-                                userProfileHolder.getUserProfile().getNosachType(),
-                                0,
-                                0),
-                        ImageStatusEnum.PAGE_NOT_LOADED));
-                throw new PageNotLoadedException(psn,"Page not loaded yet!");
-            }
-            NosachType nosachType=imageMetadata.getNosachType();
-            Page currentPage=toraDataManager.getToraPagesData(nosachType).get(psn);
-            allToraItems.addAll(currentPage.getPageItemListNoSpaces());
+        ImageMetadata imageMetadata=toraRepository.getImageMetadata(psn);
+        if (imageMetadata==null) {
+            updateUploadStatus(new StatusUpdateRequest(
+                    new ImageMetadata(
+                            psn,
+                            userProfileHolder.getUserProfile().getNosachType(),
+                            0,
+                            0),
+                    ImageStatusEnum.PAGE_NOT_LOADED));
+            throw new PageNotLoadedException(psn,"Page not loaded yet!");
         }
+        NosachType nosachType=imageMetadata.getNosachType();
+        Page currentPage=toraDataManager.getToraPagesData(nosachType).get(psn);
+        allToraItems.addAll(currentPage.getPageItemListNoSpaces());
         return allToraItems;
     }
 
-    private List<ComparableImageData> getComparableImageDataList(TrainRequest trainRequest) {
-        List<Integer> includePages = new LinkedList<>(trainRequest.getIncludePages());
-        List<ComparableImageData> allComparableImageDataList=new LinkedList<>();
-        for (int psn : includePages) {
-            logger.info(String.format("Load Letters Of page: %d", psn));
-            List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn, trainRequest.getSpecificLetters()).getListOfLetters();
-            allComparableImageDataList.addAll(comparableImageDataList);
-        }
-        return allComparableImageDataList;
+    private List<ComparableImageData> getComparableImageDataList(PreTrainRequest trainRequest) {
+        logger.info(String.format("Load Letters Of page: %d", trainRequest.getPsn()));
+        return toraRepository.getUploadResponse(trainRequest.getPsn(), trainRequest.getSpecificLetters()).getListOfLetters();
     }
 
-    private List<ComparableImageData> getComparableImageDataListWithSelector(TrainRequest trainRequest) {
+    /*private List<ComparableImageData> getComparableImageDataListWithSelector(TrainRequest trainRequest) {
         Integer letterCount = trainRequest.getMaxPerLetter();
         List<Integer> includePages = new ArrayList<>(trainRequest.getIncludePages());
 
@@ -325,7 +427,7 @@ public class ToraServiceImpl implements ToraService {
             allComparableImageDataList.addAll(mapHelper.get(key));
         }
         return allComparableImageDataList;
-    }
+    }*/
 
     /*private void addIntoStatisticsMap(TORAProfile toraProfile, ComparableImageData comparableImageData) {
         Map<ToraCharacterType,Map<PointEnum,java.util.List<Point>>> mapOfMapListPoints=toraProfile.getMapOfMapListPoints();
@@ -445,11 +547,13 @@ public class ToraServiceImpl implements ToraService {
     }
 
     @Override
-    public void updateTrainStatus(TrainResults trainResults) {
-        logger.info("Before TrainStatus Saving");
-        toraRepository.saveTrainResult(trainResults);
-        logger.info(OffsetDateTime.now().toString());
-        logger.info("After TrainStatus Saving");
+    public void updatePageTrainStatus(TrainPageStatus trainPageStatus) {
+        toraRepository.saveTrainPageStatus(trainPageStatus);
+    }
+
+    @Override
+    public void updateTrainResults(TrainResults trainResults) {
+        toraRepository.saveTrainResults(trainResults);
     }
 
     @Override
@@ -460,6 +564,11 @@ public class ToraServiceImpl implements ToraService {
     @Override
     public TrainResults getUserTrainResult() {
         return toraRepository.getTrainResults();
+    }
+
+    @Override
+    public List<TrainPageStatus> getUserTrainPageStatus() {
+        return toraRepository.getTrainPageStatus();
     }
 
 

@@ -2,8 +2,7 @@ package com.tora.backend.repositories.core.files;
 
 import amten.ml.NeuralNetwork;
 import com.tora.backend.common.CommonMethods;
-import com.tora.backend.domain.messaging.StatusUpdateRequest;
-import com.tora.backend.domain.messaging.TrainResults;
+import com.tora.backend.domain.messaging.*;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.ImageHolder;
@@ -42,19 +41,8 @@ public class ToraRepositoryFileImpl implements ToraRepository {
     }
 
     @Override
-    public void saveNeuralNetwork(NeuralNetworkEnum neuralNetworkEnum, NeuralNetwork nn, Set<ToraCharacterType> filterLetters) {
-        String nnPath=String.format("%s/%s/%s.obj",DB_FILES_PATH,getTenant(),neuralNetworkEnum.toString());
-        checkDir(nnPath);
-        try {
-            ObjectOutputStream objectOut = new ObjectOutputStream(new FileOutputStream(nnPath));
-            objectOut.writeObject(nn);
-            objectOut.close();
-            logger.info(String.format("Save Neural Network %s successfully!",neuralNetworkEnum.toString()));
-        } catch (IOException e) {
-            e.printStackTrace();
-            throw new RuntimeException(e);
-        }
-        nnCache.put(getTenant(),nn);
+    public void saveNeuralNetwork(PostTrainRequest postTrainRequest) {
+        throw new RuntimeException("NOT SUPPORTED");
     }
 
     @Override
@@ -85,6 +73,11 @@ public class ToraRepositoryFileImpl implements ToraRepository {
             neuralNetworkMap.put(CommonMethods.EMPTY_STRING,nn);
             return neuralNetworkMap;
         }
+    }
+
+    @Override
+    public double getMaxResultOfNeuralNetworks(PostTrainRequest postTrainRequest) {
+        throw new RuntimeException("NOT SUPPORTED");
     }
 
     @Override
@@ -175,12 +168,22 @@ public class ToraRepositoryFileImpl implements ToraRepository {
     }
 
     @Override
-    public void saveTrainResult(TrainResults trainResults) {
+    public void saveTrainResults(TrainResults trainResults) {
         throw new RuntimeException("NOT SUPPORTED");
     }
 
     @Override
     public TrainResults getTrainResults() {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public void saveTrainPageStatus(TrainPageStatus trainPageStatus) {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public List<TrainPageStatus> getTrainPageStatus() {
         throw new RuntimeException("NOT SUPPORTED");
     }
 
@@ -206,6 +209,21 @@ public class ToraRepositoryFileImpl implements ToraRepository {
 
     @Override
     public ImageMetadata getImageMetadata(int psn) {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public int countMatrixTrainRequest() {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public List<byte[]> getAllMatrixTrainRequest() {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public void insertPreTrainMatrix(TrainRequest trainRequest) {
         throw new RuntimeException("NOT SUPPORTED");
     }
 

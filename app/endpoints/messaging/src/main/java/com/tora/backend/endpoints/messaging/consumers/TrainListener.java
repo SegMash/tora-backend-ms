@@ -5,8 +5,6 @@ package com.tora.backend.endpoints.messaging.consumers;
  */
 
 import com.tora.backend.domain.messaging.TrainRequest;
-import com.tora.backend.domain.messaging.TrainResults;
-import com.tora.backend.domain.model.enums.TrainStatusEnum;
 import com.tora.backend.endpoints.messaging.bindings.TrainChannelInputBindings;
 import com.tora.backend.services.api.ToraService;
 import org.slf4j.Logger;
@@ -32,13 +30,7 @@ public class TrainListener {
         try {
             toraService.trainPages(trainRequest);
         } catch (Throwable e) {
-            toraService.updateTrainStatus(new TrainResults(
-                    null,
-                    null,
-                    TrainStatusEnum.TRAIN_FAILED,
-                    null,
-                    0,
-                    null));
+            //TODO - update train results somehow...
             logger.error(e.getMessage(),e);
             return;
         }
