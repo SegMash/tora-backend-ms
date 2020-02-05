@@ -76,6 +76,6 @@ if [ "${KEYSTORE_PATH}" != "" ]; then
   JAVA_OPTS="${JAVA_OPTS} -Djavax.net.ssl.keyStoreType=${KEYSTORE_TYPE}"
 fi
 
-JAVA_OPTS="${JAVA_OPTS} -Dfile.encoding=UTF8 -Djava.library.path=/usr/local/apr/lib"
+JAVA_OPTS="${JAVA_OPTS} -Dfile.encoding=UTF8 -Djava.library.path=/usr/lib64/atlas"
 
 /usr/bin/java ${JAVA_OPTS} -jar $@

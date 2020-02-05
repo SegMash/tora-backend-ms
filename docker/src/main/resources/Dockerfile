@@ -1,5 +1,14 @@
 FROM ncso/centos7jre8
-
+RUN yum install epel-release -y
+RUN yum install openblas openblas-devel -y
+RUN yum install blas blas-devel -y
+RUN yum install atlas-devel -y
+RUN yum install lapack-devel -y
+RUN yum-config-manager --add-repo https://yum.repos.intel.com/setup/intelproducts.repo
+RUN yum install intel-mkl -y
+ENV LD_PRELOAD=/opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64_lin/libmkl_def.so:/opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64_lin/libmkl_avx2.so:/opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64_lin/libmkl_core.so:/opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64_lin/libmkl_intel_lp64.so:/opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64_lin/libmkl_intel_thread.so:/opt/intel/compilers_and_libraries_2020.0.166/linux/compiler/lib/intel64_lin/libiomp5.so
+ENV LD_LIBRARY_PATH=/usr/lib64:/usr/lib64/atlas
+ENV LIBRARY_PATH=/usr/lib64:/usr/lib64/atlas
 ENV TORA_HOME=/opt/tora \
     WORK_DIR=/home/appuser \
     HOME=/home/appuser
