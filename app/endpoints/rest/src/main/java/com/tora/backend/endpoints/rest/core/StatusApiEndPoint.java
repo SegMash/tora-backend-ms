@@ -38,6 +38,21 @@ public class StatusApiEndPoint implements StatusApi {
     }
 
     @Override
+    public ResponseEntity<ActionStatus> getClassifyStatus(@Valid Boolean wait) {
+        ActionStatus actionStatus;
+        do {
+            actionStatus=getActionStatus(false);
+            try {
+                System.out.println("Sleep Classify Status...");
+                Thread.sleep(SLEEP_TIME_IN_MILLISECONDS);
+            } catch (InterruptedException e) {
+                return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } while (wait && actionStatus!=null && actionStatus.getInProcessPages()>0);
+        return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.OK);
+    }
+
+    @Override
     public ResponseEntity<TrainStatus> getTrainStatus(@Valid Boolean wait) {
         TrainStatus trainStatus;
         do {
@@ -55,9 +70,9 @@ public class StatusApiEndPoint implements StatusApi {
     public ResponseEntity<ActionStatus> getUploadStatus(@Valid Boolean wait) {
         ActionStatus actionStatus;
         do {
-            actionStatus=getActionStatus();
+            actionStatus=getActionStatus(true);
             try {
-                System.out.println("Sleep....");
+                System.out.println("Sleep Upload Status....");
                 Thread.sleep(SLEEP_TIME_IN_MILLISECONDS);
             } catch (InterruptedException e) {
                 return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -66,7 +81,7 @@ public class StatusApiEndPoint implements StatusApi {
         return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.OK);
     }
 
-    private ActionStatus getActionStatus() {
+    private ActionStatus getActionStatus(boolean trainMode) {
         List<StatusUpdateRequest> userStatuses=toraService.getUserImagesStatus();
         if (CommonMethods.isEmpty(userStatuses)) {
             return null;
@@ -80,9 +95,15 @@ public class StatusApiEndPoint implements StatusApi {
         for (StatusUpdateRequest statusUpdateRequest : userStatuses) {
             switch (statusUpdateRequest.getImageStatusEnum()) {
                 case PAGE_PROCESSED_READY_FOR_TRAIN:
-                    showTuningParams=true;
+                    showTuningParams = true;
+                    if (trainMode) {
+                        numOfDone++;
+                    }
+                    break;
                 case PAGE_CLASSIFIED:
-                    numOfDone++;
+                    if (!trainMode) {
+                        numOfDone++;
+                    }
                     break;
                 case PAGE_PROCESSED_FAILED_FOR_TRAIN:
                 case PAGE_PROCESSED_FAIL:

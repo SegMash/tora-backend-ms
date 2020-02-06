@@ -58,6 +58,21 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/ActionStatus'
+  /status/classify:
+    get:
+      summary: .
+      description: .
+      operationId: getClassifyStatus
+      parameters:
+        - name: wait
+          in: query
+          description: wait for all OK or FAILED
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ActionStatus'
   /mass-images:
     post:
       summary: Upload a certified zip of TORA pages.

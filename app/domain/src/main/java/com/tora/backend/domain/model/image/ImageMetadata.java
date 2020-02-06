@@ -14,6 +14,10 @@ public class ImageMetadata {
     private int numOfExpectedLetters;
     private int numOfFetchLetters;
 
+    public ImageMetadata(int psn) {
+        this.psn = psn;
+    }
+
     public ImageMetadata(int psn, NosachType nosachType, int avgLetterWidth, int maxLetterHeight) {
         this(psn,nosachType,avgLetterWidth,maxLetterHeight,0,0,0);
     }

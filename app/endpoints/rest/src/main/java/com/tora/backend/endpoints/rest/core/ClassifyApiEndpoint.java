@@ -3,6 +3,9 @@ package com.tora.backend.endpoints.rest.core;
 import com.tora.backend.connectors.amqp.api.ClassifyProcessingConnector;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.messaging.ClassifyProcessingRequest;
+import com.tora.backend.domain.messaging.StatusUpdateRequest;
+import com.tora.backend.domain.model.enums.ImageStatusEnum;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.response.ClassifyResponse;
 import com.tora.backend.endpoints.rest.api.interfaces.ClassifyApi;
 import com.tora.backend.endpoints.rest.api.model.PagesCollection;
@@ -56,6 +59,9 @@ public class ClassifyApiEndpoint implements ClassifyApi {
             userProfileHolder.setNosachType(NosachType.valueOf(pages.getNosach().toString()));
         }*/
         for (Integer psn : pages.getPages()) {
+            toraService.updateUploadStatus(new StatusUpdateRequest(
+                    new ImageMetadata(psn),
+                    ImageStatusEnum.PAGE_PROCESSED_PRE_CLASSIFIED));
             ClassifyProcessingRequest classifyProcessingRequest = new ClassifyProcessingRequest(
                     userProfileHolder.getUserProfile(),
                     psn,

@@ -320,8 +320,10 @@ public class ComparableDataDao {
     }
 
     public void insertStatusUpdateRequest(StatusUpdateRequest statusUpdateRequest) {
-        deleteMetadata(statusUpdateRequest.getImageMetadata().getPsn());
-        insertMetadata(statusUpdateRequest.getImageMetadata());
+        if (statusUpdateRequest.getImageMetadata().getNosachType()!=null) {
+            deleteMetadata(statusUpdateRequest.getImageMetadata().getPsn());
+            insertMetadata(statusUpdateRequest.getImageMetadata());
+        }
         try {
             String sql = "Insert INTO upload_status " +
                     "(xUserId,transactionId,psn,imageStatusEnum,updateTime) " +
@@ -471,7 +473,7 @@ public class ComparableDataDao {
                         rs.getInt("numOfFetchLetters")
                 );
             } else {
-                return null;
+                return new ImageMetadata(psn);
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
