@@ -65,10 +65,10 @@ public class Grid implements Serializable, Cloneable{
         String ANSI_CYAN = "\u001B[36m";
         String ANSI_WHITE = "\u001B[37m";
         String[] lettersColor={ANSI_RED,ANSI_GREEN,ANSI_BLUE,ANSI_CYAN,ANSI_PURPLE,ANSI_YELLOW};
-        for (LetterInfo letterInfo : letterInfoList) {
+        /*for (LetterInfo letterInfo : letterInfoList) {
             System.out.print(ANSI_BLACK+letterInfo.getToraCharacterType());
         }
-        System.out.println();
+        System.out.println();*/
         for (int py=0;py<yBottom-yTop+1;py+=jump) {
             for (int px=0;px<xRight-xLeft+1;px++) {
                 String colorStr;

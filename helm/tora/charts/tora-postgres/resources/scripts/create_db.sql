@@ -2,7 +2,6 @@ CREATE TABLE IF NOT EXISTS public.comparable_data
 (
     uuid VARCHAR(36) NOT NULL,
     xUserId VARCHAR(36) NOT NULL,
-    charType INT,
     xLeft INT,
     yTop INT,
     width INT,

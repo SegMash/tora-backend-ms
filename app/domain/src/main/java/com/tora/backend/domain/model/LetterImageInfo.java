@@ -1,6 +1,5 @@
 package com.tora.backend.domain.model;
 
-import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.response.LetterPlaceResponse;
 
 import java.awt.image.BufferedImage;
@@ -11,7 +10,7 @@ import java.awt.image.BufferedImage;
 public class LetterImageInfo {
     String uuid;
     BufferedImage image;
-    ToraCharacterType toraCharacterType;
+    //ToraCharacterType toraCharacterType;
     LetterPlaceResponse letterPlaceResponse;
 
     public String getUuid() {
@@ -30,13 +29,13 @@ public class LetterImageInfo {
         this.image = image;
     }
 
-    public ToraCharacterType getToraCharacterType() {
+    /*public ToraCharacterType getToraCharacterType() {
         return toraCharacterType;
     }
 
     public void setToraCharacterType(ToraCharacterType toraCharacterType) {
         this.toraCharacterType = toraCharacterType;
-    }
+    }*/
 
     public LetterPlaceResponse getLetterPlaceResponse() {
         return letterPlaceResponse;

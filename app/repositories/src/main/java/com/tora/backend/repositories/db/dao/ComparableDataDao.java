@@ -63,33 +63,32 @@ public class ComparableDataDao {
 
     public void insertComparableData(String comparableDataGroupRef, ComparableImageData comparableImageData) {
         try {
-            String sql="Insert INTO comparable_data (uuid,xuserid,charType,xLeft,yTop,width,height,gridLeft,gridRight,gridTop,gridBottom,itemIdxInPage,psn,lineNum,letterIndicationsRef,comparableDataGroupRef,imageBytes) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            String sql="Insert INTO comparable_data (uuid,xuserid,xLeft,yTop,width,height,gridLeft,gridRight,gridTop,gridBottom,itemIdxInPage,psn,lineNum,letterIndicationsRef,comparableDataGroupRef,imageBytes) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             PreparedStatement pst=connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,comparableImageData.getUuid());
             pst.setString(2,getXUserUID());
-            pst.setInt(3,getCharInt(comparableImageData.getRepresentCharacter()));
-            pst.setInt(4,comparableImageData.getxLeft());
-            pst.setInt(5,comparableImageData.getyTop());
-            pst.setInt(6,comparableImageData.getWidth());
-            pst.setInt(7,comparableImageData.getHeight());
-            pst.setInt(8,comparableImageData.getGridLeft());
-            pst.setInt(9,comparableImageData.getGridRight());
-            pst.setInt(10,comparableImageData.getGridTop());
-            pst.setInt(11,comparableImageData.getGridBottom());
-            pst.setInt(12,comparableImageData.getItemIdxInPage());
-            pst.setInt(13,comparableImageData.getPsn());
-            pst.setInt(14,comparableImageData.getLineNum());
+            pst.setInt(3,comparableImageData.getxLeft());
+            pst.setInt(4,comparableImageData.getyTop());
+            pst.setInt(5,comparableImageData.getWidth());
+            pst.setInt(6,comparableImageData.getHeight());
+            pst.setInt(7,comparableImageData.getGridLeft());
+            pst.setInt(8,comparableImageData.getGridRight());
+            pst.setInt(9,comparableImageData.getGridTop());
+            pst.setInt(10,comparableImageData.getGridBottom());
+            pst.setInt(11,comparableImageData.getItemIdxInPage());
+            pst.setInt(12,comparableImageData.getPsn());
+            pst.setInt(13,comparableImageData.getLineNum());
             if (!CommonMethods.isEmpty(comparableImageData.getLetterIndications())) {
                 String letterIndicationGroupRef=UUID.randomUUID().toString();
-                pst.setString(15, letterIndicationGroupRef);
+                pst.setString(14, letterIndicationGroupRef);
                 for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
                     insertLetterIndication(comparableImageData.getPsn(),letterIndicationGroupRef,letterIndication);
                 }
             } else {
-                pst.setString(15,CommonMethods.getEmptyString());
+                pst.setString(14,CommonMethods.getEmptyString());
             }
-            pst.setString(16,comparableDataGroupRef);
-            pst.setBytes(17,comparableImageData.getImageBytes());
+            pst.setString(15,comparableDataGroupRef);
+            pst.setBytes(16,comparableImageData.getImageBytes());
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -144,7 +143,6 @@ public class ComparableDataDao {
             while (rs.next()) {
                 ComparableImageData comparableImageData=new ComparableImageData();
                 comparableImageData.setUuid(rs.getString("uuid"));
-                comparableImageData.setRepresentCharacter(ToraCharacterType.forindexNumber(rs.getInt("charType")));
                 comparableImageData.setxLeft(rs.getInt("xLeft"));
                 comparableImageData.setyTop(rs.getInt("yTop"));
                 comparableImageData.setWidth(rs.getInt("width"));

@@ -107,7 +107,7 @@ public class RestMappers {
             }
             String comparableImageString = new String(Base64.encodeBase64(bos.toByteArray()));
             extendEncodedImage.setImageBytesBase64(comparableImageString);
-            if (letterImageInfo.getToraCharacterType()!=null) {
+            /*if (letterImageInfo.getToraCharacterType()!=null) {
                 extendEncodedImage.setLetterChar(letterImageInfo.getToraCharacterType().toString());
                 ExtendEncodedImageLetterInfo extendEncodedImageLetterInfo=new ExtendEncodedImageLetterInfo();
                 extendEncodedImageLetterInfo.setHumashType(letterImageInfo.getLetterPlaceResponse().getHumashType().toString());
@@ -117,7 +117,7 @@ public class RestMappers {
                 extendEncodedImageLetterInfo.setPasukType(letterImageInfo.getLetterPlaceResponse().getPasukType().toString());
                 extendEncodedImageLetterInfo.setPerekType(letterImageInfo.getLetterPlaceResponse().getPerekType().toString());
                 extendEncodedImage.setLetterInfo(extendEncodedImageLetterInfo);
-            }
+            }*/
 
 
             encodedImageArray.add(extendEncodedImage);

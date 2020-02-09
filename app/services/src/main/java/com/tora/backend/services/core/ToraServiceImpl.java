@@ -352,8 +352,8 @@ public class ToraServiceImpl implements ToraService {
                 }
                 List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn,null).getListOfLetters();
                 for (ComparableImageData comparableImageData : comparableImageDataList) {
-                    if (comparableImageData.getRepresentCharacter()!=null &&
-                            comparableImageData.getRepresentCharacter().getLetterIndex()==letterId) {
+                    /*if (comparableImageData.getRepresentCharacter()!=null &&
+                            comparableImageData.getRepresentCharacter().getLetterIndex()==letterId) {*/
                         LetterImageInfo letterImageInfo=new LetterImageInfo();
                         letterImageInfo.setImage(comparableImageData.getImage());
                         letterImageInfo.setUuid(comparableImageData.getUuid());
@@ -364,7 +364,7 @@ public class ToraServiceImpl implements ToraService {
                         if (letterCounter==letterCount) {
                             return lettersList;
                         }
-                    }
+                    //}
                 }
             }
         }
@@ -481,46 +481,7 @@ public class ToraServiceImpl implements ToraService {
 
     @Override
     public Map<String,List<LetterImageInfo>> getLetters(NosachType nosachType, Integer letterCount, List<Integer> excludePages, List<Integer> includePages) {
-        //TORAProfile toraProfile=toraRepository.getTORAProfile();
-        String pagePath=String.format("%s/%s",DB_FILES_PATH,getUser());
-        File path=new File(pagePath);
-        Map<String,List<LetterImageInfo>> lettersMap=new HashMap<>();
-        for (File file : path.listFiles()) {
-            if (file.getName().startsWith("classify_")) {
-                System.out.println(file.getName());
-                Integer psn = Integer.parseInt(file.getName().replaceFirst("classify_(.*).obj", "$1"));
-                if (excludePages!=null && excludePages.contains(psn)) {
-                    continue;
-                }
-                if (includePages!=null && !includePages.contains(psn)) {
-                    continue;
-                }
-                List<ComparableImageData> comparableImageDataList = toraRepository.getUploadResponse(psn,null).getListOfLetters();
-                for (ComparableImageData comparableImageData : comparableImageDataList) {
-                    if (comparableImageData.getRepresentCharacter() != null) {
-                        LetterImageInfo letterImageInfo = new LetterImageInfo();
-                        letterImageInfo.setImage(comparableImageData.getImage());
-                        letterImageInfo.setUuid(comparableImageData.getUuid());
-                        letterImageInfo.setToraCharacterType(comparableImageData.getRepresentCharacter());
-                        LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(nosachType, comparableImageData.getPsn(), comparableImageData.getItemIdxInPage());
-                        letterImageInfo.setLetterPlaceResponse(letterPlaceResponse);
-                        List<LetterImageInfo> letterImageInfoList;
-                        String letterKey = comparableImageData.getRepresentCharacter().toString();
-                        if (!lettersMap.containsKey(letterKey)) {
-                            letterImageInfoList = new LinkedList<>();
-                            lettersMap.put(letterKey, letterImageInfoList);
-                        } else {
-                            letterImageInfoList = lettersMap.get(letterKey);
-                            if (letterImageInfoList.size() == letterCount) {
-                                continue;
-                            }
-                        }
-                        letterImageInfoList.add(letterImageInfo);
-                    }
-                }
-            }
-        }
-        return lettersMap;
+        return null;
     }
 
     @Override
@@ -532,7 +493,7 @@ public class ToraServiceImpl implements ToraService {
             LetterImageInfo letterImageInfo = new LetterImageInfo();
             letterImageInfo.setImage(comparableImageData.getImage());
             letterImageInfo.setUuid(comparableImageData.getUuid());
-            letterImageInfo.setToraCharacterType(comparableImageData.getRepresentCharacter());
+            //letterImageInfo.setToraCharacterType(comparableImageData.getRepresentCharacter());
             //TODO - Nosach should come from user input
             LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(nosachType, comparableImageData.getPsn(), comparableImageData.getItemIdxInPage());
             letterImageInfo.setLetterPlaceResponse(letterPlaceResponse);

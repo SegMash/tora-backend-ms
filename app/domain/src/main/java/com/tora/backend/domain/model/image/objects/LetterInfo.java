@@ -1,7 +1,5 @@
 package com.tora.backend.domain.model.image.objects;
 
-import com.tora.backend.domain.model.enums.ToraCharacterType;
-
 import java.io.Serializable;
 
 /**
@@ -16,7 +14,7 @@ public class LetterInfo implements Serializable{
     public int xSize;
     public int ySize;
     public boolean doNotCheckImage=false;
-    public ToraCharacterType toraCharacterType;
+    //public ToraCharacterType toraCharacterType;
     public int letterIdxInPage;
 
     public LetterInfo() {}
@@ -30,11 +28,11 @@ public class LetterInfo implements Serializable{
         this.ySize=bottom-top+1;
     }
 
-    public ToraCharacterType getToraCharacterType() {
+    /*public ToraCharacterType getToraCharacterType() {
         return toraCharacterType;
     }
 
     public void setToraCharacterType(ToraCharacterType toraCharacterType) {
         this.toraCharacterType = toraCharacterType;
-    }
+    }*/
 }

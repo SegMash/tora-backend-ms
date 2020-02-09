@@ -2,7 +2,9 @@ package com.tora.backend.image.processing;
 
 import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.local.UserProfileHolder;
-import com.tora.backend.domain.model.*;
+import com.tora.backend.domain.model.ComparableImageData;
+import com.tora.backend.domain.model.LetterIndication;
+import com.tora.backend.domain.model.Page;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.objects.Grid;
 import com.tora.backend.domain.model.image.objects.LetterInfo;
@@ -18,7 +20,6 @@ import java.awt.image.BufferedImage;
 import java.awt.image.WritableRaster;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Queue;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_HEIGHT;
 import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_WIDTH;
@@ -58,20 +59,20 @@ public class ImageProcessing {
             return null;
         }
         List<ComparableImageData> comparableImageDataList = new LinkedList<>();
-        Queue<ToraItem> queue=new LinkedList<>(currentPage.getPageItemList());
+        //Queue<ToraItem> queue=new LinkedList<>(currentPage.getPageItemList());
         int maxLetterHeight = Integer.MIN_VALUE;
         int letterIdxInPage=0;
         for (Line line : lineList) {
             for (Grid grid : line.gridList) {
                 for (LetterInfo letterInfo : grid.letterInfoList) {
-                    while (queue.peek() instanceof ToraSpace) {
+                    /*while (queue.peek() instanceof ToraSpace) {
                         queue.poll();
                     }
                     if (!queue.isEmpty()) {
                         ToraItem toraItem = queue.poll();
                         ToraCharacter toraCharacter = (ToraCharacter) toraItem;
                         letterInfo.setToraCharacterType(toraCharacter.getToraCharacterType());
-                    }
+                    }*/
                     letterInfo.letterIdxInPage = letterIdxInPage++;
                     grid.numOfLettersInCorrectWord++;
                     if (userProfileHolder.getUserProfile().isToRemoveTags()) { // && isTagLetter(letterInfo)) {
@@ -127,7 +128,8 @@ public class ImageProcessing {
                     if (minDistanceFromDownInLine > grid.yBottom - letterInfo.bottom) {
                         minDistanceFromDownInLine = grid.yBottom - letterInfo.bottom;
                     }
-                    if (!isLDHRT(letterInfo) && calcAverageWidth) { //these letters can be longer as usual! (לדהר"ת)
+                    /*if (!isLDHRT(letterInfo) && calcAverageWidth) { //these letters can be longer as usual! (לדהר"ת)*/
+                    if (calcAverageWidth) {
                         sumOfLetterWidth += letterInfo.xSize;
                         letterWidthIdx++;
                     }
@@ -211,7 +213,7 @@ public class ImageProcessing {
     private ComparableImageData getComparableImageData(BufferedImage image, BufferedImage imgLetter, Line line, Grid grid, LetterInfo letterInfo,Page currentPage, int heightOfLetter, int maxLetterHeight, int averageOfLetterWidth) {
         ComparableImageData comparableImageData=new ComparableImageData();
         comparableImageData.setImage(imgLetter);
-        comparableImageData.setRepresentCharacter(letterInfo.getToraCharacterType());
+        //comparableImageData.setRepresentCharacter(letterInfo.getToraCharacterType());
         comparableImageData.setIgnoreTrain(grid.ignoreTrain);
         comparableImageData.setItemIdxInPage(letterInfo.letterIdxInPage);
         //System.out.println(letterInfo.letterIdxInPage+" "+letterInfo.getToraCharacterType().toString());
@@ -253,7 +255,7 @@ public class ImageProcessing {
         }
         return comparableImageData;
     }
-    private boolean isTagLetter(LetterInfo letterInfo) {
+    /*private boolean isTagLetter(LetterInfo letterInfo) {
         if (letterInfo.getToraCharacterType()==null) {
             return false;
         }
@@ -289,7 +291,7 @@ public class ImageProcessing {
         } else {
             return false;
         }
-    }
+    }*/
 
     private void cleanNotRelatedPoints(BufferedImage letterImage, Grid grid, LetterInfo letterInfo,int placeY) {
         int black=Color.BLACK.getRGB();

@@ -2,7 +2,6 @@ package com.tora.backend.domain.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.tora.backend.common.CommonMethods;
-import com.tora.backend.domain.model.enums.ToraCharacterType;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -16,7 +15,7 @@ import java.util.UUID;
 public class ComparableImageData implements Serializable{
     String uuid;
     boolean ignoreTrain;
-    ToraCharacterType representCharacter;
+    //ToraCharacterType representCharacter;
     int xLeft;
     int yTop;
     int width;
@@ -38,7 +37,7 @@ public class ComparableImageData implements Serializable{
         this.uuid= UUID.randomUUID().toString();
         this.image = image;
         this.ignoreTrain = ignoreTrain;
-        this.representCharacter = representCharacter;
+        //this.representCharacter = representCharacter;
     }
 
     private void writeObject(ObjectOutputStream out) throws IOException {
@@ -74,13 +73,13 @@ public class ComparableImageData implements Serializable{
         this.ignoreTrain = ignoreTrain;
     }
 
-    public ToraCharacterType getRepresentCharacter() {
+    /*public ToraCharacterType getRepresentCharacter() {
         return representCharacter;
     }
 
     public void setRepresentCharacter(ToraCharacterType representCharacter) {
         this.representCharacter = representCharacter;
-    }
+    }*/
 
     public int getItemIdxInPage() {
         return itemIdxInPage;

@@ -128,7 +128,7 @@ public class ExtractLettersTest {
                     if (count<toraItems.size()) {
                         toraCharacterType = ((ToraCharacter) toraItems.get(count)).getToraCharacterType();
                     }
-                    letterInfo.setToraCharacterType(toraCharacterType);
+                    //letterInfo.setToraCharacterType(toraCharacterType);
                     g.drawRect(letterInfo.left,letterInfo.top,letterInfo.xSize,letterInfo.ySize);
                     count++;
                 }
