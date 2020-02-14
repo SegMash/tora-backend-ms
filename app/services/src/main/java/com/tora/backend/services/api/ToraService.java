@@ -3,6 +3,7 @@ package com.tora.backend.services.api;
 import com.tora.backend.domain.messaging.*;
 import com.tora.backend.domain.model.LetterImageInfo;
 import com.tora.backend.domain.model.enums.NosachType;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.response.ClassifyResponse;
 import com.tora.backend.domain.response.UploadResponse;
 
@@ -19,15 +20,20 @@ public interface ToraService {
     void postTrain(PostTrainRequest postTrainRequest);
     List<ClassifyResponse> getClassifyResults(List<Integer> psnList);
     void classifyPage(ClassifyProcessingRequest classifyProcessingRequest);
+
+    void classifyPagination(PaginationProcessingRequest paginationProcessingRequest);
+
     List<LetterImageInfo> getLetters(NosachType nosachType, Integer letterId, Integer letterCount, List<Integer> excludePages);
     Map<String,List<LetterImageInfo>> getLetters(NosachType nosachType, Integer letterCount, List<Integer> excludePages, List<Integer> includePages);
     List<LetterImageInfo> getLetters(NosachType nosachType, Integer psn);
-    void updateUploadStatus(StatusUpdateRequest statusUpdateRequest);
+    void updateActionStatus(StatusUpdateRequest statusUpdateRequest);
     void updatePageTrainStatus(TrainPageStatus trainPageStatus);
     void updateTrainResults(TrainResults trainResults);
     List<StatusUpdateRequest> getUserImagesStatus();
     TrainResults getUserTrainResult();
     List<TrainPageStatus> getUserTrainPageStatus();
+
+    ImageMetadata getImageMetadata(int psn);
 
     void populateUserProfile(int psn);
 }

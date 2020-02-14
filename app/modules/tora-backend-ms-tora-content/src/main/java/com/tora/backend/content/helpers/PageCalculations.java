@@ -73,58 +73,63 @@ public class PageCalculations {
     public LetterPlaceResponse getLetterPlaceResponse(ToraData toraData,PageData pageData, int letterIdxInPage) {
 
         LetterPlaceResponse letterPlaceResponse;
-        HumashData humashData=toraData.getHumashData(pageData.getHumashType());
-        Perek perek=humashData.getPerek(pageData.getPerekType());
+        HumashData currentHumash=toraData.getHumashData(pageData.getHumashType());
+        Perek perek=currentHumash.getPerek(pageData.getPerekType());
         Pasuk pasuk=perek.getPasuk(pageData.getPasukType());
         int startPageWordIndex=pageData.getWordIndex();
         String lineText="";
-        /*HumashData nextHumashData=toraData.getHumashData(nextPageData.getHumashType());
-        Perek nextPerek=nextHumashData.getPerek(nextPageData.getPerekType());
-        Pasuk nextPasuk=nextPerek.getPasuk(nextPageData.getPasukType());
-        int nextStartPageWordIndex=nextPageData.getWordIndex();*/
+
+
 
         int letterIdx=0;
         boolean startCounting=false;
-        for (Perek prk : humashData.getPerekMap().values()) {
-            for (Pasuk psk : prk.getPasukMap().values()) {
-                if (prk.getPerekType().equals(perek.getPerekType()) &&
-                        psk.getPasukType().equals(pasuk.getPasukType())) {
-                    startCounting=true;
-                }
-                int pasukLetterCount=0;
-                if (startCounting) {
-                    if (letterIdx==0) {
-                        List<Word> list=new ArrayList<>(psk.getWordMap().values());
-                        pasukLetterCount=countLetters(list.subList(startPageWordIndex-1,list.size()));
-                    } else {
-                        pasukLetterCount=countLetters(psk.getWordMap().values());
+
+        while (currentHumash!=null) {
+            for (Perek prk : currentHumash.getPerekMap().values()) {
+                for (Pasuk psk : prk.getPasukMap().values()) {
+                    if (prk.getPerekType().equals(perek.getPerekType()) &&
+                            psk.getPasukType().equals(pasuk.getPasukType())) {
+                        startCounting = true;
                     }
-                }
-                if (letterIdx+pasukLetterCount>letterIdxInPage) {// && (letterIdx+pasukLetterCount>=indexStartLine) && (letterIdx+pasukLetterCount<=indexEndLine || indexEndLine<0)) {
-                    int letterInPasukIndex=letterIdxInPage-letterIdx+1;
-                    //calculate indexInLastWord
-                    int indexInLastWord=0;
-                    for (Word word : psk.getWordMap().values()) {
-                        if (indexInLastWord+word.getCountLetters()>letterInPasukIndex) {
-                            indexInLastWord=letterInPasukIndex-indexInLastWord;
-                            break;
+                    int pasukLetterCount = 0;
+                    if (startCounting) {
+                        if (letterIdx == 0) {
+                            List<Word> list = new ArrayList<>(psk.getWordMap().values());
+                            pasukLetterCount = countLetters(list.subList(startPageWordIndex - 1, list.size()));
                         } else {
-                            indexInLastWord+=word.getCountLetters();
+                            pasukLetterCount = countLetters(psk.getWordMap().values());
                         }
                     }
-                    letterPlaceResponse=new LetterPlaceResponse(
-                            letterIdxInPage,
-                            letterInPasukIndex,
-                            indexInLastWord,
-                            humashData.getHumashType(),
-                            prk.getPerekType(),
-                            psk.getPasukType(),
-                            letterIdx==0?psk.getSubString(startPageWordIndex):psk.toString());
-                    return letterPlaceResponse;
-                } else {
-                    letterIdx+=pasukLetterCount;
+                    if (letterIdx + pasukLetterCount > letterIdxInPage) {// && (letterIdx+pasukLetterCount>=indexStartLine) && (letterIdx+pasukLetterCount<=indexEndLine || indexEndLine<0)) {
+                        int letterInPasukIndex = letterIdxInPage - letterIdx + 1;
+                        //calculate indexInLastWord
+                        int indexInLastWord = 0;
+                        int wordIndexInPasuk=0;
+                        for (Word word : psk.getWordMap().values()) {
+                            wordIndexInPasuk=word.getIndex()+1;
+                            if (indexInLastWord + word.getCountLetters() > letterInPasukIndex) {
+                                indexInLastWord = letterInPasukIndex - indexInLastWord;
+                                break;
+                            } else {
+                                indexInLastWord += word.getCountLetters();
+                            }
+                        }
+                        letterPlaceResponse = new LetterPlaceResponse(
+                                letterIdxInPage,
+                                letterInPasukIndex,
+                                indexInLastWord,
+                                currentHumash.getHumashType(),
+                                prk.getPerekType(),
+                                psk.getPasukType(),
+                                letterIdx == 0 ? psk.getSubString(startPageWordIndex) : psk.toString());
+                        letterPlaceResponse.setWordIndexInPasuk(wordIndexInPasuk);
+                        return letterPlaceResponse;
+                    } else {
+                        letterIdx += pasukLetterCount;
+                    }
                 }
             }
+            currentHumash=currentHumash.getNextHumashData();
         }
         return null;
     }

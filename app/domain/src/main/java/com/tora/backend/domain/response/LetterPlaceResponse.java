@@ -18,6 +18,8 @@ public class LetterPlaceResponse implements Serializable{
     PerekType perekType;
     PasukType pasukType;
     String text;
+    //Later
+    int wordIndexInPasuk;
 
     public LetterPlaceResponse(int letterIdxInPage, int letterIdxInPasuk, int letterIdxInWord, HumashType humashType, PerekType perekType, PasukType pasukType, String text) {
         this.letterIdxInPage = letterIdxInPage;
@@ -91,5 +93,13 @@ public class LetterPlaceResponse implements Serializable{
 
     public void setCountLetters(int countLetters) {
         this.countLetters = countLetters;
+    }
+
+    public int getWordIndexInPasuk() {
+        return wordIndexInPasuk;
+    }
+
+    public void setWordIndexInPasuk(int wordIndexInPasuk) {
+        this.wordIndexInPasuk = wordIndexInPasuk;
     }
 }

@@ -58,6 +58,21 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/ActionStatus'
+  /status/paging:
+    get:
+      summary: .
+      description: .
+      operationId: getPagingStatus
+      parameters:
+        - name: wait
+          in: query
+          description: wait for all OK or FAILED
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ActionStatus'
   /status/classify:
     get:
       summary: .
@@ -280,6 +295,18 @@ paths:
           description: Successful operation.
           schema:
             type: string
+  /train/first:
+    post:
+      consumes:
+        - application/json
+      summary: Train First Page Only - for pagination
+      description: Train First Page Only - for pagination
+      operationId: trainFirstPage
+      responses:
+        '200':
+          description: Successful operation.
+          schema:
+            type: string
   /classify:
     post:
       consumes:
@@ -287,6 +314,24 @@ paths:
       summary: Classify a set of images.
       description: Classify a set of images.
       operationId: doClassifyPages
+      parameters:
+        - name: pages
+          in: body
+          required: true
+          schema:
+            $ref: '#/definitions/PagesCollection'
+      responses:
+        '200':
+          description: Successful operation.
+          schema:
+            type: string
+  /classify/paging:
+    post:
+      consumes:
+        - application/json
+      summary: Classify a set of images.
+      description: Classify a set of images.
+      operationId: doClassifyPagination
       parameters:
         - name: pages
           in: body
@@ -346,6 +391,9 @@ definitions:
         items:
           type: integer
           format: int32
+      part:
+        type: integer
+        format: int32
   PagesCollection:
     type: object
     properties:
@@ -372,6 +420,9 @@ definitions:
       fetchOnly:
         type: boolean
         default: false
+      part:
+        type: integer
+        format: int32
   LettersSelector:
       type: object
       properties:
@@ -509,6 +560,23 @@ definitions:
       threshold:
         type: integer
         format: int32
+      pageInfo:
+        type: object
+        properties:
+          bookTitle:
+            type: string
+          perek:
+            type: string
+          pasuk:
+            type: string
+          word:
+            type: integer
+            format: int32
+          lines:
+            type: integer
+            format: int32
+          startWith:
+            type: string
   UploadViewResponse:
     type: object
     properties:

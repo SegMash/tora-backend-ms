@@ -9,7 +9,6 @@ import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.objects.Grid;
 import com.tora.backend.domain.model.image.objects.LetterInfo;
 import com.tora.backend.domain.model.image.objects.Line;
-import com.tora.backend.domain.response.LetterPlaceResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -238,7 +237,7 @@ public class ImageProcessing {
                     int i=0;
                     for (LetterInfo secondaryLetterInfo : secondaryGrid.letterInfoList) {
                         //The represent letter is not in always true - we should not trust it in letterIndication
-                        LetterPlaceResponse letterPlaceResponse=toraDataManager.getLetterPlaceResponse(userProfileHolder.getUserProfile().getNosachType(),currentPage.getPageIndex(),letterInfo.letterIdxInPage+i);
+                        //LetterPlaceResponse letterPlaceResponse=toraDataManager.getLetterPlaceResponse(userProfileHolder.getUserProfile().getNosachType(),currentPage.getPageIndex(),letterInfo.letterIdxInPage+i);
                         //ToraCharacterType toraCharacterType=getCharAtPasuk(letterPlaceResponse.getText(),letterPlaceResponse.getLetterIdxInPasuk());
                         //secondaryLetterInfo.setToraCharacterType(toraCharacterType);
                         //BufferedImage secondaryImgLetter=getImageLetterFromLetterInfo(image, line, secondaryGrid, secondaryLetterInfo, heightOfLetter, maxLetterHeight, averageOfLetterWidth,false);

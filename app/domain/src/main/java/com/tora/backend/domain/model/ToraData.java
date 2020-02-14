@@ -12,7 +12,7 @@ import java.util.Map;
  */
 public class ToraData {
     NosachType nosach;
-    long numOfLines;
+    int numOfLines;
     Map<HumashType,HumashData> humashDataMap=new LinkedHashMap<>();
 
     public ToraData(NosachType nosach) {
@@ -43,11 +43,11 @@ public class ToraData {
         return this.humashDataMap.get(humashType);
     }
 
-    public long getNumOfLines() {
+    public int getNumOfLines() {
         return numOfLines;
     }
 
-    public void setNumOfLines(long numOfLines) {
+    public void setNumOfLines(int numOfLines) {
         this.numOfLines = numOfLines;
     }
 

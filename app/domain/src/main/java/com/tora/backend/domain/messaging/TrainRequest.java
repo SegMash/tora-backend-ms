@@ -1,5 +1,6 @@
 package com.tora.backend.domain.messaging;
 
+import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 
 import java.io.Serializable;
@@ -13,13 +14,17 @@ public class TrainRequest implements Serializable {
     private int psn;
     private byte[] matrixBytes;
     private Set<ToraCharacterType> specificLetters=null;
+    private NeuralNetworkEnum neuralNetworkEnum;
+    private int part;
 
     public TrainRequest() {}
-    public TrainRequest(int numOfRequests, int psn, byte[] matrixBytes, Set<ToraCharacterType> specificLetters) {
+    public TrainRequest(int numOfRequests, int psn, byte[] matrixBytes, Set<ToraCharacterType> specificLetters, NeuralNetworkEnum neuralNetworkEnum, int part) {
         this.numOfRequests = numOfRequests;
         this.psn = psn;
         this.matrixBytes = matrixBytes;
         this.specificLetters = specificLetters;
+        this.neuralNetworkEnum=neuralNetworkEnum;
+        this.part = part;
     }
 
     public int getNumOfRequests() {
@@ -36,5 +41,13 @@ public class TrainRequest implements Serializable {
 
     public Set<ToraCharacterType> getSpecificLetters() {
         return specificLetters;
+    }
+
+    public NeuralNetworkEnum getNeuralNetworkEnum() {
+        return neuralNetworkEnum;
+    }
+
+    public int getPart() {
+        return part;
     }
 }

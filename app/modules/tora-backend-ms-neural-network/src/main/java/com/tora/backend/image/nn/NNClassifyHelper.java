@@ -1,10 +1,10 @@
 package com.tora.backend.image.nn;
 
+import amten.ml.NeuralNetwork;
 import amten.ml.matrix.Matrix;
 import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.ToraCharacter;
-import com.tora.backend.domain.model.ToraItem;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.ImageHolder;
 import com.tora.backend.exceptions.PageNotAlignedException;
@@ -30,19 +30,19 @@ public class NNClassifyHelper {
 
     private final static Logger logger = LoggerFactory.getLogger(NNClassifyHelper.class);
 
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraItem> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain) {
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraCharacter> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain) {
         return buildMatrix(comparableImageDataList,toraItemList, lettersFilter, isTrain,0,0, ImageAreasEnum.ALL);
     }
 
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraItem> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain, ImageAreasEnum imageAreasEnum) {
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraCharacter> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain, ImageAreasEnum imageAreasEnum) {
         return buildMatrix(comparableImageDataList,toraItemList, lettersFilter, isTrain,0,0, imageAreasEnum);
     }
 
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraItem> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain, int xOffset, int yOffset) {
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraCharacter> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain, int xOffset, int yOffset) {
         return buildMatrix(comparableImageDataList,toraItemList, lettersFilter, isTrain,xOffset,yOffset, ImageAreasEnum.ALL);
     }
 
-    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraItem> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain, int xOffset, int yOffset, ImageAreasEnum imageAreasEnum) {
+    public static Matrix buildMatrix(List<ComparableImageData> comparableImageDataList, List<ToraCharacter> toraItemList, Set<ToraCharacterType> lettersFilter, boolean isTrain, int xOffset, int yOffset, ImageAreasEnum imageAreasEnum) {
         List<int[]> lettersList=new ArrayList<>();
         int startX=getStartX(imageAreasEnum);
         int startY=getStartY(imageAreasEnum);
@@ -69,9 +69,9 @@ public class NNClassifyHelper {
             if (comparableImageData.isIgnoreTrain() && isTrain) {
                 continue;
             }
-            if (printJump>0) {
+            /*if (printJump>0) {
                 CommonMethods.logProgress(logger, step++, printJump, comparableImageDataList.size());
-            }
+            }*/
             ToraCharacterType toraCharacterType=(toraItemList!=null && itemIdx<toraItemList.size())?((ToraCharacter)toraItemList.get(itemIdx)).getToraCharacterType():null;
             BufferedImage image=comparableImageData.getImage();
 
@@ -290,6 +290,19 @@ public class NNClassifyHelper {
         }
     }
 
+
+    public static double[][] getFirstThreePredictedClasses(NeuralNetwork nn, Matrix x) throws Exception {
+        Matrix y = nn.getPredictions(x);
+        double[][] predictedClasses = new double[x.numRows()][27];
+
+
+        for(int row = 0; row < y.numRows(); ++row) {
+            for(int col = 0; col < y.numColumns(); ++col) {
+                predictedClasses[row][col] = y.get(row, col);
+            }
+        }
+        return predictedClasses;
+    }
 
     private static class HeQufImage {
         BufferedImage image;

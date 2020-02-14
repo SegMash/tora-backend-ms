@@ -46,7 +46,7 @@ public class ToraRepositoryFileImpl implements ToraRepository {
     }
 
     @Override
-    public Map<String,NeuralNetwork> getNeuralNetworks(NeuralNetworkEnum neuralNetworkEnum) {
+    public Map<String,NeuralNetwork> getNeuralNetworks(NeuralNetworkEnum neuralNetworkEnum, int part) {
         Map<String,NeuralNetwork> neuralNetworkMap=new HashMap<>();
         if (nnCache.containsKey(getTenant())) {
             neuralNetworkMap.put(CommonMethods.EMPTY_STRING,nnCache.get(getTenant()));
@@ -209,6 +209,11 @@ public class ToraRepositoryFileImpl implements ToraRepository {
 
     @Override
     public ImageMetadata getImageMetadata(int psn) {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
+    @Override
+    public void saveImageMetadata(ImageMetadata imageMetadata) {
         throw new RuntimeException("NOT SUPPORTED");
     }
 

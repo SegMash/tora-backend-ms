@@ -8,18 +8,20 @@ import com.tora.backend.domain.model.enums.PerekType;
  * Created by SEGEVM on 7/7/2019.
  */
 public class PageData {
-    HumashType humashType;
-    PerekType perekType;
-    PasukType pasukType;
-    int wordIndex;
-    int numOfLines;
+    private HumashType humashType;
+    private PerekType perekType;
+    private PasukType pasukType;
+    private int wordIndex;
+    private int numOfLines;
+    private int firstLineSize;
 
-    public PageData(HumashType humashType, PerekType perekType, PasukType pasukType, int wordIndex, int numOfLines) {
+    public PageData(HumashType humashType, PerekType perekType, PasukType pasukType, int wordIndex, int numOfLines, int firstLineSize) {
         this.humashType = humashType;
         this.perekType = perekType;
         this.pasukType = pasukType;
         this.wordIndex = wordIndex;
         this.numOfLines = numOfLines;
+        this.firstLineSize = firstLineSize;
     }
 
     public HumashType getHumashType() {
@@ -61,4 +63,13 @@ public class PageData {
     public void setNumOfLines(int numOfLines) {
         this.numOfLines = numOfLines;
     }
+
+    public int getFirstLineSize() {
+        return firstLineSize;
+    }
+
+    public void setFirstLineSize(int firstLineSize) {
+        this.firstLineSize = firstLineSize;
+    }
 }
+

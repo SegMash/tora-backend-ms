@@ -1,7 +1,6 @@
 package com.tora.backend.content.managers.api;
 
-import com.tora.backend.domain.model.Page;
-import com.tora.backend.domain.model.ToraData;
+import com.tora.backend.domain.model.*;
 import com.tora.backend.domain.model.enums.NosachType;
 import com.tora.backend.domain.response.LetterPlaceResponse;
 import com.tora.backend.domain.response.LetterResponse;
@@ -16,7 +15,13 @@ public interface ToraDataManager {
     ToraData getToraData(NosachType nosachType);
     Map<Integer,Page> getToraPagesData(NosachType nosachType);
     void printResults(List<LetterResponse> letterResponses);
-    LetterPlaceResponse getLetterPlaceResponse(NosachType nosachType, int psn, int letterIdxInPage);
-    String getSectionText(NosachType nosachType, int psn, int idxStart, int idxEnd);
-    String getPagePrefix(NosachType nosachType, int psn);
+    LetterPlaceResponse getLetterPlaceResponse(NosachType nosachType, PageData pageData, int letterIdxInPage);
+    String getSectionText(NosachType nosachType, PageData pageData, int idxStart, int idxEnd);
+    String getPagePrefix(NosachType nosachType, PageData pageData);
+
+    Page searchPage(NosachType nosachType,int psn, PageData prevPageData, List<int[]> predictedClassesList, float precision);
+
+    PageData getFirstPageData(NosachType nosachType);
+    List<ToraCharacter> getEstimateFirstPageLetters(NosachType nosachType);
+    List<ToraCharacter> getLettersFromCursor(NosachType nosachType, PageData pageData, PageData nextPageData);
 }

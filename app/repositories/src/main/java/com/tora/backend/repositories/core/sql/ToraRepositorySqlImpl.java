@@ -39,8 +39,8 @@ public class ToraRepositorySqlImpl implements ToraRepository {
     }
 
     @Override
-    public Map<String,NeuralNetwork> getNeuralNetworks(NeuralNetworkEnum neuralNetworkEnum) {
-        return comparableDataDao.getNeuralNetworks(neuralNetworkEnum);
+    public Map<String,NeuralNetwork> getNeuralNetworks(NeuralNetworkEnum neuralNetworkEnum, int part) {
+        return comparableDataDao.getNeuralNetworks(neuralNetworkEnum, part);
     }
 
     @Override
@@ -136,5 +136,11 @@ public class ToraRepositorySqlImpl implements ToraRepository {
     @Override
     public void insertPreTrainMatrix(TrainRequest trainRequest) {
         comparableDataDao.insertPreTrainMatrix(trainRequest);
+    }
+
+    @Override
+    public void saveImageMetadata(ImageMetadata imageMetadata) {
+        comparableDataDao.deleteMetadata(imageMetadata.getPsn());
+        comparableDataDao.insertMetadata(imageMetadata);
     }
 }

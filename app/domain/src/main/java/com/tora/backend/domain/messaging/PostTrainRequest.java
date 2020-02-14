@@ -4,6 +4,8 @@ import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 
 import java.io.Serializable;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -14,14 +16,19 @@ public class PostTrainRequest implements Serializable {
     private NeuralNetworkEnum neuralNetworkEnum;
     private byte[] nnBytes;
     private Set<ToraCharacterType> filterLetters;
+    private Map<Integer,Double> mapPagesCoressValidation=new HashMap<>();
+    private int part;
+
 
     public PostTrainRequest() {}
 
-    public PostTrainRequest(double crossValidationResult, NeuralNetworkEnum neuralNetworkEnum, byte[] nnBytes, Set<ToraCharacterType> filterLetters) {
+    public PostTrainRequest(double crossValidationResult, NeuralNetworkEnum neuralNetworkEnum, byte[] nnBytes, Set<ToraCharacterType> filterLetters, Map<Integer, Double> mapPagesCoressValidation, int part) {
         this.crossValidationResult = crossValidationResult;
         this.neuralNetworkEnum = neuralNetworkEnum;
         this.nnBytes = nnBytes;
         this.filterLetters = filterLetters;
+        this.mapPagesCoressValidation = mapPagesCoressValidation;
+        this.part = part;
     }
 
     public double getCrossValidationResult() {
@@ -54,5 +61,17 @@ public class PostTrainRequest implements Serializable {
 
     public void setFilterLetters(Set<ToraCharacterType> filterLetters) {
         this.filterLetters = filterLetters;
+    }
+
+    public Map<Integer, Double> getMapPagesCoressValidation() {
+        return mapPagesCoressValidation;
+    }
+
+    public void setMapPagesCoressValidation(Map<Integer, Double> mapPagesCoressValidation) {
+        this.mapPagesCoressValidation = mapPagesCoressValidation;
+    }
+
+    public int getPart() {
+        return part;
     }
 }

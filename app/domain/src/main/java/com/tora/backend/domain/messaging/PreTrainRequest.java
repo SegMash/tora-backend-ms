@@ -1,5 +1,6 @@
 package com.tora.backend.domain.messaging;
 
+import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 
 import java.io.Serializable;
@@ -15,13 +16,17 @@ public class PreTrainRequest implements Serializable{
     private int numOfRequests;
     private int maxPerLetter;
     private Set<ToraCharacterType> specificLetters=null;
+    private NeuralNetworkEnum neuralNetworkEnum=NeuralNetworkEnum.TORA_LETTERS;
+    private boolean firstPage=false;
+    private int part;
 
     public PreTrainRequest() {}
 
-    public PreTrainRequest(int psn, int numOfRequests, int maxPerLetter) {
+    public PreTrainRequest(int psn, int numOfRequests, int maxPerLetter,int part) {
         this.psn = psn;
         this.numOfRequests = numOfRequests;
         this.maxPerLetter = maxPerLetter;
+        this.part = part;
     }
 
     public int getPsn() {
@@ -61,5 +66,29 @@ public class PreTrainRequest implements Serializable{
             this.specificLetters=new HashSet<>();
         }
         this.specificLetters.add(specificLetter);
+    }
+
+    public NeuralNetworkEnum getNeuralNetworkEnum() {
+        return neuralNetworkEnum;
+    }
+
+    public void setNeuralNetworkEnum(NeuralNetworkEnum neuralNetworkEnum) {
+        this.neuralNetworkEnum = neuralNetworkEnum;
+    }
+
+    public boolean isFirstPage() {
+        return firstPage;
+    }
+
+    public void setFirstPage(boolean firstPage) {
+        this.firstPage = firstPage;
+    }
+
+    public int getPart() {
+        return part;
+    }
+
+    public void setPart(int part) {
+        this.part = part;
     }
 }

@@ -7,7 +7,10 @@ import com.tora.backend.content.readers.HumashMamreFileReader;
 import com.tora.backend.content.readers.PagesDataReader;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.model.*;
+import com.tora.backend.domain.model.enums.HumashType;
 import com.tora.backend.domain.model.enums.NosachType;
+import com.tora.backend.domain.model.enums.PasukType;
+import com.tora.backend.domain.model.enums.PerekType;
 import com.tora.backend.domain.response.LetterPlaceResponse;
 import com.tora.backend.domain.response.LetterResponse;
 import org.slf4j.Logger;
@@ -20,8 +23,11 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+
+import static com.tora.backend.common.profiles.ImageProcessingConstants.MAX_ESTIMATE_PAGE_NUM_OF_LETTERS;
 
 /**
  * Created by SEGEVM on 7/16/2019.
@@ -66,15 +72,19 @@ public class ToraDataManagerImpl implements ToraDataManager {
             InputStream inputStreamMamre=this.getClass().getResourceAsStream(mamreFilePath);
             InputStream inputStreamJson=this.getClass().getResourceAsStream(jsonFilePath);
 
-            if (inputStreamMamre!=null && inputStreamJson!=null) {
+            //if (inputStreamMamre!=null && inputStreamJson!=null) {
+            if (inputStreamMamre!=null) {
                 logger.info(String.format("Getting Data Nosach: %s",nosachType.name()));
                 BufferedReader bufferedReaderMamre=new BufferedReader(new InputStreamReader(inputStreamMamre));
-                BufferedReader bufferedReaderJson=new BufferedReader(new InputStreamReader(inputStreamJson));
                 ToraData toraData=humashMamreFileReader.parse(bufferedReaderMamre,nosachType);
-                Map<Integer,Page> toraPagesMap=pagesDataReader.parse(bufferedReaderJson,nosachType,toraData);
-                pageCalculations.calculateNumOfWordsInPage(toraData,toraPagesMap);
                 toraDataMap.put(nosachType,toraData);
-                toraPagesDataMap.put(nosachType,toraPagesMap);
+                if (inputStreamJson!=null) {
+                    BufferedReader bufferedReaderJson = new BufferedReader(new InputStreamReader(inputStreamJson));
+                    Map<Integer, Page> toraPagesMap = pagesDataReader.parse(bufferedReaderJson, nosachType, toraData);
+                    //TODO - calculate later after paging classify
+                    //pageCalculations.calculateNumOfWordsInPage(toraData, toraPagesMap);
+                    toraPagesDataMap.put(nosachType,toraPagesMap);
+                }
             } else {
                 logger.warn(String.format("Missing Data File Of Nosach: %s",nosachType.name()));
             }
@@ -119,36 +129,158 @@ public class ToraDataManagerImpl implements ToraDataManager {
     }
 
     @Override
-    public LetterPlaceResponse getLetterPlaceResponse(NosachType nosachType, int psn, int letterIdxInPage) {
+    public LetterPlaceResponse getLetterPlaceResponse(NosachType nosachType, PageData pageData, int letterIdxInPage) {
         ToraData toraData=this.getToraData(nosachType);
-        PageData pageData=this.getToraPagesData(nosachType).get(psn).getPageData();
         return pageCalculations.getLetterPlaceResponse(toraData,pageData,letterIdxInPage);
     }
 
     @Override
-    public String getSectionText(NosachType nosachType, int psn, int idxStart, int idxEnd) {
+    public String getSectionText(NosachType nosachType, PageData pageData, int idxStart, int idxEnd) {
         ToraData toraData=this.getToraData(nosachType);
-        PageData pageData=this.getToraPagesData(nosachType).get(psn).getPageData();
         return pageCalculations.getSectionText(toraData,pageData,idxStart,idxEnd);
     }
 
     @Override
-    public String getPagePrefix(NosachType nosachType, int psn) {
-        ToraData toraData=this.getToraData(nosachType);
-        Page page=this.getToraPagesData(nosachType).get(psn);
+    public String getPagePrefix(NosachType nosachType, PageData pageData) {
         StringBuilder pagePrefix=new StringBuilder();
         int numOfWords=0;
-        ToraItem prevItem=null;
-        for (ToraItem toraItem : page.getPageItemList()) {
-            if (toraItem instanceof ToraSpace && !(prevItem instanceof ToraSpace)) {
-                numOfWords++;
-                if (numOfWords==PAGE_PREFIX_WORDS) {
-                    break;
-                }
+        for (ToraItem toraItem : getLettersFromCursor(nosachType,pageData,null)) {
+            numOfWords++;
+            if (numOfWords==PAGE_PREFIX_WORDS) {
+                break;
             }
             pagePrefix.append(toraItem.toString());
-            prevItem=toraItem;
         }
         return pagePrefix.toString();
     }
+
+    @Override
+    public Page searchPage(NosachType nosachType, int psn, PageData prevPageData, List<int[]> predictedClassesList, float precision) {
+        if (prevPageData==null) {
+            throw new RuntimeException(String.format("Previous Page %d is not paged yet!",(psn-1)));
+        }
+        List<ToraCharacter> toraItemList=getLettersFromCursor(nosachType,prevPageData,null);
+        //Now find best match
+        double maxResult=Integer.MIN_VALUE;
+        int maxResultIndex=0;
+        for (int[] arrCharType: predictedClassesList) {
+            for (int i = 0; i < toraItemList.size(); i++) {
+                if (toraItemList.get(i).getIndex()>0) {
+                    continue;
+                }
+                int match = 0;
+                for (int j = 0; j < arrCharType.length; j++) {
+                    if (i + j < toraItemList.size() && arrCharType[j] == toraItemList.get(i + j).getToraCharacterType().getLetterIndex()) {
+                        match++;
+                    }
+                }
+                float result = (float) match / arrCharType.length;
+                if (result >= maxResult) {
+                    maxResult=result;
+                    maxResultIndex=i;
+                }
+            }
+        }
+        LetterPlaceResponse letterPlaceResponse=pageCalculations.getLetterPlaceResponse(getToraData(nosachType),prevPageData,maxResultIndex);
+        ToraData toraData=getToraData(nosachType);
+
+        Page page=getToraPagesData(nosachType).get(psn);
+        if (page==null || page.getPageData()==null) {
+            page=new Page(psn,new PageData(
+                letterPlaceResponse.getHumashType(),
+                letterPlaceResponse.getPerekType(),
+                letterPlaceResponse.getPasukType(),
+                letterPlaceResponse.getWordIndexInPasuk(),
+                toraData.getNumOfLines(),0));
+        } else {
+            page.getPageData().setHumashType(letterPlaceResponse.getHumashType());
+            page.getPageData().setPerekType(letterPlaceResponse.getPerekType());
+            page.getPageData().setPasukType(letterPlaceResponse.getPasukType());
+            page.getPageData().setWordIndex(letterPlaceResponse.getWordIndexInPasuk());
+        }
+        return page;
+    }
+
+    @Override
+    public PageData getFirstPageData(NosachType nosachType) {
+        ToraData toraData=toraDataMap.get(nosachType);
+        HumashData humashData=toraData.getHumashDataMap().values().toArray(new HumashData[] {})[0];
+        HumashType humashType=humashData.getHumashType();
+        Perek perek=humashData.getPerekMap().values().toArray(new Perek[]{})[0];
+        PerekType perekType=perek.getPerekType();
+        Pasuk pasuk=perek.getPasukMap().values().toArray(new Pasuk[]{})[0];
+        PasukType pasukType=pasuk.getPasukType();
+        int word=1;
+        int numOfLines=toraData.getNumOfLines();
+        return new PageData(humashType,perekType,pasukType,word,numOfLines,0);
+    }
+
+    //TODO - remove this function - use getLettersFromCursor
+    @Override
+    public List<ToraCharacter> getEstimateFirstPageLetters(NosachType nosachType) {
+        //ESTIMATE_FIRST_PAGE_NUM_OF_LETTERS
+        ToraData toraData=toraDataMap.get(nosachType);
+        HumashData humashData=toraData.getHumashDataMap().values().toArray(new HumashData[] {})[0];
+        int idx=0;
+        List<ToraCharacter> toraItemList=new LinkedList<>();
+        for (Perek perek : humashData.getPerekMap().values()) {
+            for (Pasuk pasuk : perek.getPasukMap().values()) {
+                for (Word word : pasuk.getWordMap().values()) {
+                    for (ToraItem toraItem : word.getToraItemMap().values()) {
+                        if (toraItem instanceof ToraCharacter) {
+                            toraItemList.add((ToraCharacter)toraItem);
+                            if (toraItemList.size() == MAX_ESTIMATE_PAGE_NUM_OF_LETTERS) {
+                                return toraItemList;
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public List<ToraCharacter> getLettersFromCursor(NosachType nosachType, PageData pageData, PageData nextPageData) {
+        ToraData toraData=toraDataMap.get(nosachType);
+        HumashData currentHumashData=toraData.getHumashDataMap().get(pageData.getHumashType());
+        int idx=0;
+        List<ToraCharacter> toraItemList=new LinkedList<>();
+        while (currentHumashData!=null) {
+            for (Perek perek : currentHumashData.getPerekMap().values()) {
+                if (currentHumashData.getHumashType().equals(pageData.getHumashType()) && perek.getPerekType().getPerekNumber() < pageData.getPerekType().getPerekNumber()) {
+                    continue;
+                }
+                for (Pasuk pasuk : perek.getPasukMap().values()) {
+                    if (perek.getPerekType().getPerekNumber() == pageData.getPerekType().getPerekNumber() &&
+                            pasuk.getPasukType().getPasukNumber() < pageData.getPasukType().getPasukNumber()) {
+                        continue;
+                    }
+                    for (Word word : pasuk.getWordMap().values()) {
+                        if (perek.getPerekType().getPerekNumber() == pageData.getPerekType().getPerekNumber() &&
+                                pasuk.getPasukType().getPasukNumber() == pageData.getPasukType().getPasukNumber() &&
+                                word.getIndex()+1<pageData.getWordIndex()) {
+                            continue;
+                        }
+                        for (ToraItem toraItem : word.getToraItemMap().values()) {
+                            if (toraItem instanceof ToraCharacter) {
+                                toraItemList.add((ToraCharacter) toraItem);
+                                if (nextPageData==null && toraItemList.size() == MAX_ESTIMATE_PAGE_NUM_OF_LETTERS ||
+                                        nextPageData!=null && nextPageData.getHumashType()==currentHumashData.getHumashType() && nextPageData.getPerekType()==perek.getPerekType() && nextPageData.getPasukType()==pasuk.getPasukType() && word.getIndex()==nextPageData.getWordIndex()) {
+                                    return toraItemList;
+                                }
+                            }
+                        }
+
+                    }
+                }
+            }
+            currentHumashData = currentHumashData.getNextHumashData();
+        }
+        return null;
+    }
 }
+
+
+

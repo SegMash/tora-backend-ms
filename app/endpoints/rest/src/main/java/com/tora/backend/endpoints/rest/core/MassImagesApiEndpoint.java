@@ -7,7 +7,6 @@ import com.tora.backend.domain.messaging.ImageProcessingRequest;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.model.enums.ImageStatusEnum;
 import com.tora.backend.domain.model.enums.NosachType;
-import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.endpoints.rest.ImageBackgroundHelper;
 import com.tora.backend.endpoints.rest.api.interfaces.MassImagesApi;
 import com.tora.backend.security.api.SecurityManagerInt;
@@ -113,8 +112,8 @@ public class MassImagesApiEndpoint implements MassImagesApi {
                     logger.info(entry.getName());
                     String name=entry.getName();
                     int psn=Integer.parseInt(name.substring(0,name.indexOf(".")));
-                    toraService.updateUploadStatus(new StatusUpdateRequest(
-                            new ImageMetadata(psn, NosachType.valueOf(nosach),0, 0),
+                    toraService.updateActionStatus(new StatusUpdateRequest(
+                            psn,
                             ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
                     ByteArrayOutputStream bos = new ByteArrayOutputStream();
                     IOUtils.copy(zipFile.getInputStream(entry), bos);

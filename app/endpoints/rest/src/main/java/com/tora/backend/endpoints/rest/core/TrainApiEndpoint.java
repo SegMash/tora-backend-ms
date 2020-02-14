@@ -5,6 +5,7 @@ import com.tora.backend.connectors.amqp.api.PreTrainProcessingConnector;
 import com.tora.backend.domain.messaging.PreTrainRequest;
 import com.tora.backend.domain.messaging.TrainPageStatus;
 import com.tora.backend.domain.messaging.TrainResults;
+import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.PageTrainStatusEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
@@ -20,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
+
+import static com.tora.backend.common.profiles.ImageProcessingConstants.MAX_LETTERS_PER_PAGE;
 
 /**
  * Created by SEGEVM on 7/15/2019.
@@ -41,11 +44,33 @@ public class TrainApiEndpoint implements TrainApi {
     }
 
     @Override
+    public ResponseEntity<String> trainFirstPage() {
+        PreTrainRequest preTrainRequest = new PreTrainRequest(1, 1, MAX_LETTERS_PER_PAGE,0);
+        preTrainRequest.setFirstPage(true);
+        preTrainRequest.setNeuralNetworkEnum(NeuralNetworkEnum.FIRST_PAGE);
+        toraService.updateTrainResults(new TrainResults(
+                null,
+                null,
+                TrainStatusEnum.TRAIN_IN_PROC,
+                null,
+                0,
+                null));
+        toraService.updatePageTrainStatus(new TrainPageStatus(
+                1,
+                PageTrainStatusEnum.PRE_TRAIN_PENDING,
+                null,
+                0,
+                null));
+        preTrainProcessingConnector.publish(preTrainRequest);
+        return new ResponseEntity<>(securityManager.getTransactionId(), HttpStatus.OK);
+    }
+
+    @Override
     public ResponseEntity<String> trainPages(@ApiParam(value = "" ,required=true )  @Valid @RequestBody LettersCollection letters) {
 
         for (Integer psn : letters.getIncludePages()) {
-
-            PreTrainRequest preTrainRequest = new PreTrainRequest(psn, letters.getIncludePages().size(), letters.getMaxPerLetter());
+            int part=letters.getPart()!=null?letters.getPart():0;
+            PreTrainRequest preTrainRequest = new PreTrainRequest(psn, letters.getIncludePages().size(), letters.getMaxPerLetter(),part);
             if (!CommonMethods.isEmpty(letters.getFilterLetters())) {
                 for (Integer letterInt : letters.getFilterLetters()) {
                     preTrainRequest.addSpecificLetters(ToraCharacterType.forindexNumber(letterInt));

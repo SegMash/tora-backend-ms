@@ -111,6 +111,7 @@ public enum PasukType {
         return pasukTypeMap.get(pasukNum);
     }
 
+    public int getPasukNumber() {return pasukNumber;}
     @Override
     public String toString() {
         return hebrewName;

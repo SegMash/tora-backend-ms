@@ -77,6 +77,8 @@ public enum PerekType {
         return perekTypeMap.get(perekNum);
     }
 
+    public int getPerekNumber() {return perekNumber;}
+
     public static PerekType forHebrewName(String hebrewName) {
         for (PerekType perekType : PerekType.values()) {
             if (perekType.hebrewName.equals(hebrewName)) {

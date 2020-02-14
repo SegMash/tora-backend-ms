@@ -75,7 +75,7 @@ public class CommonMethods {
 
     public static String formatMessage(String format, Collection<String> msgParams) {
         if (msgParams==null) {
-            return EMPTY_STRING;
+            return format;
         }
         return String.format(format,msgParams.toArray());
     }

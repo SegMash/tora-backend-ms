@@ -6,11 +6,17 @@ package com.tora.backend.domain.model.enums;
 public enum ImageStatusEnum {
     PAGE_NOT_LOADED("דף לא נטען למערכת"),
     PAGE_LOADED_PRE_PROCESSED("דף נטען אך עדיין בתהליך עיבוד"),
-    PAGE_PROCESSED_PRE_CLASSIFIED("דף עובד בהצלחה ולפני זיהוי"),
     PAGE_PROCESSED_READY_FOR_TRAIN("דף עובד בהצלחה מוכן לאימון"),
     PAGE_PROCESSED_FAILED_FOR_TRAIN("דף עובד אך לא נמצא מתאים לאימון"),
-    PAGE_CLASSIFIED("דף עובד וזוהה בהצלחה"),
     PAGE_PROCESSED_FAIL("עיבוד הדף נכשל"),
+
+    PAGE_PAGINATION_PENDING("דף ממתין לעימוד"),
+    PAGE_PRE_PAGINATION("דף בתהליך עימוד"),
+    PAGE_PAGINATION_SUCCESS("עימוד הדף הצליח"),
+    PAGE_PAGINATION_FAILED("עימוד הדף נכשל"),
+
+    PAGE_PROCESSED_PRE_CLASSIFIED("מתכונן לזיהוי"),
+    PAGE_CLASSIFIED("דף עובד וזוהה בהצלחה"),
     PAGE_CLASSIFIED_FAIL("זיהוי הדף נכשל");
 
     String description;

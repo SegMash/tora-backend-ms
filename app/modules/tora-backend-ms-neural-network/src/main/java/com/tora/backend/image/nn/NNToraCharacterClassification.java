@@ -5,7 +5,7 @@ import amten.ml.NeuralNetwork;
 import amten.ml.matrix.Matrix;
 import amten.ml.matrix.MatrixUtils;
 import com.tora.backend.domain.messaging.PostTrainRequest;
-import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
+import com.tora.backend.domain.messaging.TrainRequest;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,10 +28,9 @@ public class NNToraCharacterClassification {
 
     private float crossValidationPercent = 30; //TEMP for tests
     private int numOfColls=COMPARABLE_IMAGE_HEIGHT * COMPARABLE_IMAGE_WIDTH+1;
-
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
-    public PostTrainRequest train(Matrix trainMatrix, Set<ToraCharacterType> specificLetters) throws Exception {
+    public PostTrainRequest train(TrainRequest trainRequest, Matrix trainMatrix) throws Exception {
         logger.info("Build Matrix...");
 
         //Matrix trainMatrix=NNClassifyHelper.buildMatrix(comparableImageDataList, toraItemList, trainRequest.getSpecificLetters(), true,ImageAreasEnum.ALL);
@@ -84,25 +83,46 @@ public class NNToraCharacterClassification {
 
         predictedClasses = nn.getPredictedClasses(xCV);
         correct = 0;
-        Set<Integer> setOfGoodPages=new HashSet<>();
-        Set<Integer> setOfBadPages=new HashSet<>();
+        Map<Integer,Integer> mapOfGoodsPerPage=new HashMap<>();
+        Map<Integer,Integer> mapOfBadsPerPage=new HashMap<>();
 
         for (int i = 0; i < predictedClasses.length; i++) {
             int pageNum=(int)pageCV.get(i,0);
             if (predictedClasses[i] == yCV.get(i, 0)) {
                 correct++;
-                setOfGoodPages.add(pageNum);
+                Integer prevGoods=mapOfGoodsPerPage.get(pageNum);
+                if (prevGoods==null) {
+                    mapOfGoodsPerPage.put(pageNum,1);
+                } else {
+                    mapOfGoodsPerPage.put(pageNum,prevGoods+1);
+                }
             } else {
-                setOfBadPages.add(pageNum);
+
                 System.out.println("Classify:"+predictedClasses[i]+" Should be:"+yCV.get(i, 0));
+                Integer prevBads=mapOfBadsPerPage.get(pageNum);
+                if (prevBads==null) {
+                    mapOfBadsPerPage.put(pageNum,1);
+                } else {
+                    mapOfBadsPerPage.put(pageNum,prevBads+1);
+                }
             }
         }
+        Map<Integer,Double> mapPagesCoressValidation=new HashMap<>();
+        for (Integer pageNum : mapOfGoodsPerPage.keySet()) {
+            int bad=mapOfBadsPerPage.get(pageNum)!=null?mapOfBadsPerPage.get(pageNum):0;
+            int good=mapOfGoodsPerPage.get(pageNum);
+            double cvr=(double)good/(bad+good)*100;
+            mapPagesCoressValidation.put(pageNum,cvr);
+        }
+
         double crossValidationResult=(double) correct/predictedClasses.length*100;
         System.out.println("Crossvalidation set accuracy: " + String.format("%.5g", crossValidationResult) + "%");
         PostTrainRequest postTrainRequest=new PostTrainRequest(crossValidationResult,
-                NeuralNetworkEnum.TORA_LETTERS,
+                trainRequest.getNeuralNetworkEnum(),
                 SerializationUtils.serialize(nn),
-                specificLetters);
+                trainRequest.getSpecificLetters(),
+                mapPagesCoressValidation,
+                trainRequest.getPart());
         return postTrainRequest;
     }
 
@@ -114,4 +134,5 @@ public class NNToraCharacterClassification {
         }
         return classesSet.size();
     }
+
 }

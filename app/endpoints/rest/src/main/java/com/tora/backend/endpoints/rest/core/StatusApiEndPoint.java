@@ -1,11 +1,14 @@
 package com.tora.backend.endpoints.rest.core;
 
 import com.tora.backend.common.CommonMethods;
+import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.messaging.TrainPageStatus;
 import com.tora.backend.domain.messaging.TrainResults;
+import com.tora.backend.domain.model.PageData;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.endpoints.rest.api.interfaces.StatusApi;
 import com.tora.backend.endpoints.rest.api.model.*;
 import com.tora.backend.services.api.ToraService;
@@ -19,16 +22,21 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+import static com.tora.backend.common.profiles.ImageProcessingConstants.DEFAULT_FIRST_LINE_SIZE;
+
 /**
  * Created by SEGEVM on 12/5/2019.
  */
 @RestController
 public class StatusApiEndPoint implements StatusApi {
     private final ToraService toraService;
+    private final ToraDataManager toraDataManager;
     private final int SLEEP_TIME_IN_MILLISECONDS=1000;
 
-    public StatusApiEndPoint(final ToraService toraService) {
+    public StatusApiEndPoint(final ToraService toraService,
+                             final ToraDataManager toraDataManager) {
         this.toraService=toraService;
+        this.toraDataManager=toraDataManager;
     }
 
 
@@ -43,13 +51,17 @@ public class StatusApiEndPoint implements StatusApi {
         do {
             actionStatus=getActionStatus(false);
             try {
-                System.out.println("Sleep Classify Status...");
                 Thread.sleep(SLEEP_TIME_IN_MILLISECONDS);
             } catch (InterruptedException e) {
                 return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.INTERNAL_SERVER_ERROR);
             }
         } while (wait && actionStatus!=null && actionStatus.getInProcessPages()>0);
         return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.OK);
+    }
+
+    @Override
+    public ResponseEntity<ActionStatus> getPagingStatus(@Valid Boolean wait) {
+        return getClassifyStatus(wait);
     }
 
     @Override
@@ -72,7 +84,7 @@ public class StatusApiEndPoint implements StatusApi {
         do {
             actionStatus=getActionStatus(true);
             try {
-                System.out.println("Sleep Upload Status....");
+                //System.out.println("Sleep Upload Status....");
                 Thread.sleep(SLEEP_TIME_IN_MILLISECONDS);
             } catch (InterruptedException e) {
                 return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -101,6 +113,7 @@ public class StatusApiEndPoint implements StatusApi {
                     }
                     break;
                 case PAGE_CLASSIFIED:
+                case PAGE_PAGINATION_SUCCESS:
                     if (!trainMode) {
                         numOfDone++;
                     }
@@ -109,25 +122,51 @@ public class StatusApiEndPoint implements StatusApi {
                 case PAGE_PROCESSED_FAIL:
                     showTuningParams=true;
                 case PAGE_CLASSIFIED_FAIL:
+                case PAGE_PAGINATION_FAILED:
                     numOfFailed++;
                     break;
                 case PAGE_PROCESSED_PRE_CLASSIFIED:
                 case PAGE_LOADED_PRE_PROCESSED:
                 case PAGE_NOT_LOADED:
+                case PAGE_PAGINATION_PENDING:
+                case PAGE_PRE_PAGINATION:
                     numOfInProc++;
             }
             UploadStatusResponse uploadStatusResponse=new UploadStatusResponse();
-            uploadStatusResponse.setPsn(statusUpdateRequest.getImageMetadata().getPsn());
+            uploadStatusResponse.setPsn(statusUpdateRequest.getPsn());
             uploadStatusResponse.setPageStatusCode(statusUpdateRequest.getImageStatusEnum().name());
             uploadStatusResponse.setPageStatusDescription(statusUpdateRequest.getImageStatusEnum().toString());
-            uploadStatusResponse.setAverageLetterWidth(statusUpdateRequest.getImageMetadata().getAvgLetterWidth());
-            uploadStatusResponse.setMaxLetterHeight(statusUpdateRequest.getImageMetadata().getMaxLetterHeight());
+
+            ImageMetadata imageMetadata=toraService.getImageMetadata(statusUpdateRequest.getPsn());
+
+            uploadStatusResponse.setAverageLetterWidth(imageMetadata.getAvgLetterWidth());
+            uploadStatusResponse.setMaxLetterHeight(imageMetadata.getMaxLetterHeight());
             if (showTuningParams) {
-                uploadStatusResponse.setThreshold(statusUpdateRequest.getImageMetadata().getThreshold());
-                uploadStatusResponse.setNumOfExpectedLetters(statusUpdateRequest.getImageMetadata().getNumOfExpectedLetters());
-                uploadStatusResponse.setNumOfFetchLetters(statusUpdateRequest.getImageMetadata().getNumOfFetchLetters());
+                uploadStatusResponse.setThreshold(imageMetadata.getThreshold());
+                uploadStatusResponse.setNumOfExpectedLetters(imageMetadata.getNumOfExpectedLetters());
+                uploadStatusResponse.setNumOfFetchLetters(imageMetadata.getNumOfFetchLetters());
+            }
+            //update page info
+            if (imageMetadata.getPageData()!=null && imageMetadata.getPageData().getHumashType()!=null) {
+                PageData pageData=imageMetadata.getPageData();
+                UploadStatusResponsePageInfo uploadStatusResponsePageInfo = new UploadStatusResponsePageInfo();
+                uploadStatusResponsePageInfo.bookTitle(pageData.getHumashType().toString());
+                uploadStatusResponsePageInfo.perek(pageData.getPerekType().toString());
+                uploadStatusResponsePageInfo.pasuk(pageData.getPasukType().toString());
+                uploadStatusResponsePageInfo.word(pageData.getWordIndex());
+                uploadStatusResponsePageInfo.lines(pageData.getNumOfLines());
+                int firstLineSize=DEFAULT_FIRST_LINE_SIZE;
+                if (pageData.getFirstLineSize()>0) {
+                    firstLineSize=pageData.getFirstLineSize();
+                }
+                uploadStatusResponsePageInfo.startWith(
+                    toraDataManager.getSectionText(imageMetadata.getNosachType(),pageData,0,firstLineSize));
+                uploadStatusResponse.setPageInfo(uploadStatusResponsePageInfo);
+
             }
             uploadStatusCollection.add(uploadStatusResponse);
+
+
         }
         actionStatus.setDoneProcessPages(numOfDone);
         actionStatus.setFailedProcessPages(numOfFailed);
@@ -172,6 +211,7 @@ public class StatusApiEndPoint implements StatusApi {
             trainPageResponse.setPsn(trainPageStatus.getPsn());
             trainPageResponse.setPageTrainStatusCode(trainPageStatus.getPageTrainStatusEnum().name());
             trainPageResponse.setPageTrainDescription(CommonMethods.formatMessage(trainPageStatus.getPageTrainStatusEnum().toString(),trainPageStatus.getTrainStatusEnumParams()));
+            trainPageResponse.setPageCrossValidation(trainPageStatus.getCrossValidationResult());
             trainPagesCollection.add(trainPageResponse);
         }
         trainStatus.setTrainPages(trainPagesCollection);

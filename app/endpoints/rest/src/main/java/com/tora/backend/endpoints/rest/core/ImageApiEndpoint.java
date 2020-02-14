@@ -6,7 +6,6 @@ import com.tora.backend.domain.messaging.ImageProcessingRequest;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.model.enums.ImageStatusEnum;
 import com.tora.backend.domain.model.enums.NosachType;
-import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.endpoints.rest.api.interfaces.ImagesApi;
 import com.tora.backend.security.api.SecurityManagerInt;
 import com.tora.backend.services.api.ToraService;
@@ -16,7 +15,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.Valid;
@@ -105,8 +106,8 @@ public class ImageApiEndpoint implements ImagesApi {
             }
             ImageProcessingRequest request=new ImageProcessingRequest(userProfileHolder.getUserProfile(), NosachType.valueOf(nosach),imageBytes, psn,threshold);
             imageProcessingConnector.publish(request);
-            toraService.updateUploadStatus(new StatusUpdateRequest(
-                    new ImageMetadata(psn, NosachType.valueOf(nosach), 0, 0),
+            toraService.updateActionStatus(new StatusUpdateRequest(
+                    psn,
                     ImageStatusEnum.PAGE_LOADED_PRE_PROCESSED));
         }
         return new ResponseEntity<>(securityManager.getTransactionId(), HttpStatus.OK);

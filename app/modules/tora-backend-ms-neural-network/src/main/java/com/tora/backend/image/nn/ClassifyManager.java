@@ -6,14 +6,13 @@ import com.tora.backend.common.CommonMethods;
 import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.messaging.ClassifyProcessingRequest;
-import com.tora.backend.domain.model.ComparableImageData;
-import com.tora.backend.domain.model.LetterIndication;
-import com.tora.backend.domain.model.ToraItem;
+import com.tora.backend.domain.model.*;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.NosachType;
 import com.tora.backend.domain.model.enums.ResponseLetterReasonEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.ImageHolder;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.response.LetterPlaceResponse;
 import com.tora.backend.domain.response.LetterResponse;
 import com.tora.backend.repositories.api.ToraRepository;
@@ -28,6 +27,7 @@ import java.util.*;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_HEIGHT;
 import static com.tora.backend.common.profiles.ImageProcessingConstants.NOT_IN_LINE_FACTOR;
+import static com.tora.backend.image.nn.NNClassifyHelper.getFirstThreePredictedClasses;
 
 /**
  * Created by SEGEVM on 11/9/2019.
@@ -63,7 +63,7 @@ public class ClassifyManager {
         this.userProfileHolder=userProfileHolder;
     }
 
-    public List<LetterResponse> classify(ClassifyProcessingRequest classifyProcessingRequest, List<ToraItem> toraItemList) throws Exception {
+    public List<LetterResponse> classify(ClassifyProcessingRequest classifyProcessingRequest, List<ToraCharacter> toraItemList) throws Exception {
         int psn=classifyProcessingRequest.getPsn();
         ImageHolder imageHolder=null;
         if (classifyProcessingRequest.getImageBytes()!=null) {
@@ -84,7 +84,7 @@ public class ClassifyManager {
         Matrix xCV = classifyMatrix.getColumns(2, -1);
         Matrix yCV = classifyMatrix.getColumns(1, 1);
 
-        Map<String,NeuralNetwork> nnMap = toraRepository.getNeuralNetworks(NeuralNetworkEnum.TORA_LETTERS);
+        Map<String,NeuralNetwork> nnMap = toraRepository.getNeuralNetworks(NeuralNetworkEnum.TORA_LETTERS, classifyProcessingRequest.getPart());
         return classify(letterResponseHelper,nnMap,xCV,yCV,comparableImageDataList,true);
     }
 
@@ -479,6 +479,9 @@ public class ClassifyManager {
                 int endIdx=mapLineToIndexEndLetterInPage.get(line);
                 letterResponseHelper.updateResponseLetterText(letterResponse,startIdx,endIdx);
             }
+            ImageMetadata imageMetadata=toraRepository.getImageMetadata(comparableImageDataList.get(0).getPsn());
+            imageMetadata.getPageData().setFirstLineSize(mapLineToIndexEndLetterInPage.get(1));
+            toraRepository.saveImageMetadata(imageMetadata);
             //find begin index of line X, find end index of line Y
             //Get text between X & Y
 
@@ -589,19 +592,6 @@ public class ClassifyManager {
     }
 
 
-    private double[][] getFirstThreePredictedClasses(NeuralNetwork nn, Matrix x) throws Exception {
-        Matrix y = nn.getPredictions(x);
-        double[][] predictedClasses = new double[x.numRows()][27];
-
-
-        for(int row = 0; row < y.numRows(); ++row) {
-            for(int col = 0; col < y.numColumns(); ++col) {
-                predictedClasses[row][col] = y.get(row, col);
-            }
-        }
-        return predictedClasses;
-    }
-
     class LetterResponseHelper {
         private int psn;
         private ImageHolder imageHolder;
@@ -620,7 +610,8 @@ public class ClassifyManager {
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             ImageIO.write(comparableImageData.getImage(), "png", bos);
             String comparableImageString = new String(Base64.encodeBase64(bos.toByteArray()));
-            LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(nosachType, psn, xIndex+yIndent);
+            PageData pageData=toraRepository.getImageMetadata(psn).getPageData();
+            LetterPlaceResponse letterPlaceResponse = toraDataManager.getLetterPlaceResponse(nosachType, pageData, xIndex+yIndent);
             //LetterPlaceResponse letterPlaceResponse = getLetterPlaceResponse(toraProfile, psn, comparableImageDataList, xIndex, yIndent);
             letterPlaceResponse.setCountLetters(countLetters);
             LetterResponse letterResponse = new LetterResponse.LetterResponseBuilder()
@@ -641,7 +632,8 @@ public class ClassifyManager {
         }
 
         public void updateResponseLetterText(LetterResponse letterResponse, int idxStart, int idxEnd) {
-            String newText=toraDataManager.getSectionText(nosachType,psn,idxStart,idxEnd);
+            PageData pageData=toraRepository.getImageMetadata(psn).getPageData();
+            String newText=toraDataManager.getSectionText(nosachType,pageData,idxStart,idxEnd);
             letterResponse.getLetterPlaceResponse().setText(newText);
             letterResponse.getLetterPlaceResponse().setLetterIdxInPasuk(letterResponse.getLetterPlaceResponse().getLetterIdxInPage()-idxStart+1);
         }

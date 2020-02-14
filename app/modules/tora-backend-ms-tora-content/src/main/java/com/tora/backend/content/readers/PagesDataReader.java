@@ -33,12 +33,12 @@ public class PagesDataReader {
             throw new RuntimeException(e);
         }
         JSONObject jsonObject = (JSONObject) obj;
-        Long numOfLines = (Long)jsonObject.get("numOfLines");
+        int numOfLines = ((Long)jsonObject.get("numOfLines")).intValue();
         toraData.setNumOfLines(numOfLines);
         JSONArray companyList = (JSONArray) jsonObject.get("pages");
         Map<Integer,Page> toraPagesMap=new HashMap<>();
         for (Object json : companyList) {
-            Long numOfLinesInPage=numOfLines;
+            int numOfLinesInPage=numOfLines;
             JSONObject jsonPage = (JSONObject) json;
             int pageIdx=Integer.parseInt((String)jsonPage.get("page"));
             JSONObject pageJsonObj = (JSONObject) jsonPage.get("data");
@@ -46,16 +46,16 @@ public class PagesDataReader {
             String perek=(String)pageJsonObj.get("perek");
             String pasuk=(String)pageJsonObj.get("pasuk");
             if (pageJsonObj.get("numOfLines")!=null) {
-                numOfLinesInPage=(Long)pageJsonObj.get("numOfLines");
+                numOfLinesInPage=((Long) pageJsonObj.get("numOfLines")).intValue();
             }
-            int wordIdx=Integer.parseInt((String)pageJsonObj.get("word"));
+            int wordIdx=pageJsonObj.get("word")!=null?Integer.parseInt((String)pageJsonObj.get("word")):-1;
             PageData pageData=new PageData(
-                    HumashType.forHebrewName(humash),
-                    PerekType.forHebrewName(perek),
-                    PasukType.forHebrewName(pasuk),
+                    humash!=null?HumashType.forHebrewName(humash):null,
+                    perek!=null?PerekType.forHebrewName(perek):null,
+                    pasuk!=null?PasukType.forHebrewName(pasuk):null,
                     wordIdx,
-                    numOfLinesInPage.intValue()
-            );
+                    numOfLinesInPage
+            ,0);
             Page page=new Page(pageIdx,pageData);
             toraPagesMap.put(pageIdx,page);
         }

@@ -15,7 +15,7 @@ import java.util.Set;
 
 public interface ToraRepository {
     void saveNeuralNetwork(PostTrainRequest postTrainRequest);
-    Map<String,NeuralNetwork> getNeuralNetworks (NeuralNetworkEnum neuralNetworkEnum);
+    Map<String,NeuralNetwork> getNeuralNetworks (NeuralNetworkEnum neuralNetworkEnum,int part);
     double getMaxResultOfNeuralNetworks(PostTrainRequest postTrainRequest);
 
     void saveUploadResponse(UploadResponse uploadResponse, int psn);
@@ -37,6 +37,7 @@ public interface ToraRepository {
     ImageHolder getImageHolder(int psn);
 
     ImageMetadata getImageMetadata(int psn);
+    void saveImageMetadata(ImageMetadata imageMetadata);
 
     int countMatrixTrainRequest();
     List<byte[]> getAllMatrixTrainRequest();

@@ -15,6 +15,7 @@ import java.awt.image.BufferedImage;
 import java.util.*;
 import java.util.List;
 
+import static com.tora.backend.common.profiles.ImageProcessingConstants.DEFAULT_NUM_OF_WORDS;
 import static com.tora.backend.image.processing.ImageHelper.countBlacks;
 
 /**
@@ -60,7 +61,7 @@ public class ExtractLetters {
         //g.drawLine(0, 3820, image.getWidth(), 3820);
         //g.setColor(Color.BLACK);
         //g.drawLine(0, 3821, image.getWidth(), 3821);
-        spaceWidthGetter.process(image,lineBorders, page.getNumOfWords());
+        spaceWidthGetter.process(image,lineBorders, (page.getNumOfWords()>0?page.getNumOfWords():DEFAULT_NUM_OF_WORDS));
         List<Line> lineList=new LinkedList<>();
         List<WordSpace> spaceList=new LinkedList<>();
         int minSpaceBetweenWords=userProfileHolder.getUserProfile().getMinSpaceBetweenWords();

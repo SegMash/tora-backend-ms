@@ -6,7 +6,7 @@ package com.tora.backend.domain.model.enums;
 public enum TrainStatusEnum {
     TRAIN_IN_PROC("אימון התחיל. אנא המתן"),
     TRAIN_PARTIAL_FINISHED("אימון הסתיים באופן חלקי"),
-    TRAIN_SUCESS("אימום הסתיים"),
+    TRAIN_SUCESS("האימון הסתיים בהצלחה!"),
     TRAIN_FAILED("אימון נכשל");
 
     String description;

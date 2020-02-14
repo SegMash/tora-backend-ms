@@ -14,7 +14,7 @@ public class Page {
     int numOfLetters;
     //Queue<BufferedImage> images=new LinkedList<>();
     List<ToraItem> pageItemList=new LinkedList<>();
-    List<ToraItem> pageItemListNoSpaces=new LinkedList<>();
+    List<ToraCharacter> pageItemListNoSpaces=new LinkedList<>();
 
     public Page(int pageIndex, PageData pageData) {
         this.pageIndex = pageIndex;
@@ -64,7 +64,7 @@ public class Page {
     public void addPageItem(ToraItem toraItem) {
         pageItemList.add(toraItem);
         if (toraItem instanceof ToraCharacter) {
-            pageItemListNoSpaces.add(toraItem);
+            pageItemListNoSpaces.add((ToraCharacter)toraItem);
         }
     }
 
@@ -72,12 +72,12 @@ public class Page {
         pageItemList.addAll(toraItems);
         for (ToraItem toraItem : toraItems) {
             if (toraItem instanceof ToraCharacter) {
-                pageItemListNoSpaces.add(toraItem);
+                pageItemListNoSpaces.add((ToraCharacter)toraItem);
             }
         }
     }
 
-    public List<ToraItem> getPageItemListNoSpaces() {
+    public List<ToraCharacter> getPageItemListNoSpaces() {
         return pageItemListNoSpaces;
     }
 

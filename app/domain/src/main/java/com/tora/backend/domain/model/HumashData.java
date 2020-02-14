@@ -12,6 +12,7 @@ import java.util.Map;
 public class HumashData {
     HumashType humashType;
     Map<PerekType,Perek> perekMap=new LinkedHashMap<>();
+    HumashData nextHumashData;
 
     public HumashData(HumashType humashType) {
         this.humashType = humashType;
@@ -39,6 +40,15 @@ public class HumashData {
 
     public Perek getPerek(PerekType perekType) {
         return this.perekMap.get(perekType);
+    }
+
+
+    public HumashData getNextHumashData() {
+        return nextHumashData;
+    }
+
+    public void setNextHumashData(HumashData nextHumashData) {
+        this.nextHumashData = nextHumashData;
     }
 
     @Override

@@ -26,7 +26,11 @@ public class HumashMamreFileReader {
                 }
                 if (line.matches("<H>.*</H>")) {
                     String currentBook = line.replaceFirst("<H>(.*)</H>", "$1");
-                    currentHumash = new HumashData(HumashType.forHebrewName(currentBook));
+                    HumashData newHumash = new HumashData(HumashType.forHebrewName(currentBook));
+                    if (currentHumash!=null) {
+                        currentHumash.setNextHumashData(newHumash);
+                    }
+                    currentHumash=newHumash;
                     toraData.addHumashData(currentHumash);
                 } else {
                     if (line.matches("<B>.*</B>.*")) {

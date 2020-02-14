@@ -28,7 +28,7 @@ public class PreTrainListener {
 
     @StreamListener(target = PreTrainChannelInputBindings.INPUT)
     public void handle(PreTrainRequest preTrainRequest) {
-        logger.info("Accept (pre)trainProcessingRequest. Pages: " + preTrainRequest.getPsn());
+        logger.info(String.format("Accept (pre)trainProcessingRequest. Pages: %d. Part: %d",preTrainRequest.getPsn(),preTrainRequest.getPart()));
         try {
             toraService.updatePageTrainStatus(new TrainPageStatus(
                     preTrainRequest.getPsn(),

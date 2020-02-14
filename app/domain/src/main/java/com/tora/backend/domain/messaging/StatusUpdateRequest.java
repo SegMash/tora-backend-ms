@@ -1,7 +1,6 @@
 package com.tora.backend.domain.messaging;
 
 import com.tora.backend.domain.model.enums.ImageStatusEnum;
-import com.tora.backend.domain.model.image.ImageMetadata;
 
 import java.io.Serializable;
 
@@ -9,22 +8,23 @@ import java.io.Serializable;
  * Created by SEGEVM on 12/4/2019.
  */
 public class StatusUpdateRequest implements Serializable{
-    private ImageMetadata imageMetadata;
+    //private ImageMetadata imageMetadata;
+    private int psn;
     private ImageStatusEnum imageStatusEnum;
 
     public StatusUpdateRequest() {}
 
-    public StatusUpdateRequest(ImageMetadata imageMetadata, ImageStatusEnum imageStatusEnum) {
-        this.imageMetadata = imageMetadata;
+    public StatusUpdateRequest(int psn, ImageStatusEnum imageStatusEnum) {
+        this.psn = psn;
         this.imageStatusEnum = imageStatusEnum;
     }
 
-    public ImageMetadata getImageMetadata() {
-        return imageMetadata;
+    public int getPsn() {
+        return psn;
     }
 
-    public void setImageMetadata(ImageMetadata imageMetadata) {
-        this.imageMetadata = imageMetadata;
+    public void setPsn(int psn) {
+        this.psn = psn;
     }
 
     public ImageStatusEnum getImageStatusEnum() {

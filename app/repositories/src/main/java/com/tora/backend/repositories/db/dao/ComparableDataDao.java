@@ -5,6 +5,7 @@ import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.messaging.*;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.LetterIndication;
+import com.tora.backend.domain.model.PageData;
 import com.tora.backend.domain.model.enums.*;
 import com.tora.backend.domain.model.image.ImageHolder;
 import com.tora.backend.domain.model.image.ImageMetadata;
@@ -221,7 +222,7 @@ public class ComparableDataDao {
     }
     public void insertNeuralNetwork(PostTrainRequest postTrainRequest) {
         try {
-            String sql = "Insert INTO neural_network (uuid,xuserid,nnType,nnBytes,filterLetters,crossValidationResult) values(?,?,?,?,?,?)";
+            String sql = "Insert INTO neural_network (uuid,xuserid,nnType,nnBytes,filterLetters,crossValidationResult,nnPart) values(?,?,?,?,?,?,?)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1, UUID.randomUUID().toString());
             pst.setString(2, getXUserUID());
@@ -229,6 +230,7 @@ public class ComparableDataDao {
             pst.setBytes(4,postTrainRequest.getNnBytes());
             pst.setString(5,convertSetToString(postTrainRequest.getFilterLetters()));
             pst.setDouble(6,postTrainRequest.getCrossValidationResult());
+            pst.setInt(7,postTrainRequest.getPart());
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -237,11 +239,12 @@ public class ComparableDataDao {
 
     public void deleteNeuralNetwork(PostTrainRequest postTrainRequest) {
         try {
-            String sql = "delete from neural_network where xuserid=? and nnType=? and filterLetters=?";
+            String sql = "delete from neural_network where xuserid=? and nnType=? and filterLetters=? and nnPart=?";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
             pst.setString(2,postTrainRequest.getNeuralNetworkEnum().name());
             pst.setString(3,convertSetToString(postTrainRequest.getFilterLetters()));
+            pst.setInt(4,postTrainRequest.getPart());
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -250,10 +253,11 @@ public class ComparableDataDao {
 
     public double getMaxResultOfNeuralNetworks(PostTrainRequest postTrainRequest) {
         try {
-            String sql="Select max(crossValidationResult) mcvr from neural_network where xuserid=? and nnType=?";
+            String sql="Select max(crossValidationResult) mcvr from neural_network where xuserid=? and nnType=? and nnPart=?";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
             pst.setString(2,postTrainRequest.getNeuralNetworkEnum().name());
+            pst.setInt(3,postTrainRequest.getPart());
             ResultSet rs = pst.executeQuery();
             Map<String,NeuralNetwork> neuralNetworkMap=new HashMap<>();
             if (rs.next()) {
@@ -266,12 +270,13 @@ public class ComparableDataDao {
         }
     }
 
-    public Map<String,NeuralNetwork> getNeuralNetworks(NeuralNetworkEnum neuralNetworkEnum) {
+    public Map<String,NeuralNetwork> getNeuralNetworks(NeuralNetworkEnum neuralNetworkEnum, int part) {
         try {
-            String sql="Select nnBytes,filterLetters from neural_network where xuserid=? and nnType=?";
+            String sql="Select nnBytes,filterLetters from neural_network where xuserid=? and nnType=? and nnPart=?";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
             pst.setString(2,neuralNetworkEnum.name());
+            pst.setInt(3,part);
             ResultSet rs = pst.executeQuery();
             Map<String,NeuralNetwork> neuralNetworkMap=new HashMap<>();
             while (rs.next()) {
@@ -318,18 +323,18 @@ public class ComparableDataDao {
     }
 
     public void insertStatusUpdateRequest(StatusUpdateRequest statusUpdateRequest) {
-        if (statusUpdateRequest.getImageMetadata().getNosachType()!=null) {
+        /*if (statusUpdateRequest.getImageMetadata().getNosachType()!=null) {
             deleteMetadata(statusUpdateRequest.getImageMetadata().getPsn());
             insertMetadata(statusUpdateRequest.getImageMetadata());
-        }
+        }*/
         try {
-            String sql = "Insert INTO upload_status " +
+            String sql = "Insert INTO action_status " +
                     "(xUserId,transactionId,psn,imageStatusEnum,updateTime) " +
                     "VALUES (?,?,?,?,?)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
             pst.setString(2,getTransactionId());
-            pst.setInt(3,statusUpdateRequest.getImageMetadata().getPsn());
+            pst.setInt(3,statusUpdateRequest.getPsn());
             pst.setString(4,statusUpdateRequest.getImageStatusEnum().name());
             pst.setTimestamp(5,Timestamp.from(OffsetDateTime.now().toInstant()));
             pst.executeUpdate();
@@ -339,12 +344,12 @@ public class ComparableDataDao {
     }
 
 
-    private void insertMetadata(ImageMetadata imageMetadata) {
+    public void insertMetadata(ImageMetadata imageMetadata) {
         try {
             String uuid=UUID.randomUUID().toString();
             String sql = "Insert INTO image_metadata " +
-                    "(xUserId,psn,nosachType,avgLetterWidth,maxLetterHeight,threshold,numOfExpectedLetters,numOfFetchLetters) " +
-                    "VALUES (?,?,?,?,?,?,?,?)";
+                    "(xUserId,psn,nosachType,avgLetterWidth,maxLetterHeight,threshold,numOfExpectedLetters,numOfFetchLetters,humash,perek,pasuk,word,numOfLines,firstLineSize) " +
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
             pst.setInt(2,imageMetadata.getPsn());
@@ -354,13 +359,28 @@ public class ComparableDataDao {
             pst.setInt(6,imageMetadata.getThreshold());
             pst.setInt(7,imageMetadata.getNumOfExpectedLetters());
             pst.setInt(8,imageMetadata.getNumOfFetchLetters());
+            if (imageMetadata.getPageData()!=null) {
+                pst.setString(9,imageMetadata.getPageData().getHumashType().name());
+                pst.setString(10,imageMetadata.getPageData().getPerekType().name());
+                pst.setString(11,imageMetadata.getPageData().getPasukType().name());
+                pst.setInt(12,imageMetadata.getPageData().getWordIndex());
+                pst.setInt(13,imageMetadata.getPageData().getNumOfLines());
+                pst.setInt(14,imageMetadata.getPageData().getFirstLineSize());
+            } else {
+                pst.setString(9,null);
+                pst.setString(10,null);
+                pst.setString(11,null);
+                pst.setInt(12,-1);
+                pst.setInt(13,-1);
+                pst.setInt(14,0);
+            }
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
-    private void deleteMetadata(int psn) {
+    public void deleteMetadata(int psn) {
         try {
             String sql="delete from image_metadata where xUserId=? and psn=?";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
@@ -433,16 +453,15 @@ public class ComparableDataDao {
     public List<StatusUpdateRequest> getStatusUpdateRequests() {
         List<StatusUpdateRequest> statusUpdateRequests=new ArrayList<>();
         try {
-            String sql = "select * from upload_status where (psn,updateTime) in (select psn,max(updateTime) from upload_status where xuserid=? and transactionId=? GROUP BY psn)";
+            String sql = "select * from action_status where (psn,updateTime) in (select psn,max(updateTime) from action_status where xuserid=? and transactionId=? GROUP BY psn)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1, getXUserUID());
             pst.setString(2, getTransactionId());
             ResultSet rs = pst.executeQuery();
             while (rs.next()) {
                 int psn=rs.getInt("psn");
-                ImageMetadata imageMetadata=getImageMetadata(psn);
                 ImageStatusEnum imageStatusEnum=ImageStatusEnum.valueOf(rs.getString("imageStatusEnum"));
-                StatusUpdateRequest statusUpdateRequest=new StatusUpdateRequest(imageMetadata,imageStatusEnum);
+                StatusUpdateRequest statusUpdateRequest=new StatusUpdateRequest(psn,imageStatusEnum);
                 statusUpdateRequests.add(statusUpdateRequest);
             }
         } catch (SQLException e) {
@@ -461,15 +480,28 @@ public class ComparableDataDao {
             pst.setInt(2, psn);
             ResultSet rs = pst.executeQuery();
             if (rs.next()) {
-                return new ImageMetadata(
+                ImageMetadata imageMetadata= new ImageMetadata(
                         psn,
                         rs.getString("nosachType")!=null?NosachType.valueOf(rs.getString("nosachType")):null,
                         rs.getInt("avgLetterWidth"),
                         rs.getInt("maxLetterHeight"),
                         rs.getInt("threshold"),
                         rs.getInt("numOfExpectedLetters"),
-                        rs.getInt("numOfFetchLetters")
-                );
+                        rs.getInt("numOfFetchLetters"));
+
+                if (rs.getString("humash")!=null && rs.getString("perek")!=null && rs.getString("pasuk")!=null) {
+                    PageData pageData=new PageData(
+                            HumashType.valueOf(rs.getString("humash")),
+                            PerekType.valueOf(rs.getString("perek")),
+                            PasukType.valueOf(rs.getString("pasuk")),
+                            rs.getInt("word"),
+                            rs.getInt("numOfLines"),
+                            rs.getInt("firstLineSize"));
+                    imageMetadata.setPageData(pageData);
+                }
+
+                return imageMetadata;
+
             } else {
                 return new ImageMetadata(psn);
             }
@@ -644,7 +676,9 @@ public class ComparableDataDao {
             ResultSet rs = pst.executeQuery();
             List<byte[]> matrixesBytes=new LinkedList<>();
             while (rs.next()) {
-                matrixesBytes.add(rs.getBytes("matrix"));
+                if (rs.getBytes("matrix")!=null) {
+                    matrixesBytes.add(rs.getBytes("matrix"));
+                }
             }
             return matrixesBytes;
         } catch (SQLException e) {

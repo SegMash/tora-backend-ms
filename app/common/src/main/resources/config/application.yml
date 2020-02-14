@@ -40,6 +40,12 @@ spring:
         ClassifyProcessingInput:
           group: ClassifyProcessQueue
           destination: ClassifyProcessing-Exchange
+        PaginationProcessingOutput:
+          group: PaginationProcessQueue
+          destination: PaginationProcessing-Exchange
+        PaginationProcessingInput:
+          group: PaginationProcessQueue
+          destination: PaginationProcessing-Exchange
         PreTrainChannelOutput:
           group: PreTrainQueue
           destination: PreTrain-Exchange
@@ -70,6 +76,14 @@ spring:
           ClassifyProcessingInput:
             consumer:
               exclusive: false
+
+          PaginationProcessingOutput:
+            producer:
+              exchangeType: topic
+          PaginationProcessingInput:
+            consumer:
+              exclusive: false
+
           PreTrainChannelOutput:
             producer:
               exchangeType: topic

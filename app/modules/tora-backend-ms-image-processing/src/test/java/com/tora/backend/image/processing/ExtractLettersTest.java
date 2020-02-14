@@ -102,16 +102,16 @@ public class ExtractLettersTest {
             Page currentPage=toraDataManager.getToraPagesData(NOSACH).get(i);
             image=rotateProcessing.splitRotateAndMergeImage(image,1, 60, NUM_OF_LINES);
             List<Line> lineList=extractLetters.extractLettersProcess(image,currentPage);
-            int countLetters=drawLetters(lineList, currentPage.getPageItemListNoSpaces(),false);
+            //int countLetters=drawLetters(lineList, currentPage.getPageItemListNoSpaces(),false);
             System.out.println(currentPage.getNumOfLetters());
             /*ocvImage=OpenCVStaticMethods.resizeMat(
                     ocvImage,
                     RESIZE_FACTOR);
             OpenCVStaticMethods.showWaitDestroy(imageFileName,ocvImage);*/
-            if (countLetters!=currentPage.getNumOfLetters()) {
-                drawLetters(lineList, currentPage.getPageItemListNoSpaces(),true);
+            /*if (countLetters!=currentPage.getNumOfLetters()) {
+                //drawLetters(lineList, currentPage.getPageItemListNoSpaces(),true);
                 assert(false);
-            }
+            }*/
 
 
         }

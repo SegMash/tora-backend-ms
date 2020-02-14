@@ -1,5 +1,6 @@
 package com.tora.backend.domain.model.image;
 
+import com.tora.backend.domain.model.PageData;
 import com.tora.backend.domain.model.enums.NosachType;
 
 /**
@@ -13,6 +14,7 @@ public class ImageMetadata {
     private int threshold;
     private int numOfExpectedLetters;
     private int numOfFetchLetters;
+    private PageData pageData=null;
 
     public ImageMetadata(int psn) {
         this.psn = psn;
@@ -20,6 +22,11 @@ public class ImageMetadata {
 
     public ImageMetadata(int psn, NosachType nosachType, int avgLetterWidth, int maxLetterHeight) {
         this(psn,nosachType,avgLetterWidth,maxLetterHeight,0,0,0);
+    }
+
+    public ImageMetadata(int psn, NosachType nosachType, int avgLetterWidth, int maxLetterHeight, int threshold, int numOfExpectedLetters, int numOfFetchLetters, PageData pageData) {
+        this(psn,nosachType,avgLetterWidth,maxLetterHeight,threshold,numOfExpectedLetters,numOfFetchLetters);
+        this.pageData=pageData;
     }
 
     public ImageMetadata(int psn, NosachType nosachType, int avgLetterWidth, int maxLetterHeight, int threshold, int numOfExpectedLetters, int numOfFetchLetters) {
@@ -86,5 +93,13 @@ public class ImageMetadata {
 
     public void setNumOfFetchLetters(int numOfFetchLetters) {
         this.numOfFetchLetters = numOfFetchLetters;
+    }
+
+    public PageData getPageData() {
+        return pageData;
+    }
+
+    public void setPageData(PageData pageData) {
+        this.pageData = pageData;
     }
 }

@@ -15,14 +15,16 @@ public class ClassifyProcessingRequest implements Serializable{
     private int psn;
     private List<ComparableImageData> comparableImageDataList;
     private byte[] imageBytes;
+    private int part;
 
     public ClassifyProcessingRequest() {}
 
-    public ClassifyProcessingRequest(UserProfile userProfile, int psn, List<ComparableImageData> comparableImageDataList, byte[] imageBytes) {
+    public ClassifyProcessingRequest(UserProfile userProfile, int psn, List<ComparableImageData> comparableImageDataList, byte[] imageBytes,int part) {
         this.userProfile=userProfile;
         this.psn = psn;
         this.comparableImageDataList = comparableImageDataList;
         this.imageBytes = imageBytes;
+        this.part = part;
     }
 
     public int getPsn() {
@@ -51,5 +53,9 @@ public class ClassifyProcessingRequest implements Serializable{
 
     public byte[] getImageBytes() {
         return imageBytes;
+    }
+
+    public int getPart() {
+        return part;
     }
 }
