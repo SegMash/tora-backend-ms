@@ -109,7 +109,8 @@ CREATE TABLE IF NOT EXISTS public.train_result
     trainStatusEnumParams VARCHAR(1000),
     crossValidationResult DOUBLE PRECISION,
     countLettersMap VARCHAR(300),
-    updateTime TIMESTAMP
+    updateTime TIMESTAMP,
+    hostId VARCHAR(36)
 );
 
 CREATE TABLE IF NOT EXISTS public.upload_images

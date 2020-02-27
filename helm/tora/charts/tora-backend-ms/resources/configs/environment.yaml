@@ -1,4 +1,6 @@
 env:
+  server:
+    port: 8000
   app:
     db:
       type: sql

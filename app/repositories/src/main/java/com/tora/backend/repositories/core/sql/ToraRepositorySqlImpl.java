@@ -34,8 +34,12 @@ public class ToraRepositorySqlImpl implements ToraRepository {
 
     @Override
     public void saveNeuralNetwork(PostTrainRequest postTrainRequest) {
-        comparableDataDao.deleteNeuralNetwork(postTrainRequest);
-        comparableDataDao.insertNeuralNetwork(postTrainRequest);
+        //comparableDataDao.deleteNeuralNetwork(postTrainRequest);
+        if (CommonMethods.isEmpty(comparableDataDao.getNeuralNetworks(postTrainRequest.getNeuralNetworkEnum(),postTrainRequest.getPart()))) {
+            comparableDataDao.insertNeuralNetwork(postTrainRequest);
+        } else {
+            comparableDataDao.updateNeuralNetwork(postTrainRequest);
+        }
     }
 
     @Override
@@ -83,7 +87,7 @@ public class ToraRepositorySqlImpl implements ToraRepository {
     }
 
     @Override
-    public TrainResults getTrainResults() {
+    public Map<String,TrainResults> getTrainResults() {
         return comparableDataDao.getTrainResults();
     }
 

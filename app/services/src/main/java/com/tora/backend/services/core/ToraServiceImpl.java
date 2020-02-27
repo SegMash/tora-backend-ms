@@ -249,13 +249,6 @@ public class ToraServiceImpl implements ToraService {
             try {
                 PostTrainRequest postTrainRequest=nnToraCharacterClassification.train(trainRequest, matrix);
                 postTrainProcessingConnector.publish(postTrainRequest);
-                this.updateTrainResults(new TrainResults(
-                        null,
-                        null,
-                        TrainStatusEnum.TRAIN_SUCESS,
-                        null,
-                        postTrainRequest.getCrossValidationResult(),
-                        null));
             }catch (Exception e) {
                 this.updateTrainResults(new TrainResults(
                         null,
@@ -263,7 +256,8 @@ public class ToraServiceImpl implements ToraService {
                         TrainStatusEnum.TRAIN_FAILED,
                         null,
                         0,
-                        null));
+                        null,
+                        CommonMethods.getMachineName()));
                 logger.error(e.getMessage(),e);
             }
             logger.info("Done Training.");
@@ -278,7 +272,8 @@ public class ToraServiceImpl implements ToraService {
         double maxPrevResult=toraRepository.getMaxResultOfNeuralNetworks(postTrainRequest);
         if (maxPrevResult<postTrainRequest.getCrossValidationResult()) {
             logger.info("Save Better NN, result: "+postTrainRequest.getCrossValidationResult());
-            Map<Integer,Double> mapPagesCoressValidation=postTrainRequest.getMapPagesCoressValidation();
+            toraRepository.saveNeuralNetwork(postTrainRequest);
+            Map<Integer, Double> mapPagesCoressValidation = postTrainRequest.getMapPagesCoressValidation();
             if (!CommonMethods.isEmpty(mapPagesCoressValidation)) {
                 for (Integer pageNum : mapPagesCoressValidation.keySet()) {
                     this.updatePageTrainStatus(new TrainPageStatus(
@@ -290,10 +285,24 @@ public class ToraServiceImpl implements ToraService {
                     );
                 }
             }
-
-            toraRepository.saveNeuralNetwork(postTrainRequest);
+            this.updateTrainResults(new TrainResults(
+                    null,
+                    null,
+                    TrainStatusEnum.TRAIN_SUCESS,
+                    null,
+                    postTrainRequest.getCrossValidationResult(),
+                    null,
+                    postTrainRequest.getHostId()));
         } else {
             logger.info("Found better NN in DB. Skipping...");
+            this.updateTrainResults(new TrainResults(
+                    null,
+                    null,
+                    TrainStatusEnum.TRAIN_BETTER_FOUND,
+                    Arrays.asList(String.valueOf(maxPrevResult)),
+                    postTrainRequest.getCrossValidationResult(),
+                    null,
+                    postTrainRequest.getHostId()));
         }
     }
 
@@ -609,7 +618,7 @@ public class ToraServiceImpl implements ToraService {
     }
 
     @Override
-    public TrainResults getUserTrainResult() {
+    public Map<String,TrainResults> getUserTrainResult() {
         return toraRepository.getTrainResults();
     }
 

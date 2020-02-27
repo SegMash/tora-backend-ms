@@ -78,7 +78,7 @@ public class ClassifyPaging {
             }
         };
 
-        PageData prevPageData=executeWithRetries.run(1000,60,true);
+        PageData prevPageData=executeWithRetries.run(1000,180,true);
 
         Page page=toraDataManager.searchPage(userProfileHolder.getUserProfile().getNosachType(),
                 paginationProcessingRequest.getPsn(),

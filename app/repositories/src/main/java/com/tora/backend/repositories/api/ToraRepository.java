@@ -25,7 +25,7 @@ public interface ToraRepository {
     ClassifyResponse getClassifyResponse(int psn);
 
     void saveTrainResults(TrainResults trainResults);
-    TrainResults getTrainResults();
+    Map<String,TrainResults> getTrainResults();
 
     void saveTrainPageStatus(TrainPageStatus trainPageStatus);
     List<TrainPageStatus> getTrainPageStatus();

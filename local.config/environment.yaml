@@ -1,0 +1,17 @@
+env:
+  server:
+    port: 8000
+  app:
+    instanceId: 1
+    db:
+      type: sql
+  services:
+    rabbitmq:
+      name: localhost
+      port: 5672
+      virtual-host: /
+    postgres:
+      name: localhost
+      port: 5432
+      user: postgres
+      pass: admin

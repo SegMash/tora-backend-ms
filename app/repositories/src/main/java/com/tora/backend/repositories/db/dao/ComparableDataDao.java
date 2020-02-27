@@ -220,6 +220,7 @@ public class ComparableDataDao {
             throw new RuntimeException(e);
         }
     }
+
     public void insertNeuralNetwork(PostTrainRequest postTrainRequest) {
         try {
             String sql = "Insert INTO neural_network (uuid,xuserid,nnType,nnBytes,filterLetters,crossValidationResult,nnPart) values(?,?,?,?,?,?,?)";
@@ -231,6 +232,22 @@ public class ComparableDataDao {
             pst.setString(5,convertSetToString(postTrainRequest.getFilterLetters()));
             pst.setDouble(6,postTrainRequest.getCrossValidationResult());
             pst.setInt(7,postTrainRequest.getPart());
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void updateNeuralNetwork(PostTrainRequest postTrainRequest) {
+        try {
+            String sql = "Update neural_network set nnBytes=?, filterLetters=?, crossValidationResult=? where xuserid=? and nnType=? and nnPart=?";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setBytes(1,postTrainRequest.getNnBytes());
+            pst.setString(2,convertSetToString(postTrainRequest.getFilterLetters()));
+            pst.setDouble(3,postTrainRequest.getCrossValidationResult());
+            pst.setString(4, getXUserUID());
+            pst.setString(5, postTrainRequest.getNeuralNetworkEnum().name());
+            pst.setInt(6,postTrainRequest.getPart());
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -396,8 +413,8 @@ public class ComparableDataDao {
 
         try {
             String sql = "Insert INTO train_result " +
-                    "(xUserId,transactionId,goodPages,badPages,trainStatusEnum,trainStatusEnumParams,crossValidationResult,countLettersMap,updateTime) " +
-                    "VALUES (?,?,?,?,?,?,?,?,?)";
+                    "(xUserId,transactionId,goodPages,badPages,trainStatusEnum,trainStatusEnumParams,crossValidationResult,countLettersMap,updateTime,hostId) " +
+                    "VALUES (?,?,?,?,?,?,?,?,?,?)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
             pst.setString(2,getTransactionId());
@@ -408,6 +425,7 @@ public class ComparableDataDao {
             pst.setDouble(7,trainResults.getCrossValidationResult());
             pst.setString(8,convertMapToString(trainResults.getCountLettersMap()));
             pst.setTimestamp(9,Timestamp.from(OffsetDateTime.now().toInstant()));
+            pst.setString(10,trainResults.getHostId());
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -510,25 +528,25 @@ public class ComparableDataDao {
         }
     }
 
-    public TrainResults getTrainResults() {
-        TrainResults trainResults=new TrainResults();
+    public Map<String,TrainResults> getTrainResults() {
         try {
-            String sql = "select * from train_result where (updateTime) in (select max(updateTime) from train_result where xuserid=? and transactionId=?)";
+            Map<String,TrainResults> mapHostIdTrainResults=new HashMap<>();
+            String sql = "select * from train_result where (updateTime) in (select max(updateTime) from train_result where xuserid=? and transactionId=? group by hostId)";
             PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
             pst.setString(2,getTransactionId());
             ResultSet rs = pst.executeQuery();
-            if (rs.next()) {
+            while (rs.next()) {
+                TrainResults trainResults=new TrainResults();
                 trainResults.setGoodPages(convertStringToSetOfTypeX(rs.getString("goodPages"),Integer.class));
                 trainResults.setBadPages(convertStringToSetOfTypeX(rs.getString("badPages"),Integer.class));
                 trainResults.setTrainStatusEnum(TrainStatusEnum.valueOf(rs.getString("trainStatusEnum")));
                 trainResults.setTrainStatusEnumParams(convertStringToSetOfTypeX(rs.getString("trainStatusEnumParams"),String.class));
                 trainResults.setCrossValidationResult(rs.getDouble("crossValidationResult"));
                 trainResults.setCountLettersMap(convertStringToMap(rs.getString("countLettersMap")));
-            } else {
-                return null;
+                mapHostIdTrainResults.put(rs.getString("hostId"),trainResults);
             }
-            return trainResults;
+            return mapHostIdTrainResults;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

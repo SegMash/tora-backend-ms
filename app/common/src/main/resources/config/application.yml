@@ -24,6 +24,7 @@ spring:
     virtualHost: ${env.services.rabbitmq.virtual-host}
   cloud:
     stream:
+      instanceIndex: ${env.app.instanceId}
       dynamicDestinations: ""
       integration:
         message-handler-not-propagated-headers: "amqp_deliveryTag"
@@ -55,6 +56,7 @@ spring:
         TrainChannelOutput:
           destination: Train-Exchange
         TrainChannelInput:
+          group: TrainQueue-${spring.cloud.stream.instanceIndex}
           destination: Train-Exchange
         PostTrainChannelOutput:
           group: PostTrainQueue
@@ -96,7 +98,9 @@ spring:
             producer:
               exchangeType: fanout
           TrainChannelInput:
+            group: TrainQueue-${spring.cloud.stream.instanceIndex}
             consumer:
+              #autoBindDlq: true
               exclusive: false
 
           PostTrainChannelOutput:

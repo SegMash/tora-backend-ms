@@ -4,10 +4,14 @@ import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
 
 import javax.imageio.ImageIO;
+import javax.management.JMException;
+import javax.management.MBeanServer;
+import javax.management.ObjectName;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.util.Collection;
 import java.util.Map;
 
@@ -78,5 +82,18 @@ public class CommonMethods {
             return format;
         }
         return String.format(format,msgParams.toArray());
+    }
+
+
+    public static String getMachineName() {
+        MBeanServer mbeanServer = ManagementFactory.getPlatformMBeanServer();
+        String pName;
+        try {
+            pName = (String) mbeanServer.getAttribute(new ObjectName("java.lang:type=Runtime"), "Name");
+        } catch (JMException var4) {
+            pName = "UNKNOWN";
+        }
+        pName = pName != null ? pName.split("@")[1] : "UNKNOWN";
+        return pName;
     }
 }

@@ -4,6 +4,7 @@ import amten.ml.NNParams;
 import amten.ml.NeuralNetwork;
 import amten.ml.matrix.Matrix;
 import amten.ml.matrix.MatrixUtils;
+import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.messaging.PostTrainRequest;
 import com.tora.backend.domain.messaging.TrainRequest;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
@@ -53,7 +54,7 @@ public class NNToraCharacterClassification {
         params.numClasses = getNumOfClasses(yTrain); // 27 letters
         params.hiddenLayerParams = useConvolution ? new NNParams.NNLayerParams[]{new NNParams.NNLayerParams(50, 5, 5, 2, 2), new NNParams.NNLayerParams(100, 5, 5, 2, 2)} :
                 new NNParams.NNLayerParams[]{new NNParams.NNLayerParams(100)};
-        params.maxIterations = useConvolution ? 10 : 300;
+        params.maxIterations = useConvolution ? 10 : 200;
         params.learningRate = useConvolution ? 1E-2 : 0;
         NeuralNetwork nn = new NeuralNetwork(params);
 
@@ -122,7 +123,9 @@ public class NNToraCharacterClassification {
                 SerializationUtils.serialize(nn),
                 trainRequest.getSpecificLetters(),
                 mapPagesCoressValidation,
-                trainRequest.getPart());
+                trainRequest.getPart(),
+                trainRequest.getNumOfRequests(),
+                CommonMethods.getMachineName());
         return postTrainRequest;
     }
 

@@ -173,7 +173,7 @@ public class ToraRepositoryFileImpl implements ToraRepository {
     }
 
     @Override
-    public TrainResults getTrainResults() {
+    public Map<String,TrainResults> getTrainResults() {
         throw new RuntimeException("NOT SUPPORTED");
     }
 

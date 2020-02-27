@@ -1,8 +1,10 @@
 env:
+  server:
+    port: 9000
   app:
+    instanceId: 2
     db:
       type: sql
-#      type: files
   services:
     rabbitmq:
       name: localhost

@@ -42,7 +42,7 @@ paths:
         '200':
           description: OK
           schema:
-            $ref: '#/definitions/TrainStatus'
+            $ref: '#/definitions/FullTrainStatus'
   /status/uploads:
     get:
       summary: .
@@ -454,9 +454,22 @@ definitions:
           items:
             type: integer
             format: int32
+  FullTrainStatus:
+    type: object
+    properties:
+      hostTrainStatus:
+        $ref: '#/definitions/MapHostTrainStatus'
+      trainPages:
+        $ref: '#/definitions/TrainPagesCollection'
+  MapHostTrainStatus:
+    type: array
+    items:
+      $ref: '#/definitions/TrainStatus'
   TrainStatus:
     type: object
     properties:
+      hostId:
+        type: string
       trainStatusCode:
         type: string
       trainStatusMessage:
@@ -474,8 +487,6 @@ definitions:
         items:
           type: integer
           format: int32
-      trainPages:
-        $ref: '#/definitions/TrainPagesCollection'
       lettersSummary:
         type: array
         items:

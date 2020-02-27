@@ -30,7 +30,7 @@ public interface ToraService {
     void updatePageTrainStatus(TrainPageStatus trainPageStatus);
     void updateTrainResults(TrainResults trainResults);
     List<StatusUpdateRequest> getUserImagesStatus();
-    TrainResults getUserTrainResult();
+    Map<String,TrainResults> getUserTrainResult();
     List<TrainPageStatus> getUserTrainPageStatus();
 
     ImageMetadata getImageMetadata(int psn);

@@ -18,17 +18,19 @@ public class TrainResults implements Serializable{
     private Collection<String> trainStatusEnumParams;
     private double crossValidationResult;
     private Map<ToraCharacterType,Integer> countLettersMap;
+    private String hostId;
 
 
     public TrainResults() {}
 
-    public TrainResults(Set<Integer> goodPages, Set<Integer> badPages, TrainStatusEnum trainStatusEnum, Collection<String> trainStatusEnumParams, double crossValidationResult,Map<ToraCharacterType,Integer> countLettersMap) {
+    public TrainResults(Set<Integer> goodPages, Set<Integer> badPages, TrainStatusEnum trainStatusEnum, Collection<String> trainStatusEnumParams, double crossValidationResult,Map<ToraCharacterType,Integer> countLettersMap,String hostId) {
         this.goodPages = goodPages;
         this.badPages = badPages;
         this.trainStatusEnum = trainStatusEnum;
         this.crossValidationResult = crossValidationResult;
         this.countLettersMap=countLettersMap;
         this.trainStatusEnumParams = trainStatusEnumParams;
+        this.hostId = hostId;
     }
 
     public Set<Integer> getGoodPages() {
@@ -77,5 +79,9 @@ public class TrainResults implements Serializable{
 
     public void setTrainStatusEnumParams(Collection<String> trainStatusEnumParams) {
         this.trainStatusEnumParams = trainStatusEnumParams;
+    }
+
+    public String getHostId() {
+        return hostId;
     }
 }

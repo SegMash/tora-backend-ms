@@ -51,10 +51,11 @@ public class TrainApiEndpoint implements TrainApi {
         toraService.updateTrainResults(new TrainResults(
                 null,
                 null,
-                TrainStatusEnum.TRAIN_IN_PROC,
+                TrainStatusEnum.TRAIN_PENDING,
                 null,
                 0,
-                null));
+                null,
+                CommonMethods.getMachineName()));
         toraService.updatePageTrainStatus(new TrainPageStatus(
                 1,
                 PageTrainStatusEnum.PRE_TRAIN_PENDING,
@@ -82,7 +83,8 @@ public class TrainApiEndpoint implements TrainApi {
                     TrainStatusEnum.TRAIN_IN_PROC,
                     null,
                     0,
-                    null));
+                    null,
+                    CommonMethods.getMachineName()));
             toraService.updatePageTrainStatus(new TrainPageStatus(
                     psn,
                     PageTrainStatusEnum.PRE_TRAIN_PENDING,

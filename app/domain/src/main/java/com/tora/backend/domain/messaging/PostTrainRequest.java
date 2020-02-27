@@ -18,17 +18,21 @@ public class PostTrainRequest implements Serializable {
     private Set<ToraCharacterType> filterLetters;
     private Map<Integer,Double> mapPagesCoressValidation=new HashMap<>();
     private int part;
+    private int numOfRequets;
+    private String hostId;
 
 
     public PostTrainRequest() {}
 
-    public PostTrainRequest(double crossValidationResult, NeuralNetworkEnum neuralNetworkEnum, byte[] nnBytes, Set<ToraCharacterType> filterLetters, Map<Integer, Double> mapPagesCoressValidation, int part) {
+    public PostTrainRequest(double crossValidationResult, NeuralNetworkEnum neuralNetworkEnum, byte[] nnBytes, Set<ToraCharacterType> filterLetters, Map<Integer, Double> mapPagesCoressValidation, int part,int numOfRequets, String hostId) {
         this.crossValidationResult = crossValidationResult;
         this.neuralNetworkEnum = neuralNetworkEnum;
         this.nnBytes = nnBytes;
         this.filterLetters = filterLetters;
         this.mapPagesCoressValidation = mapPagesCoressValidation;
         this.part = part;
+        this.numOfRequets = numOfRequets;
+        this.hostId = hostId;
     }
 
     public double getCrossValidationResult() {
@@ -73,5 +77,13 @@ public class PostTrainRequest implements Serializable {
 
     public int getPart() {
         return part;
+    }
+
+    public int getNumOfRequets() {
+        return numOfRequets;
+    }
+
+    public String getHostId() {
+        return hostId;
     }
 }
