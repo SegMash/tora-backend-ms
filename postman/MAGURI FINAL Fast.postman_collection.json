@@ -1,0 +1,1085 @@
+{
+	"info": {
+		"_postman_id": "c2648ac9-0262-4577-b930-16b05a9cf4ba",
+		"name": "MAGURI FINAL Fast",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Upload Image 1",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"id": "fb11a49c-9824-43ee-8b0d-f69c72282f04",
+						"exec": [
+							"pm.environment.set(\"TRANSACTION_ID\", responseBody);",
+							"console.log(responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/1.jpg"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "psn",
+							"value": "1",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Upload Status",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"id": "49fa51ec-29a9-4f1e-94d5-6fa8a0cbc4c9",
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "75c256ba-0705-43ae-8962-ee17411ea65f",
+						"exec": [
+							"let x=pm.environment.get(\"TRANSACTION_ID\");",
+							"console.log(x);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					},
+					{
+						"key": "X-TransactionID",
+						"type": "text",
+						"value": "{{TRANSACTION_ID}}"
+					},
+					{
+						"key": "X-TransactionID",
+						"type": "text",
+						"value": "ded6dfd2-52b1-492b-9a7a-ca66e3af472b",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/status/uploads?wait=true",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"uploads"
+					],
+					"query": [
+						{
+							"key": "",
+							"value": "",
+							"disabled": true
+						},
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Upload zip",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"id": "4f898ee6-457e-4787-843d-a062d50985a3",
+						"exec": [
+							"pm.environment.set(\"TRANSACTION_ID\", responseBody);",
+							"console.log(responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/Segevm/Pictures/MaguriAll/MaguriAll.zip"
+						},
+						{
+							"key": "nosach",
+							"value": "TEMAN",
+							"type": "text"
+						},
+						{
+							"key": "imageWidth",
+							"value": "{{WIDTH}}",
+							"type": "text"
+						},
+						{
+							"key": "threshold",
+							"value": "{{THRESHOLD}}",
+							"type": "text"
+						},
+						{
+							"key": "commonFactor",
+							"value": "0.24",
+							"type": "text"
+						},
+						{
+							"key": "imageHeight",
+							"value": "{{MAX_HEIGHT}}",
+							"type": "text"
+						},
+						{
+							"key": "classify",
+							"value": "true",
+							"type": "text",
+							"disabled": true
+						},
+						{
+							"key": "dirtySize",
+							"value": "{{DIRTY_SIZE}}",
+							"type": "text"
+						},
+						{
+							"key": "minCorrectChance",
+							"value": "{{CORRECT_CHANCE}}",
+							"type": "text",
+							"disabled": true
+						}
+					]
+				},
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/mass-images",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"mass-images"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Upload Status",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "3a64517a-889e-4d6c-a7c8-89814c512d64",
+						"exec": [
+							"let x=pm.environment.get(\"TRANSACTION_ID\");",
+							"console.log(x);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					},
+					{
+						"key": "X-TransactionID",
+						"type": "text",
+						"value": "{{TRANSACTION_ID}}"
+					},
+					{
+						"key": "X-TransactionID",
+						"type": "text",
+						"value": "e2562b79-f04b-4c96-8eb0-30ed348bf69f",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/status/uploads?wait=true",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"uploads"
+					],
+					"query": [
+						{
+							"key": "",
+							"value": "",
+							"disabled": true
+						},
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Train First",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"id": "c9172a02-851a-41c1-be03-5643586211ec",
+						"exec": [
+							"pm.environment.set(\"TRANSACTION_ID\", responseBody);",
+							"console.log(responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/train/first",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"train",
+						"first"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Train First Status",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "1aebbca5-2358-47a7-90f9-b9eac2e180b4",
+						"exec": [
+							"let x=pm.environment.get(\"TRANSACTION_ID\");",
+							"console.log(x);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					},
+					{
+						"key": "X-TransactionId",
+						"type": "text",
+						"value": "{{TRANSACTION_ID}}"
+					},
+					{
+						"key": "X-TransactionId",
+						"value": "ef0172bc-a5bf-406a-8eaf-52a98c14da42",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/status/train?wait=true",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"train"
+					],
+					"query": [
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Classify Paging",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"id": "4260e692-a18e-45c7-bca0-ee05cf3af016",
+						"exec": [
+							"pm.environment.set(\"TRANSACTION_ID\", responseBody);",
+							"console.log(responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{   \n\t\"pages\" : [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226]\n}"
+				},
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/classify/paging",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"classify",
+						"paging"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Pagination Status",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "b1d2818e-a80b-4769-84d1-ad51ae116a5e",
+						"exec": [
+							"let x=pm.environment.get(\"TRANSACTION_ID\");",
+							"console.log(x);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					},
+					{
+						"key": "X-TransactionId",
+						"type": "text",
+						"value": "{{TRANSACTION_ID}}"
+					},
+					{
+						"key": "X-TransactionId",
+						"value": "0e3893f7-2d3c-4fbe-9a24-a63343c32267",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/status/paging?wait=true",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"paging"
+					],
+					"query": [
+						{
+							"key": "transactionId",
+							"value": "476935fa-00f9-4319-8628-b9789eeb3c9e",
+							"disabled": true
+						},
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Train Images phase1",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"id": "d5a00f82-1d3a-4d0c-8b51-bc0b9d364fc1",
+						"exec": [
+							"pm.environment.set(\"TRANSACTION_ID\", responseBody);",
+							"console.log(responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{ \"excludePages\" : [],\n  \"includePages\" : [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113],\n  \"maxPerLetter\" : 20000,\n  \"part\": 1\n}"
+				},
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/train",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"train"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Train Status phase1",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "f6342cd7-fd39-4321-9de0-4c096983ef6e",
+						"exec": [
+							"let x=pm.environment.get(\"TRANSACTION_ID\");",
+							"console.log(x);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					},
+					{
+						"key": "X-TransactionID",
+						"type": "text",
+						"value": "{{TRANSACTION_ID}}"
+					},
+					{
+						"key": "X-TransactionID",
+						"type": "text",
+						"value": "9d8560e6-55b3-4811-8411-4bccaec33418",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/status/train?wait=true",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"train"
+					],
+					"query": [
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Train Images phase2",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"id": "d5a00f82-1d3a-4d0c-8b51-bc0b9d364fc1",
+						"exec": [
+							"pm.environment.set(\"TRANSACTION_ID\", responseBody);",
+							"console.log(responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{ \"excludePages\" : [],\n  \"includePages\" : [114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226],\n  \"maxPerLetter\" : 20000,\n  \"part\" : 2\n}"
+				},
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/train",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"train"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Train Status phase2",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "128b93b7-be42-43bd-9970-fb819e2946d7",
+						"exec": [
+							"let x=pm.environment.get(\"TRANSACTION_ID\");",
+							"console.log(x);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					},
+					{
+						"key": "X-TransactionID",
+						"type": "text",
+						"value": "{{TRANSACTION_ID}}"
+					}
+				],
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/status/train?wait=true",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"train"
+					],
+					"query": [
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Classify Phase1",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"id": "91e23ebe-8edb-441f-b698-9b43dbad1797",
+						"exec": [
+							"pm.environment.set(\"TRANSACTION_ID\", responseBody);",
+							"console.log(responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{   \n\t\"pages\" : [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113],\n\t\"minCorrectChance\" : 0.01,\n\t\"part\" : 2\n}"
+				},
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/classify",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"classify"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Statuse classify phase1",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "b1d2818e-a80b-4769-84d1-ad51ae116a5e",
+						"exec": [
+							"let x=pm.environment.get(\"TRANSACTION_ID\");",
+							"console.log(x);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					},
+					{
+						"key": "X-TransactionId",
+						"type": "text",
+						"value": "{{TRANSACTION_ID}}"
+					},
+					{
+						"key": "X-TransactionId",
+						"type": "text",
+						"value": "8edc52ad-59c3-462a-a0c0-de058e022bd5",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/status/classify?wait=true",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"classify"
+					],
+					"query": [
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Classify Phase2",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"id": "91e23ebe-8edb-441f-b698-9b43dbad1797",
+						"exec": [
+							"pm.environment.set(\"TRANSACTION_ID\", responseBody);",
+							"console.log(responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{   \n\t\"pages\" : [114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226],\n\t\"minCorrectChance\" : 0.01,\n\t\"part\" : 1\n}"
+				},
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/classify",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"classify"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Statuse classify Phase2",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"id": "b1d2818e-a80b-4769-84d1-ad51ae116a5e",
+						"exec": [
+							"let x=pm.environment.get(\"TRANSACTION_ID\");",
+							"console.log(x);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					},
+					{
+						"key": "X-User",
+						"type": "text",
+						"value": "{{TENANT}}"
+					},
+					{
+						"key": "X-TransactionId",
+						"type": "text",
+						"value": "{{TRANSACTION_ID}}"
+					},
+					{
+						"key": "X-TransactionId",
+						"type": "text",
+						"value": "694c764a-54fa-45a0-9d2e-41e5b700168d",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "http://{{HOST}}:{{PORT}}/api/v1/status/classify?wait=true",
+					"protocol": "http",
+					"host": [
+						"{{HOST}}"
+					],
+					"port": "{{PORT}}",
+					"path": [
+						"api",
+						"v1",
+						"status",
+						"classify"
+					],
+					"query": [
+						{
+							"key": "wait",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"id": "d7c3c11b-88d7-42ff-824e-0ffc8d50332b",
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"id": "40f2c291-7e74-4b6f-9c84-557ecf521814",
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"id": "22c46d1e-f80f-4462-ac68-48a82f2355ec",
+			"key": "THRESHOLD",
+			"value": "60",
+			"type": "string"
+		},
+		{
+			"id": "fe740dc5-e268-48f8-80a7-cf3e70543577",
+			"key": "MAX_HEIGHT",
+			"value": "136",
+			"type": "string"
+		},
+		{
+			"id": "d5924f72-2da8-4208-9557-b6e069c93d9c",
+			"key": "WIDTH",
+			"value": "59",
+			"type": "string"
+		},
+		{
+			"id": "51fa86d4-4f21-4a17-9df6-1e8351b07500",
+			"key": "DIRTY_SIZE",
+			"value": "160",
+			"type": "string"
+		},
+		{
+			"id": "056e9999-d870-4e0f-8547-fd7ff326030f",
+			"key": "TENANT",
+			"value": "segev4",
+			"type": "string"
+		},
+		{
+			"id": "b03f3eaf-859d-461a-9f31-ee3bac783722",
+			"key": "HOST",
+			"value": "10.247.56.107",
+			"type": "string"
+		},
+		{
+			"id": "a87395c3-e1c6-4349-8990-8d04b8b03f22",
+			"key": "PORT",
+			"value": "32286",
+			"type": "string"
+		},
+		{
+			"id": "8dd629a5-0f17-4a20-aa4a-61afe7fdee5a",
+			"key": "CORRECT_CHANCE",
+			"value": "0.1",
+			"type": "string"
+		}
+	],
+	"protocolProfileBehavior": {}
+}
