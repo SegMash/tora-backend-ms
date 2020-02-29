@@ -40,7 +40,7 @@ spec:
         terminationMessagePolicy: File
       containers:
       - name: tora-backend-ms
-        image: master:5000/segev/td:latest
+        image: segmash/td:latest
         imagePullPolicy: {{tpl .Values.pullPolicy . | quote}}
         env:
         - name: PNAME
