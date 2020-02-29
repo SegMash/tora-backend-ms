@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+metadata:
+  labels:
+    app: tora-backend-ms
+    release: tora
+  name: tora-backend-ms
+  namespace: tora
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: tora-backend-ms
+  template:
+    metadata:
+      labels:
+        app: tora-backend-ms
+        release: tora
+      name: tora-backend-ms
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - tora-backend-ms
+            topologyKey: kubernetes.io/hostname
+      initContainers:
+      - command:
+        - sh
+        - -c
+        - until nc -z tora-postgres 5432 && true ; do sleep 2; done
+        image: busybox
+        imagePullPolicy: Always
+        name: wait-for-postgres
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      containers:
+      - name: tora-backend-ms
+        image: master:5000/segev/td:latest
+        imagePullPolicy: {{tpl .Values.pullPolicy . | quote}}
+        env:
+        - name: PNAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: HOST_ID
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: APP_NAME
+          value: tora-backend-ms
+        ports:
+        - containerPort: 8000
+          name: transport
+          protocol: TCP
+        volumeMounts:
+        - name: tora-backend-ms-environment-volume
+          mountPath: /opt/tora/etc
+          readOnly: true
+      volumes:
+      - name: tora-backend-ms-environment-volume
+        configMap:
+          name: tora-backend-ms-environment-yaml
+

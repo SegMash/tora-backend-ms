@@ -1,0 +1,2 @@
+#!/bin/bash
+kubectl -n tora expose service tora-backend-ms --name=tora-backend-ms-remote --type=NodePort --port=8000 -o=jsonpath='{"\n\t"}NodePort: {.spec.ports[*].nodePort}{"\n\n"}' 

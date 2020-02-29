@@ -1,0 +1,11 @@
+drop table public.comparable_data;
+drop table public.letter_indication;
+drop table public.neural_network;
+drop table letter_response;
+drop table classify_response;
+drop table action_status;
+drop table train_page_status;
+drop table train_result;
+drop table image_metadata;
+drop table upload_images;
+drop table pre_train_matrix;

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tora-postgres-config-yaml
+  namespace: tora
+data:
+{{(.Files.Glob "resources/scripts/*").AsConfig | indent 2}}

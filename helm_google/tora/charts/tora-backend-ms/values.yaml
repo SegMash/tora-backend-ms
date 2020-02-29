@@ -1,0 +1,8 @@
+namespace: tora
+pullPolicy: Always
+app:
+  services:
+    rabbitmq:
+      name: null
+      port: 0
+      virtualHost: null

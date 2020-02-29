@@ -1,0 +1,11 @@
+truncate table public.comparable_data;
+truncate table public.letter_indication;
+truncate table public.neural_network;
+truncate table letter_response;
+truncate table classify_response;
+truncate table action_status;
+truncate table train_page_status;
+truncate table train_result;
+truncate table image_metadata;
+truncate table upload_images;
+truncate table pre_train_matrix;
