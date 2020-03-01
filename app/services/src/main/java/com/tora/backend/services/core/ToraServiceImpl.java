@@ -349,7 +349,7 @@ public class ToraServiceImpl implements ToraService {
     }
 
     public void classifyPage(ClassifyProcessingRequest classifyProcessingRequest) {
-        logger.info("Classify...");
+        logger.info(String.format("Classify page %d...",classifyProcessingRequest.getPsn()));
         try {
             //ImageHolder imageHolder=new ImageHolder(CommonMethods.getBufferedImage(classifyProcessingRequest.getImageBytes()));
             List<LetterResponse> pageLetterResponses=null;

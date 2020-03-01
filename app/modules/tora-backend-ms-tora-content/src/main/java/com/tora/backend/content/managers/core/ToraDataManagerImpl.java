@@ -265,11 +265,11 @@ public class ToraDataManagerImpl implements ToraDataManager {
                         }
                         for (ToraItem toraItem : word.getToraItemMap().values()) {
                             if (toraItem instanceof ToraCharacter) {
-                                toraItemList.add((ToraCharacter) toraItem);
                                 if (nextPageData==null && toraItemList.size() == MAX_ESTIMATE_PAGE_NUM_OF_LETTERS ||
-                                        nextPageData!=null && nextPageData.getHumashType()==currentHumashData.getHumashType() && nextPageData.getPerekType()==perek.getPerekType() && nextPageData.getPasukType()==pasuk.getPasukType() && word.getIndex()==nextPageData.getWordIndex()) {
+                                        nextPageData!=null && nextPageData.getHumashType()==currentHumashData.getHumashType() && nextPageData.getPerekType()==perek.getPerekType() && nextPageData.getPasukType()==pasuk.getPasukType() && word.getIndex()+1==nextPageData.getWordIndex()) {
                                     return toraItemList;
                                 }
+                                toraItemList.add((ToraCharacter) toraItem);
                             }
                         }
 
@@ -278,7 +278,7 @@ public class ToraDataManagerImpl implements ToraDataManager {
             }
             currentHumashData = currentHumashData.getNextHumashData();
         }
-        return null;
+        return toraItemList;
     }
 }
 
