@@ -476,7 +476,7 @@ public class ToraServiceImpl implements ToraService {
                 if (imageMetadata.getPageData()!=null) {
                     return toraDataManager.getLettersFromCursor(nosachType,imageMetadata.getPageData(),nextPageData);
                 } else {
-                    throw new RuntimeException("Missing Page Data!");
+                    throw new RuntimeException(String.format("Missing Page %d Data!",psn));
                 }
 
             } else {

@@ -1,4 +1,4 @@
-FROM ncso/centos7jre8
+FROM sgrio/java:jre_8_centos
 RUN yum-config-manager --add-repo https://yum.repos.intel.com/setup/intelproducts.repo
 RUN yum install intel-mkl -y
 RUN rm -rf /opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/ia32 \

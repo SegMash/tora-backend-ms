@@ -36,6 +36,7 @@ public class PaginationProcessingListener {
         logger.info("Accept paginationProcessingRequest: " + paginationProcessingRequest.toString());
         try {
             toraService.classifyPagination(paginationProcessingRequest);
+            logger.info(String.format("Pagination Of Page %d Done!",paginationProcessingRequest.getPsn()));
         } catch (ToraApplicationException e) {
             logger.error(e.getMessage(),e);
             return;

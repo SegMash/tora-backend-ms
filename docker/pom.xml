@@ -13,11 +13,11 @@
     <packaging>pom</packaging>
 
     <properties>
-        <image.name>segev/td</image.name>
+        <image.name>segmash/td</image.name>
         <main.artifact>tora-backend-ms-startup</main.artifact>
-        <docker.registry>master:5000</docker.registry>
-        <docker.push.registry>master:5000</docker.push.registry>
-        <docker.pull.registry>ncsonexus3:10001</docker.pull.registry>
+        <!--<docker.registry>master:5000</docker.registry>-->
+        <!--<docker.push.registry>master:5000</docker.push.registry>-->
+        <!--<docker.pull.registry>ncsonexus3:10001</docker.pull.registry>-->
         <docker_build_number>0000</docker_build_number>
         <!--default docker tags, in addition to always built "latest"-->
         <docker.tag>${project.version}-${docker_build_number}</docker.tag>
@@ -136,7 +136,7 @@
                         <artifactId>docker-maven-plugin</artifactId>
                         <version>${docker.plugin.version}</version>
                         <configuration>
-                            <registry>${docker.registry}</registry>
+                            <!--<registry>${docker.registry}</registry>-->
                             <images>
                                 <image>
                                     <name>${image.name}</name>
@@ -190,7 +190,7 @@
                         <artifactId>docker-maven-plugin</artifactId>
                         <version>${docker.plugin.version}</version>
                         <configuration>
-                            <registry>${docker.registry}</registry>
+                            <!--<registry>${docker.registry}</registry>-->
                             <images>
                                 <image>
                                     <name>${image.name}</name>

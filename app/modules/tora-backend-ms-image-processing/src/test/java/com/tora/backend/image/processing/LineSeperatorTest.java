@@ -27,11 +27,11 @@ import java.nio.file.Paths;
 
 public class LineSeperatorTest {
     //private final static String IMAGE="8.jpg";
-    private final static int THRESHOLD = 60;
-    private final static float RESIZE_FACTOR=0.16f;
-    private final static String BASE_PATH_IMAGES_PATTERN="Maguri/%d.jpg";
-    private final static int NUM_OF_LINES=51;
-    private final static NosachType nosach=NosachType.TEMAN;
+    private final static int THRESHOLD = 65;
+    private final static float RESIZE_FACTOR=0.3f;
+    private final static String BASE_PATH_IMAGES_PATTERN="%d.jpg";
+    private final static int NUM_OF_LINES=11;
+    private final static NosachType nosach=NosachType.MEGILA_TEMAN;
 
     private LineSeperator lineSeperator;
     private RotateProcessing rotateProcessing;
@@ -51,7 +51,7 @@ public class LineSeperatorTest {
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         UserProfileHolder userProfileHolder=new UserProfileHolder();
         userProfileHolder.setNumOfLines(NUM_OF_LINES);
-        userProfileHolder.setAverageOfLetterWidth(59);
+        //userProfileHolder.setAverageOfLetterWidth(59);
         rotateProcessing = new RotateProcessing(userProfileHolder);
         lineSeperator = new LineSeperator(userProfileHolder,rotateProcessing);
         spaceWidthGetter = new SpaceWidthGetter(userProfileHolder);
@@ -70,7 +70,7 @@ public class LineSeperatorTest {
 
     @Test
     public void testLines() throws Exception {
-        for (int i=23;i<=23;i++) {
+        for (int i=13;i<=13;i++) {
         //for (int i=1;i<=16;i++) {
             /*if (i==13) {
                 continue;

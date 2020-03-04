@@ -220,7 +220,7 @@ public class ClassifyManager {
                                 subXCV = getSubMatrix(xCV, i , MAX_CHECK_FORWARD_FACTOR);
                                 subYCV = getSubMatrix(yCV, i + indent-currentStep, MAX_CHECK_FORWARD_FACTOR);
                                 //תיקון עבור סרק בסוף עמוד
-                                if (subYCV.get(MIN_CHECK_FORWARD_FACTOR+1,0)==-1) {
+                                if (subYCV.numRows()<=MIN_CHECK_FORWARD_FACTOR+1 || subYCV.get(MIN_CHECK_FORWARD_FACTOR+1,0)==-1) {
                                     continue;
                                 }
                                 subList = getSubComparableImageDataList(comparableImageDataList,i, i + MAX_CHECK_FORWARD_FACTOR);
