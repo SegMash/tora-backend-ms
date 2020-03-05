@@ -26,6 +26,8 @@
         <module>app/startup</module>
         <module>docker</module>
         <module>init-proc-utils</module>
+        <module>app/apigw</module>
+        <module>apigw-docker</module>
     </modules>
 
 

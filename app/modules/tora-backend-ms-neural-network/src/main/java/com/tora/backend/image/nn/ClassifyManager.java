@@ -180,6 +180,9 @@ public class ClassifyManager {
                             //TODO - after all we need to drop a letter response if the offset is "NOT_IN_LINE" use the param: maxCorrectOnShouldBeOffset
                         }
                         if (correctChance > MIN_VALUE_FOR_TRUST_LETTER) {
+                            if (attachedLetterEnum!=null) {
+                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, attachedLetterEnum.toString(),1,!stepInto));
+                            }
                             continue;
                         }
                     }
@@ -370,6 +373,9 @@ public class ClassifyManager {
                         }
                     }
                     if (correctAnswer!=null) {
+                        if (attachedLetterEnum!=null) {
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, attachedLetterEnum.toString(),1,!stepInto));
+                        }
                         i += (correctAnswer.letterIndication.getLetters().length - 1);
                         indent -= (correctAnswer.letterIndication.getLetters().length - 1);
                         continue;
