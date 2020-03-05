@@ -117,7 +117,7 @@ spec:
       - name: data
       {{- if .Values.persistence.enabled }}
         persistentVolumeClaim:
-          claimName: tora-postgres
+          claimName: toradb-disk
       {{- else }}
         emptyDir: {}
       {{- end }}

@@ -45,22 +45,26 @@ Important changes:
 
 Google Cloud Instructions:
 **First install helm**
+> gcloud container clusters get-credentials cluster-1 --zone europe-west6-a --project expanded-pride-244221
+
 > kubectl create serviceaccount tiller --namespace kube-system
 > kubectl create clusterrolebinding tiller-admin-binding --clusterrole=cluster-admin --serviceaccount=kube-system:tiller
 > helm init --service-account=tiller
 
 **Now Download project**
 > git clone https://github.com/SegMash/tora-backend-ms.git
-> cd tora-backend-ms
-> cp -r external-lib/com/nn ~/.m2/repository/com/
-> mvn install -DskipTests=true
-> /home/mashras77/tora-backend-ms/docker/target/docker-stage 
-edit Dockerfile (first line)
- FROM sgrio/java:jre_8_centos
-> docker build segmash/td:latest .
- (For the first time, Wait. It takes time... )
-> docker login
-> docker push segmash/td
+
+For Build purpose only:
+    > cd tora-backend-ms
+    > cp -r external-lib/com/nn ~/.m2/repository/com/
+    > mvn install -DskipTests=true
+    > /home/mashras77/tora-backend-ms/docker/target/docker-stage 
+    edit Dockerfile (first line)
+     FROM sgrio/java:jre_8_centos
+    > docker build segmash/td:latest .
+     (For the first time, Wait. It takes time... )
+    > docker login
+    > docker push segmash/td
 
 > cd /home/mashras77/tora-backend-ms/helm/tora
 edit charts/tora-backend-ms/templates/deployment.yaml (update image url)
@@ -69,6 +73,12 @@ edit main values.yaml
     postgresFilesLocation: /mnt/stateful_partition/home/mashras77/tora
     
 > helm install -n tora .
+Resize nodes num: 
+> gcloud container clusters resize cluster-1 --num-nodes=2 --zone europe-west6-a
+
+To shutdown the nodes:
+> gcloud container clusters resize cluster-1 --num-nodes=0 --zone europe-west6-a
+
 
 
 

@@ -1,7 +1,7 @@
 global:
   namespace: tora
   namePrefix: tora-
-  postgresFilesLocation: /mnt/stateful_partition/home/mashras77/tora
+  postgresFilesLocation: /dockerdata-nfs/tora
   tora:
     createNamespace: true
     pullPolicy: Always
