@@ -17,7 +17,12 @@ public enum ImageStatusEnum {
 
     PAGE_PROCESSED_PRE_CLASSIFIED("מתכונן לזיהוי"),
     PAGE_CLASSIFIED("דף עובד וזוהה בהצלחה"),
-    PAGE_CLASSIFIED_FAIL("זיהוי הדף נכשל");
+    PAGE_CLASSIFIED_FAIL("זיהוי הדף נכשל"),
+
+    PAGE_PRE_FINE_THRESHOLD_TUNING("דף ממתין לכוונון בהירות"),
+    PAGE_PROCESS_FINE_THRESHOLD_TUNING("דף מבצע כיוונון בהירות"),
+    PAGE_PASS_FINE_THRESHOLD_TUNING("דף סיים כוונון בהירות בהצלחה"),
+    PAGE_FAIL_FINE_THRESHOLD_TUNING("דף נכשל בכיוונון בהירות");
 
     String description;
     ImageStatusEnum(String desc) {

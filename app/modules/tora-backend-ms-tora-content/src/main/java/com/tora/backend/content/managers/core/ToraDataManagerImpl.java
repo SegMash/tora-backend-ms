@@ -7,10 +7,7 @@ import com.tora.backend.content.readers.HumashMamreFileReader;
 import com.tora.backend.content.readers.PagesDataReader;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.model.*;
-import com.tora.backend.domain.model.enums.HumashType;
-import com.tora.backend.domain.model.enums.NosachType;
-import com.tora.backend.domain.model.enums.PasukType;
-import com.tora.backend.domain.model.enums.PerekType;
+import com.tora.backend.domain.model.enums.*;
 import com.tora.backend.domain.response.LetterPlaceResponse;
 import com.tora.backend.domain.response.LetterResponse;
 import org.slf4j.Logger;
@@ -144,7 +141,7 @@ public class ToraDataManagerImpl implements ToraDataManager {
     public String getPagePrefix(NosachType nosachType, PageData pageData) {
         StringBuilder pagePrefix=new StringBuilder();
         int numOfWords=0;
-        for (ToraItem toraItem : getLettersFromCursor(nosachType,pageData,null)) {
+        for (ToraItem toraItem : getLettersFromCursor(nosachType,pageData,null,100)) {
             numOfWords++;
             if (numOfWords==PAGE_PREFIX_WORDS) {
                 break;
@@ -155,17 +152,17 @@ public class ToraDataManagerImpl implements ToraDataManager {
     }
 
     @Override
-    public Page searchPage(NosachType nosachType, int psn, PageData prevPageData, List<int[]> predictedClassesList, float precision) {
+    public Page searchPage(NosachType nosachType, int psn, PageData prevPageData, List<int[]> predictedClassesList, float precision, int maxLettersPerPage) {
         if (prevPageData==null) {
             throw new RuntimeException(String.format("Previous Page %d is not paged yet!",(psn-1)));
         }
-        List<ToraCharacter> toraItemList=getLettersFromCursor(nosachType,prevPageData,null);
+        List<ToraCharacter> toraItemList=getLettersFromCursor(nosachType,prevPageData,null, maxLettersPerPage);
         //Now find best match
         double maxResult=Integer.MIN_VALUE;
         int maxResultIndex=0;
         for (int[] arrCharType: predictedClassesList) {
             for (int i = 0; i < toraItemList.size(); i++) {
-                if (toraItemList.get(i).getIndex()>0) {
+                if (toraItemList.get(i).getIndex()>0) { //Start only from first letter in each word. (page cannot start from a middle of word)
                     continue;
                 }
                 int match = 0;
@@ -181,6 +178,8 @@ public class ToraDataManagerImpl implements ToraDataManager {
                 }
             }
         }
+
+        prevPageData.setNumOfLetters(countPieceOfLetters(toraItemList.subList(0,maxResultIndex)));
         LetterPlaceResponse letterPlaceResponse=pageCalculations.getLetterPlaceResponse(getToraData(nosachType),prevPageData,maxResultIndex);
         ToraData toraData=getToraData(nosachType);
 
@@ -242,7 +241,7 @@ public class ToraDataManagerImpl implements ToraDataManager {
     }
 
     @Override
-    public List<ToraCharacter> getLettersFromCursor(NosachType nosachType, PageData pageData, PageData nextPageData) {
+    public List<ToraCharacter> getLettersFromCursor(NosachType nosachType, PageData pageData, PageData nextPageData, int maxLettersPerPage) {
         ToraData toraData=toraDataMap.get(nosachType);
         HumashData currentHumashData=toraData.getHumashDataMap().get(pageData.getHumashType());
         int idx=0;
@@ -265,7 +264,7 @@ public class ToraDataManagerImpl implements ToraDataManager {
                         }
                         for (ToraItem toraItem : word.getToraItemMap().values()) {
                             if (toraItem instanceof ToraCharacter) {
-                                if (nextPageData==null && toraItemList.size() == MAX_ESTIMATE_PAGE_NUM_OF_LETTERS ||
+                                if (nextPageData==null && toraItemList.size() == maxLettersPerPage ||
                                         nextPageData!=null && nextPageData.getHumashType()==currentHumashData.getHumashType() && nextPageData.getPerekType()==perek.getPerekType() && nextPageData.getPasukType()==pasuk.getPasukType() && word.getIndex()+1==nextPageData.getWordIndex()) {
                                     return toraItemList;
                                 }
@@ -279,6 +278,18 @@ public class ToraDataManagerImpl implements ToraDataManager {
             currentHumashData = currentHumashData.getNextHumashData();
         }
         return toraItemList;
+    }
+
+    @Override
+    public int countPieceOfLetters(List<ToraCharacter> list) {
+        int numOfExpectedLetters=0;
+        for (ToraCharacter toraCharacter : list) {
+            numOfExpectedLetters++;
+            if (toraCharacter.getToraCharacterType()==ToraCharacterType.HE || toraCharacter.getToraCharacterType()==ToraCharacterType.QOF) {
+                numOfExpectedLetters++;
+            }
+        }
+        return numOfExpectedLetters;
     }
 }
 

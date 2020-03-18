@@ -12,13 +12,13 @@ import java.io.IOException;
  * Created by SEGEVM on 7/25/2019.
  */
 public class ScanUtilitiesMegila {
-    private static final String SCAN_FOLDER="C:\\Users\\Segevm\\Pictures\\Megila";
+    private static final String SCAN_FOLDER="C:\\Users\\Segevm\\Pictures\\2020-03-05";
     private static final String BOOK_NAME="ESTER";
-    private static final int THRESHOLD=25;
-    private static final int LEFT_RIGHT_MARGINS=50;
-    private static final int TOP_BOTTOM_MARGINS=50;
-    private static final int THRESHOLD_FOR_MARGINS=500;
-    private static final int THRESHOLD_FOR_WHITE_MARGINS=60;
+    private static final int THRESHOLD=60;
+    private static final int LEFT_RIGHT_MARGINS=150;
+    private static final int TOP_BOTTOM_MARGINS=150;
+    private static final int THRESHOLD_FOR_MARGINS=1500;
+    private static final int THRESHOLD_FOR_WHITE_MARGINS=280;
     private static final int START_SCAN_X=0;
     private static final int SCAN_X_FACTOR=4;
     private static final int SCAN_Y_FACTOR=1;

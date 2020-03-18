@@ -27,11 +27,11 @@ import java.nio.file.Paths;
 
 public class LineSeperatorTest {
     //private final static String IMAGE="8.jpg";
-    private final static int THRESHOLD = 65;
-    private final static float RESIZE_FACTOR=0.3f;
-    private final static String BASE_PATH_IMAGES_PATTERN="%d.jpg";
+    private final static int THRESHOLD = 100;
+    private final static float RESIZE_FACTOR=0.2f;
+    private final static String BASE_PATH_IMAGES_PATTERN="Harel/%d.jpg";
     private final static int NUM_OF_LINES=11;
-    private final static NosachType nosach=NosachType.MEGILA_TEMAN;
+    private final static NosachType nosach=NosachType.MEGILA_TEMAN_11;
 
     private LineSeperator lineSeperator;
     private RotateProcessing rotateProcessing;
@@ -44,7 +44,7 @@ public class LineSeperatorTest {
     private ToraDataManager toraDataManager;
     private BufferedImage image;
     private Mat canny;
-
+    private int PAGES_TO_TEST[]=new int[]{2};
 
     @Before
     public void setUp() throws Exception {
@@ -70,7 +70,7 @@ public class LineSeperatorTest {
 
     @Test
     public void testLines() throws Exception {
-        for (int i=13;i<=13;i++) {
+        for (int i : PAGES_TO_TEST) {
         //for (int i=1;i<=16;i++) {
             /*if (i==13) {
                 continue;
@@ -79,9 +79,10 @@ public class LineSeperatorTest {
             URL res = getClass().getClassLoader().getResource(imageFileName);
             File file = Paths.get(res.toURI()).toFile();
             image = ImageIO.read(file);
+            //OpenCVStaticMethods.showWaitDestroy(imageFileName,OpenCVStaticMethods.img2Mat(image));
             BufferedImage grayImage=thresholdProcessing.getGrayScale(image);
-            image=thresholdProcessing.getThresholdImage(grayImage,THRESHOLD,null);
-
+            image=thresholdProcessing.getThresholdImage(grayImage,THRESHOLD);
+            //OpenCVStaticMethods.showWaitDestroy(imageFileName,OpenCVStaticMethods.img2Mat(image));
 
             //canny=new Mat();
             //Imgproc.Canny(OpenCVStaticMethods.img2Mat(image), canny, 0, 1, 3, false);
@@ -94,7 +95,8 @@ public class LineSeperatorTest {
             //canny=OpenCVStaticMethods.img2Mat(image);
             Page page=toraDataManager.getToraPagesData(nosach).get(i);
             image=rotateProcessing.splitRotateAndMergeImage(image,1, 60, NUM_OF_LINES);
-            int[] lines=lineSeperator.findLinesBorders(image, page.getPageData());
+            int numOfLines=(page!=null)?page.getPageData().getNumOfLines():toraDataManager.getToraData(nosach).getNumOfLines();
+            int[] lines=lineSeperator.findLinesBorders(image, numOfLines);
             drawLines(lines);
             Mat ocvImage=OpenCVStaticMethods.resizeMat(
                     OpenCVStaticMethods.img2Mat(image),
@@ -119,16 +121,16 @@ public class LineSeperatorTest {
         System.out.println(String.format("Average: %d",avgLine));
 
         for (int line : lines) {
-            g.drawLine(0, line-4, image.getWidth(), line-4);
+            /*g.drawLine(0, line-4, image.getWidth(), line-4);
             g.drawLine(0, line-3, image.getWidth(), line-3);
-            g.drawLine(0, line-2, image.getWidth(), line-2);
+            */g.drawLine(0, line-2, image.getWidth(), line-2);
             g.drawLine(0, line-1, image.getWidth(), line-1);
             g.drawLine(0, line, image.getWidth(), line);
             System.out.println("y="+line);
             g.drawLine(0, line+1, image.getWidth(), line+1);
             g.drawLine(0, line+2, image.getWidth(), line+2);
-            g.drawLine(0, line+3, image.getWidth(), line+3);
-            g.drawLine(0, line+4, image.getWidth(), line+4);
+            /*g.drawLine(0, line+3, image.getWidth(), line+3);
+            g.drawLine(0, line+4, image.getWidth(), line+4);*/
         }
         //g.drawLine(0, 3819, image.getWidth(), 3819);
     }

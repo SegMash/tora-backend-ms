@@ -9,6 +9,7 @@ import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.Page;
 import com.tora.backend.domain.model.enums.NosachType;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.image.opencv.OpenCVStaticMethods;
 import org.junit.Before;
 import org.junit.Test;
@@ -89,11 +90,12 @@ public class ImageProcessingTest {
             File file = Paths.get(res.toURI()).toFile();
             image = ImageIO.read(file);
             BufferedImage grayImage=thresholdProcessing.getGrayScale(image);
-            image=thresholdProcessing.getThresholdImage(grayImage,THRESHOLD,null);
+            image=thresholdProcessing.getThresholdImage(grayImage,THRESHOLD);
             Page currentPage=toraDataManager.getToraPagesData(NOSACH).get(i);
 
             image=rotateProcessing.splitRotateAndMergeImage(image,1, 60, NUM_OF_LINES);
-            List<ComparableImageData> comparableImageDataList=imageProcessing.getComparableLetters(image,currentPage,false,false);
+            ImageMetadata imageMetadata=new ImageMetadata(NOSACH,i);
+            List<ComparableImageData> comparableImageDataList=imageProcessing.getComparableLetters(image,imageMetadata,false,false);
             int count=0;
             for (ComparableImageData comparableImageData : comparableImageDataList) {
                 count++;

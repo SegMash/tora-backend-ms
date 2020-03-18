@@ -1,21 +1,19 @@
 package com.tora.backend.content.helpers;
 
 import com.tora.backend.domain.model.*;
-import com.tora.backend.domain.model.enums.SpaceType;
 import com.tora.backend.domain.response.LetterPlaceResponse;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Created by SEGEVM on 7/7/2019.
  */
 @Component
 public class PageCalculations {
-    public void calculateNumOfWordsInPage(ToraData toraData, Map<Integer,Page> toraPagesMap) {
+/*    public void calculateNumOfWordsInPage(ToraData toraData, Map<Integer,Page> toraPagesMap) {
         Page currentPage=toraPagesMap.get(1);
         Page nextPage=toraPagesMap.get(currentPage.getPageIndex()+1);
         int wordsCounter=0;
@@ -67,7 +65,7 @@ public class PageCalculations {
         }
         currentPage.setNumOfWords(wordsCounter);
         currentPage.setNumOfLetters(lettersCounter);
-    }
+    }*/
 
 
     public LetterPlaceResponse getLetterPlaceResponse(ToraData toraData,PageData pageData, int letterIdxInPage) {

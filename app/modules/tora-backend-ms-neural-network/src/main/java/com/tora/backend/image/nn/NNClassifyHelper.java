@@ -4,6 +4,7 @@ import amten.ml.NeuralNetwork;
 import amten.ml.matrix.Matrix;
 import com.tora.backend.common.CommonMethods;
 import com.tora.backend.domain.model.ComparableImageData;
+import com.tora.backend.domain.model.LetterIndication;
 import com.tora.backend.domain.model.ToraCharacter;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.image.ImageHolder;
@@ -13,8 +14,8 @@ import org.slf4j.LoggerFactory;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.util.*;
 import java.util.List;
+import java.util.*;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_HEIGHT;
 import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_WIDTH;
@@ -82,6 +83,7 @@ public class NNClassifyHelper {
                 //letterPixels[1] = toraCharacterType.getLetterIndex();
                 //אם מתאמנים ויש 2 חלקים אזי בהחרח החלק התחתון שייך לה/ק
                 if (isTrain) {
+                    //logger.info(toraCharacterType.toString());
                     if (toraCharacterType.equals(ToraCharacterType.HE) || toraCharacterType.equals(ToraCharacterType.QOF)) {
                         if (CommonMethods.isEmpty(comparableImageData.getLetterIndications()) || comparableImageData.getLetterIndications().get(0).getLetters().length < 2) {
                             throw new PageNotAlignedException(comparableImageData.getPsn(),"Page is not good for training! letters are not aligned with original text!");
@@ -89,6 +91,16 @@ public class NNClassifyHelper {
                         //אם אנחנו באות ה/ק אזי קח את התו המאוחד של שני החלקים
                         image = comparableImageData.getLetterIndications().get(0).getComparableImageDataList().get(0).getImage();
                         idx++;
+                    } else { //אם יש אות מפוצלת שהיא לא ה/ק ברמת של וודאות למפוצלת - חפיפה בתוך השורה של מעל 0.8
+                        if (!CommonMethods.isEmpty(comparableImageData.getLetterIndications())) {
+                            for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
+                                if (letterIndication.getCommonPercent()>=0.8) {
+                                    image=letterIndication.getComparableImageDataList().get(0).getImage();
+                                    idx++;
+                                    break;
+                                }
+                            }
+                        }
                     }
                 }
             } else {

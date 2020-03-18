@@ -232,6 +232,11 @@ public class ToraRepositoryFileImpl implements ToraRepository {
         throw new RuntimeException("NOT SUPPORTED");
     }
 
+    @Override
+    public List<Integer> getBadPages() {
+        throw new RuntimeException("NOT SUPPORTED");
+    }
+
 
     public String getTenant() {
         if (securityManager==null) {

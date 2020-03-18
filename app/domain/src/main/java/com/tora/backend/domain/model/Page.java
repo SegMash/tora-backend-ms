@@ -11,7 +11,6 @@ public class Page {
     int pageIndex;
     PageData pageData;
     int numOfWords;
-    int numOfLetters;
     //Queue<BufferedImage> images=new LinkedList<>();
     List<ToraItem> pageItemList=new LinkedList<>();
     List<ToraCharacter> pageItemListNoSpaces=new LinkedList<>();
@@ -43,14 +42,6 @@ public class Page {
 
     public void setNumOfWords(int numOfWords) {
         this.numOfWords = numOfWords;
-    }
-
-    public int getNumOfLetters() {
-        return numOfLetters;
-    }
-
-    public void setNumOfLetters(int numOfLetters) {
-        this.numOfLetters = numOfLetters;
     }
 
     public List<ToraItem> getPageItemList() {

@@ -41,6 +41,12 @@ spring:
         ClassifyProcessingInput:
           group: ClassifyProcessQueue
           destination: ClassifyProcessing-Exchange
+        FineTuningOutput:
+          group: FineTuningQueue
+          destination: FineTuning-Exchange
+        FineTuningInput:
+          group: FineTuningQueue
+          destination: FineTuning-Exchange
         PaginationProcessingOutput:
           group: PaginationProcessQueue
           destination: PaginationProcessing-Exchange
@@ -78,14 +84,18 @@ spring:
           ClassifyProcessingInput:
             consumer:
               exclusive: false
-
+          FineTuningOutput:
+            producer:
+              exchangeType: topic
+          FineTuningInput:
+            consumer:
+              exclusive: false
           PaginationProcessingOutput:
             producer:
               exchangeType: topic
           PaginationProcessingInput:
             consumer:
               exclusive: false
-
           PreTrainChannelOutput:
             producer:
               exchangeType: topic

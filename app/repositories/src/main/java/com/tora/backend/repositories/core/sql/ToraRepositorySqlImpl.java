@@ -143,6 +143,11 @@ public class ToraRepositorySqlImpl implements ToraRepository {
     }
 
     @Override
+    public List<Integer> getBadPages() {
+        return comparableDataDao.getBadPages();
+    }
+
+    @Override
     public void saveImageMetadata(ImageMetadata imageMetadata) {
         comparableDataDao.deleteMetadata(imageMetadata.getPsn());
         comparableDataDao.insertMetadata(imageMetadata);

@@ -93,6 +93,9 @@ public class ClassifyApiEndpoint implements ClassifyApi {
                     psn,
                     null
             );
+            if (null!=pages.getMaxLettersPerPage()) {
+                paginationProcessingRequest.setMaxLettersPerPage(pages.getMaxLettersPerPage());
+            }
             paginationProcessingConnector.publish(paginationProcessingRequest);
         }
         return new ResponseEntity<>(securityManager.getTransactionId(), HttpStatus.OK);

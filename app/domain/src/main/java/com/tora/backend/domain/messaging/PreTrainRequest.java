@@ -1,5 +1,6 @@
 package com.tora.backend.domain.messaging;
 
+import com.tora.backend.domain.model.PageData;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
 
@@ -19,14 +20,19 @@ public class PreTrainRequest implements Serializable{
     private NeuralNetworkEnum neuralNetworkEnum=NeuralNetworkEnum.TORA_LETTERS;
     private boolean firstPage=false;
     private int part;
+    private PageData pageData;
+    private PageData nextPageData;
+    private int crossValidationPercent;
+    private boolean override;
 
     public PreTrainRequest() {}
 
-    public PreTrainRequest(int psn, int numOfRequests, int maxPerLetter,int part) {
+    public PreTrainRequest(int psn, int numOfRequests, int maxPerLetter,int part,int crossValidationPercent) {
         this.psn = psn;
         this.numOfRequests = numOfRequests;
         this.maxPerLetter = maxPerLetter;
         this.part = part;
+        this.crossValidationPercent = crossValidationPercent;
     }
 
     public int getPsn() {
@@ -90,5 +96,37 @@ public class PreTrainRequest implements Serializable{
 
     public void setPart(int part) {
         this.part = part;
+    }
+
+    public PageData getPageData() {
+        return pageData;
+    }
+
+    public void setPageData(PageData pageData) {
+        this.pageData = pageData;
+    }
+
+    public PageData getNextPageData() {
+        return nextPageData;
+    }
+
+    public void setNextPageData(PageData nextPageData) {
+        this.nextPageData = nextPageData;
+    }
+
+    public int getCrossValidationPercent() {
+        return crossValidationPercent;
+    }
+
+    public void setCrossValidationPercent(int crossValidationPercent) {
+        this.crossValidationPercent = crossValidationPercent;
+    }
+
+    public boolean isOverride() {
+        return override;
+    }
+
+    public void setOverride(boolean override) {
+        this.override = override;
     }
 }

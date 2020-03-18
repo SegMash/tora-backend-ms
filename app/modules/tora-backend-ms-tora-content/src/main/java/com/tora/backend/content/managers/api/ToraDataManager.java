@@ -19,9 +19,11 @@ public interface ToraDataManager {
     String getSectionText(NosachType nosachType, PageData pageData, int idxStart, int idxEnd);
     String getPagePrefix(NosachType nosachType, PageData pageData);
 
-    Page searchPage(NosachType nosachType,int psn, PageData prevPageData, List<int[]> predictedClassesList, float precision);
+    Page searchPage(NosachType nosachType,int psn, PageData prevPageData, List<int[]> predictedClassesList, float precision, int maxLettersPerPage);
 
     PageData getFirstPageData(NosachType nosachType);
     List<ToraCharacter> getEstimateFirstPageLetters(NosachType nosachType);
-    List<ToraCharacter> getLettersFromCursor(NosachType nosachType, PageData pageData, PageData nextPageData);
+    List<ToraCharacter> getLettersFromCursor(NosachType nosachType, PageData pageData, PageData nextPageData, int maxLettersPerPage);
+
+    int countPieceOfLetters(List<ToraCharacter> list);
 }

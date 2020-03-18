@@ -5,7 +5,6 @@ import com.tora.backend.domain.model.LetterImageInfo;
 import com.tora.backend.domain.model.enums.NosachType;
 import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.response.ClassifyResponse;
-import com.tora.backend.domain.response.UploadResponse;
 
 import java.util.List;
 import java.util.Map;
@@ -14,7 +13,7 @@ import java.util.Map;
  * Created by SEGEVM on 7/16/2019.
  */
 public interface ToraService {
-    UploadResponse uploadImage(ImageProcessingRequest imageProcessingRequest);
+    void uploadImage(ImageProcessingRequest imageProcessingRequest);
     void preTrainPage(PreTrainRequest preTrainRequest);
     void trainPages(TrainRequest trainRequest);
     void postTrain(PostTrainRequest postTrainRequest);
@@ -36,4 +35,7 @@ public interface ToraService {
     ImageMetadata getImageMetadata(int psn);
 
     void populateUserProfile(int psn);
+
+    List<Integer> getBadPages();
+    void fineThresholdTuning(FineTuningRequest fineTuningRequest);
 }

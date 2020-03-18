@@ -1,8 +1,12 @@
 package com.tora.backend.image.processing;
 
 import com.tora.backend.domain.local.UserProfileHolder;
+import com.tora.backend.domain.messaging.FineTuningRequest;
 import com.tora.backend.domain.model.ComparableImageData;
-import com.tora.backend.domain.model.Page;
+import com.tora.backend.domain.model.enums.FineTuningAlgorithm;
+import com.tora.backend.domain.model.image.ImageMetadata;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +22,7 @@ public class ThresholdProcessing {
 
     final static int THRESHOLD_FOR_TEST=170;
     final static int PLAY_THRESHOLD=60;
+    Logger logger = LoggerFactory.getLogger(this.getClass());
 
     final RotateProcessing rotateProcessing;
     final ImageProcessing imageProcessing;
@@ -39,17 +44,21 @@ public class ThresholdProcessing {
         return grayImage;
     }
 
-    public int getFineThresholdImage(BufferedImage image, Page currentPage) {
+    public int getFineThresholdImage(BufferedImage image, ImageMetadata imageMetadata, FineTuningRequest fineTuningRequest) {
         //grayImage=doSharp(grayImage);
         int minGap=Integer.MAX_VALUE;
         //int bestThreshold=THRESHOLD_FOR_TEST;
         //int initThreshold = getInitThreshold(grayImage);
         //System.out.println("Init Threshold:"+initThreshold);
 
-        int lowerThresholdLimit=10;
-        int upperThresholdLimit=200;
-        RecouriveHelperClass helper=new RecouriveHelperClass(Integer.MAX_VALUE,0);
-        int bestThreshold=searchThresholdRecourive(image,currentPage,lowerThresholdLimit,upperThresholdLimit, helper);
+        int lowerThresholdLimit=fineTuningRequest.getMinThreshold();
+        int upperThresholdLimit=fineTuningRequest.getMaxThreshold();
+        int bestThreshold=imageMetadata.getThreshold();
+        if (FineTuningAlgorithm.MEDIAN.equals(fineTuningRequest.getAlgorithm())) {
+            RecouriveHelperClass helper=new RecouriveHelperClass(Integer.MAX_VALUE,0);
+            bestThreshold=searchThresholdRecourive(image,imageMetadata,lowerThresholdLimit,upperThresholdLimit, helper);
+        }
+
         //int bestThreshold=170;
         //int bestThreshold=searchThresholdNaive(image,currentPage,initThreshold-30,initThreshold+30);
         //int bestThreshold=searchBetterThreshold(image,currentPage,initThreshold);
@@ -123,8 +132,8 @@ public class ThresholdProcessing {
             if (comparableImagesList==null) {
                 continue;
             }
-            System.out.println("Threshold:" + currentThresholds+",  Estimate Words:"+estimateNumOfWords+", In Fact:"+currentPage.getNumOfWords()
-            +" Estimate Letters:"+comparableImagesList.size()+" In fact:"+currentPage.getNumOfLetters());
+            System.out.println("Threshold:" + currentThresholds+",  Estimate Words:"+estimateNumOfWords+", Expected Letters:"+currentPage.getNumOfWords()
+            +" Estimate Letters:"+comparableImagesList.size()+" Expected Letters:"+currentPage.getNumOfLetters());
             if (minGap>=(Math.abs(estimateNumOfWords-currentPage.getNumOfWords()))) {
                 minGap=Math.abs(estimateNumOfWords-currentPage.getNumOfWords());
                 bestThreshold=currentThresholds;
@@ -139,7 +148,7 @@ public class ThresholdProcessing {
     }
 
 
-    public BufferedImage getThresholdImage(BufferedImage image,int threshold, Page page) {
+    public BufferedImage getThresholdImage(BufferedImage image,int threshold) {
         //Mat imgMat=OpenCVStaticMethods.convertBufferedImageToMat(image);
         //imgMat=OpenCVStaticMethods.toBlackWhite(imgMat,threshold);
         //BufferedImage binaryImage=OpenCVStaticMethods.mat2Img(imgMat);
@@ -151,15 +160,15 @@ public class ThresholdProcessing {
         //imageProcessing.findEstimateNumOfWords(rotatedImage, page.getNumOfWords());
         return binaryImage;
     }
-    private int searchBetterThreshold(BufferedImage image, Page page, int startThreshold) {
+    private int searchBetterThreshold(BufferedImage image, ImageMetadata imageMetadata, int startThreshold) {
         int bestThreshold=startThreshold;
         int currThreshold=startThreshold;
         int direction=1;
         int prevValue=Integer.MAX_VALUE;
-        int targetValue=page.getNumOfLetters();
+        int targetValue=imageMetadata.getPageData().getNumOfLetters();
 
-        int currentValue=Math.abs(targetValue-getNumOfBadLetters(image,page,currThreshold));
-        System.out.println("Threshold:" + currThreshold+", Gap:"+currentValue+" In fact:"+page.getNumOfLetters());
+        int currentValue=Math.abs(targetValue-getNumOfBadLetters(image,imageMetadata,currThreshold));
+        System.out.println("Threshold:" + currThreshold+", Gap:"+currentValue+" Expected Letters:"+imageMetadata.getPageData().getNumOfLetters());
         int bestValue=Integer.MAX_VALUE;
 
         while (currentValue<prevValue) {
@@ -167,13 +176,13 @@ public class ThresholdProcessing {
             bestThreshold=currThreshold;
             bestValue=currentValue;
             currThreshold+=direction;
-            currentValue=Math.abs(targetValue-getNumOfBadLetters(image,page,currThreshold));
-            System.out.println("Threshold:" + currThreshold+", Gap:"+currentValue+" In fact:"+page.getNumOfLetters());
+            currentValue=Math.abs(targetValue-getNumOfBadLetters(image,imageMetadata,currThreshold));
+            System.out.println("Threshold:" + currThreshold+", Gap:"+currentValue+" Expected Letters:"+imageMetadata.getPageData().getNumOfLetters());
         }
         currThreshold=startThreshold;
         direction=-1;
-        currentValue=Math.abs(targetValue-getNumOfBadLetters(image,page,currThreshold));
-        System.out.println("Threshold:" + currThreshold+", Gap:"+currentValue+" In fact:"+page.getNumOfLetters());
+        currentValue=Math.abs(targetValue-getNumOfBadLetters(image,imageMetadata,currThreshold));
+        System.out.println("Threshold:" + currThreshold+", Gap:"+currentValue+" Expected Letters:"+imageMetadata.getPageData().getNumOfLetters());
         prevValue=Integer.MAX_VALUE;
         while (currentValue<prevValue) {
             prevValue=currentValue;
@@ -182,19 +191,19 @@ public class ThresholdProcessing {
                 bestValue = currentValue;
             }
             currThreshold+=direction;
-            currentValue=Math.abs(targetValue-getNumOfBadLetters(image,page,currThreshold));
-            System.out.println("Threshold:" + currThreshold+", Gap:"+currentValue+" In fact:"+page.getNumOfLetters());
+            currentValue=Math.abs(targetValue-getNumOfBadLetters(image,imageMetadata,currThreshold));
+            System.out.println("Threshold:" + currThreshold+", Gap:"+currentValue+" Expected Letters:"+imageMetadata.getPageData().getNumOfLetters());
         }
 
         return bestThreshold;
     }
-    private int searchThresholdNaive(BufferedImage image, Page page, int startThreshold, int endThreshold) {
+    private int searchThresholdNaive(BufferedImage image, ImageMetadata imageMetadata, int startThreshold, int endThreshold) {
         int currThreshold=startThreshold;
         int minValue=Integer.MAX_VALUE;
         int minThreshold=startThreshold;
         while (currThreshold<=endThreshold) {
-            int currentValue=getNumOfBadLetters(image,page,currThreshold);
-            System.out.println("Threshold:" + currThreshold+", Bad Letters: "+currentValue+" Letters In document:"+page.getNumOfLetters());
+            int currentValue=getNumOfBadLetters(image,imageMetadata,currThreshold);
+            System.out.println("Threshold:" + currThreshold+", Bad Letters: "+currentValue+" Letters In document:"+imageMetadata.getPageData().getNumOfLetters());
             if (currentValue<minValue) {
                 minValue=currentValue;
                 minThreshold=currThreshold;
@@ -207,7 +216,7 @@ public class ThresholdProcessing {
         return minThreshold;
     }
 
-    private int searchThresholdRecourive(BufferedImage image, Page page, int startThreshold, int endThreshold, RecouriveHelperClass helper) {
+    private int searchThresholdRecourive(BufferedImage image, ImageMetadata imageMetadata, int startThreshold, int endThreshold, RecouriveHelperClass helper) {
         if (startThreshold==endThreshold || startThreshold==endThreshold-1) {
             return startThreshold;
         }
@@ -219,27 +228,33 @@ public class ThresholdProcessing {
             return (valueOfEnd<valueOfStart?endThreshold:startThreshold);
         }*/
         int avgThreshold=(startThreshold+endThreshold)/2;
-        int currentValue=getNumOfAllLetters(image,page,avgThreshold);
-        int gap=Math.abs(currentValue-page.getNumOfLetters());
+        int currentValue;
+        try {
+            currentValue = getNumOfAllLetters(image, imageMetadata, avgThreshold);
+        } catch (RuntimeException e) {
+            currentValue=0;
+        }
+        int gap=Math.abs(currentValue-imageMetadata.getPageData().getNumOfLetters());
         helper.setRecourGap(gap);
         if (helper.getMinGap()>gap) {
             helper.setMinGap(gap);
             helper.setMinGapThreshold(avgThreshold);
         }
-        System.out.println("Threshold:" + avgThreshold+", Estimate Letters:"+currentValue+" In fact:"+page.getNumOfLetters());
-        if (currentValue==page.getNumOfLetters()) {
+        logger.info(String.format("Threshold: %d, Fetch Letters: %d. Expected Letters: %d",avgThreshold,currentValue,imageMetadata.getPageData().getNumOfLetters()));
+        //System.out.println("Threshold:" + avgThreshold+", Fetch Letters:"+currentValue+" Expected Letters:"+imageMetadata.getPageData().getNumOfLetters());
+        if (currentValue==imageMetadata.getPageData().getNumOfLetters()) {
             return avgThreshold;
         } else {
-            if (currentValue > page.getNumOfLetters()) { //more letters - needs to increase threshold
-                return searchThresholdRecourive(image,page,avgThreshold,endThreshold, helper);
+            if (currentValue > imageMetadata.getPageData().getNumOfLetters()) { //more letters - needs to increase threshold
+                return searchThresholdRecourive(image,imageMetadata,avgThreshold,endThreshold, helper);
             } else { //less letters - needs to decrease threshold
-                return searchThresholdRecourive(image,page,startThreshold, avgThreshold, helper);
+                return searchThresholdRecourive(image,imageMetadata,startThreshold, avgThreshold, helper);
             }
         }
     }
 
-    private int getNumOfAllLetters(BufferedImage image, Page page, int threshold ) {
-        java.util.List<ComparableImageData> comparableImageDataList=getComarableImageList(image,page,threshold);
+    private int getNumOfAllLetters(BufferedImage image, ImageMetadata imageMetadata, int threshold ) {
+        java.util.List<ComparableImageData> comparableImageDataList=getComarableImageList(image,imageMetadata,threshold);
         if (comparableImageDataList==null) {
             return 0;
         } else {
@@ -248,8 +263,8 @@ public class ThresholdProcessing {
     }
 
 
-    private int getNumOfBadLetters(BufferedImage image, Page page, int threshold) {
-        java.util.List<ComparableImageData> comparableImageDataList=getComarableImageList(image,page,threshold);
+    private int getNumOfBadLetters(BufferedImage image, ImageMetadata imageMetadata, int threshold) {
+        java.util.List<ComparableImageData> comparableImageDataList=getComarableImageList(image,imageMetadata,threshold);
         if (comparableImageDataList==null) {
             return 0;
         }
@@ -264,7 +279,7 @@ public class ThresholdProcessing {
         return sumOfBadLetters;
     }
 
-    private java.util.List<ComparableImageData>  getComarableImageList(BufferedImage image, Page page, int threshold) {
+    private java.util.List<ComparableImageData>  getComarableImageList(BufferedImage image, ImageMetadata imageMetadata, int threshold) {
         BufferedImage binaryImage=geBinarytImage(image,threshold);
         //Mat bwImage= OpenCVStaticMethods.toBlackWhite(OpenCVStaticMethods.convertBufferedImageToMat(image),threshold);
         //BufferedImage binaryImage=OpenCVStaticMethods.mat2Img(bwImage);
@@ -272,8 +287,8 @@ public class ThresholdProcessing {
 
         BufferedImage rotatedImage=rotateProcessing.doRotate(binaryImage,angle);*/
 
-        binaryImage=rotateProcessing.splitRotateAndMergeImage(binaryImage,1, 60,page.getPageData().getNumOfLines());
-        java.util.List<ComparableImageData> comparableImageDataList=imageProcessing.getComparableLetters(binaryImage,page,false, false);
+        binaryImage=rotateProcessing.splitRotateAndMergeImage(binaryImage,1, 60,imageMetadata.getPageData().getNumOfLines());
+        java.util.List<ComparableImageData> comparableImageDataList=imageProcessing.getComparableLetters(binaryImage,imageMetadata,false, false);
         return comparableImageDataList;
     }
 

@@ -118,7 +118,8 @@ CREATE TABLE IF NOT EXISTS public.upload_images
     xUserId    VARCHAR(36),
     psn        INT,
     scale      INT,
-    imageBytes BYTEA
+    imageBytes BYTEA,
+    origImageBytes BYTEA
 );
 
 CREATE TABLE IF NOT EXISTS public.image_metadata

@@ -7,10 +7,11 @@ import com.tora.backend.domain.messaging.TrainPageStatus;
 import com.tora.backend.domain.messaging.TrainResults;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.PageTrainStatusEnum;
-import com.tora.backend.domain.model.enums.ToraCharacterType;
 import com.tora.backend.domain.model.enums.TrainStatusEnum;
 import com.tora.backend.endpoints.rest.api.interfaces.TrainApi;
-import com.tora.backend.endpoints.rest.api.model.LettersCollection;
+import com.tora.backend.endpoints.rest.api.model.PageTrainInput;
+import com.tora.backend.endpoints.rest.api.model.TrainInput;
+import com.tora.backend.endpoints.rest.mappers.RestMappers;
 import com.tora.backend.security.api.SecurityManagerInt;
 import com.tora.backend.services.api.ToraService;
 import io.swagger.annotations.ApiParam;
@@ -18,9 +19,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 
 import static com.tora.backend.common.profiles.ImageProcessingConstants.MAX_LETTERS_PER_PAGE;
 
@@ -44,8 +47,8 @@ public class TrainApiEndpoint implements TrainApi {
     }
 
     @Override
-    public ResponseEntity<String> trainFirstPage() {
-        PreTrainRequest preTrainRequest = new PreTrainRequest(1, 1, MAX_LETTERS_PER_PAGE,0);
+    public ResponseEntity<String> trainFirstPage(@NotNull @ApiParam(value = "", required = true) @Valid @RequestParam(value = "psn", required = true) Integer psn) {
+        PreTrainRequest preTrainRequest = new PreTrainRequest(psn, 1, MAX_LETTERS_PER_PAGE,0,100);
         preTrainRequest.setFirstPage(true);
         preTrainRequest.setNeuralNetworkEnum(NeuralNetworkEnum.FIRST_PAGE);
         toraService.updateTrainResults(new TrainResults(
@@ -67,16 +70,21 @@ public class TrainApiEndpoint implements TrainApi {
     }
 
     @Override
-    public ResponseEntity<String> trainPages(@ApiParam(value = "" ,required=true )  @Valid @RequestBody LettersCollection letters) {
-
-        for (Integer psn : letters.getIncludePages()) {
-            int part=letters.getPart()!=null?letters.getPart():0;
-            PreTrainRequest preTrainRequest = new PreTrainRequest(psn, letters.getIncludePages().size(), letters.getMaxPerLetter(),part);
-            if (!CommonMethods.isEmpty(letters.getFilterLetters())) {
-                for (Integer letterInt : letters.getFilterLetters()) {
-                    preTrainRequest.addSpecificLetters(ToraCharacterType.forindexNumber(letterInt));
-                }
+    public ResponseEntity<String> trainPages(@ApiParam(value = "" ,required=true )  @Valid @RequestBody TrainInput trainInput) {
+        for (PageTrainInput pageTrainInput : trainInput.getPages()) {
+            int psn=pageTrainInput.getPage();
+            int part=trainInput.getPart()!=null?trainInput.getPart():0;
+            int crossValidationPercent=trainInput.getCrossValidationPercent()!=null?trainInput.getCrossValidationPercent():30;
+            PreTrainRequest preTrainRequest = new PreTrainRequest(psn, trainInput.getPages().size(), 100000,part,crossValidationPercent);
+            if (null!=pageTrainInput.getPageInfo() && null!=pageTrainInput.getNextPageInfo()) {
+                preTrainRequest.setPageData(RestMappers.mapPageInfoToPageData(pageTrainInput.getPageInfo()));
+                preTrainRequest.setNextPageData(RestMappers.mapPageInfoToPageData(pageTrainInput.getNextPageInfo()));
             }
+            if (trainInput.isPagingTrain()!=null && trainInput.isPagingTrain()) {
+                preTrainRequest.setNeuralNetworkEnum(NeuralNetworkEnum.FIRST_PAGE);
+            }
+            preTrainRequest.setOverride(trainInput.isOverride());
+
             toraService.updateTrainResults(new TrainResults(
                     null,
                     null,
@@ -93,7 +101,6 @@ public class TrainApiEndpoint implements TrainApi {
                     null));
             preTrainProcessingConnector.publish(preTrainRequest);
         }
-
         return new ResponseEntity<>(securityManager.getTransactionId(), HttpStatus.OK);
     }
 }

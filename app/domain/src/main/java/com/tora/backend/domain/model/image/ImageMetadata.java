@@ -20,6 +20,11 @@ public class ImageMetadata {
         this.psn = psn;
     }
 
+    public ImageMetadata(NosachType nosachType, int psn) {
+        this.nosachType = nosachType;
+        this.psn = psn;
+    }
+
     public ImageMetadata(int psn, NosachType nosachType, int avgLetterWidth, int maxLetterHeight) {
         this(psn,nosachType,avgLetterWidth,maxLetterHeight,0,0,0);
     }

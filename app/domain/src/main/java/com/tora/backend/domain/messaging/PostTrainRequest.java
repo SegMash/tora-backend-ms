@@ -12,6 +12,7 @@ import java.util.Set;
  * Created by SEGEVM on 12/4/2019.
  */
 public class PostTrainRequest implements Serializable {
+    private double trainingResult;
     private double crossValidationResult;
     private NeuralNetworkEnum neuralNetworkEnum;
     private byte[] nnBytes;
@@ -20,11 +21,13 @@ public class PostTrainRequest implements Serializable {
     private int part;
     private int numOfRequets;
     private String hostId;
+    private boolean override;
 
 
     public PostTrainRequest() {}
 
-    public PostTrainRequest(double crossValidationResult, NeuralNetworkEnum neuralNetworkEnum, byte[] nnBytes, Set<ToraCharacterType> filterLetters, Map<Integer, Double> mapPagesCoressValidation, int part,int numOfRequets, String hostId) {
+    public PostTrainRequest(double trainingResult, double crossValidationResult, NeuralNetworkEnum neuralNetworkEnum, byte[] nnBytes, Set<ToraCharacterType> filterLetters, Map<Integer, Double> mapPagesCoressValidation, int part,int numOfRequets, String hostId, boolean override) {
+        this.trainingResult = trainingResult;
         this.crossValidationResult = crossValidationResult;
         this.neuralNetworkEnum = neuralNetworkEnum;
         this.nnBytes = nnBytes;
@@ -33,6 +36,15 @@ public class PostTrainRequest implements Serializable {
         this.part = part;
         this.numOfRequets = numOfRequets;
         this.hostId = hostId;
+        this.override = override;
+    }
+
+    public double getTrainingResult() {
+        return trainingResult;
+    }
+
+    public void setTrainingResult(double trainingResult) {
+        this.trainingResult = trainingResult;
     }
 
     public double getCrossValidationResult() {
@@ -85,5 +97,9 @@ public class PostTrainRequest implements Serializable {
 
     public String getHostId() {
         return hostId;
+    }
+
+    public boolean isOverride() {
+        return override;
     }
 }

@@ -73,6 +73,21 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/ActionStatus'
+  /status/fine-tuning:
+    get:
+      summary: .
+      description: .
+      operationId: getFineTuningStatus
+      parameters:
+        - name: wait
+          in: query
+          description: wait for all OK or FAILED
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ActionStatus'
   /status/classify:
     get:
       summary: .
@@ -123,6 +138,8 @@ paths:
             - SFARAD
             - TEMAN
             - MEGILA_TEMAN
+            - MEGILA_TEMAN_21
+            - MEGILA_TEMAN_11
         - name: imageWidth
           in: formData
           required: false
@@ -169,6 +186,24 @@ paths:
           description: OK
           schema:
             type: string
+  /mass-images/fine-threshold:
+    post:
+      summary: Fine Tuning Threshold
+      description: Fine Tuning Threshold
+      operationId: fineTuningThreshold
+      consumes:
+        - application/json
+      parameters:
+        - name: fineThresholdTuningRequest
+          in: body
+          required: true
+          schema:
+            $ref: '#/definitions/FineThresholdTuningRequest'
+      responses:
+        '200':
+          description: Successful operation.
+          schema:
+            type: string
   /images:
     post:
       summary: Upload a certified image of TORA page.
@@ -198,6 +233,8 @@ paths:
             - SFARAD
             - TEMAN
             - MEGILA_TEMAN
+            - MEGILA_TEMAN_21
+            - MEGILA_TEMAN_11
         - name: psn
           in: formData
           required: true
@@ -285,11 +322,11 @@ paths:
       description: Train a set of images. Input - set of image uuid
       operationId: trainPages
       parameters:
-        - name: letters
+        - name: trainInput
           in: body
           required: true
           schema:
-            $ref: '#/definitions/LettersCollection'
+            $ref: '#/definitions/TrainInput'
       responses:
         '200':
           description: Successful operation.
@@ -302,6 +339,12 @@ paths:
       summary: Train First Page Only - for pagination
       description: Train First Page Only - for pagination
       operationId: trainFirstPage
+      parameters:
+        - name: psn
+          in: query
+          required: true
+          type: integer
+          format: int32
       responses:
         '200':
           description: Successful operation.
@@ -366,6 +409,107 @@ definitions:
     properties:
       text:
         type: string
+  FineThresholdTuningRequest:
+    type: object
+    properties:
+      pages:
+        type: array
+        items:
+          type: integer
+          format: int32
+      autoSelectBadPages:
+        type: boolean
+        default: false
+      algoruthim:
+        type: string
+        default: LAZY
+        enum:
+          - MEDIAN
+          - LAZY
+      jumpValue:
+        default: 2
+        type: integer
+        format: int32
+      minThreshold:
+        default: 30
+        type: integer
+        format: int32
+      maxThreshold:
+        default: 70
+        type: integer
+        format: int32
+      dirtySize:
+        type: integer
+        format: int32
+      commonFactor:
+        default: 0.24
+        type: number
+        format: float
+      imageWidth:
+        type: integer
+        format: int32
+      imageHeight:
+        type: integer
+        format: int32
+      removeTags:
+        default: false
+        type: boolean
+        default: false
+  TrainInput:
+    type: object
+    properties:
+      override:
+        type: boolean
+        default: false
+      pagingTrain:
+        type: boolean
+        default: false
+      part:
+        type: integer
+        format: int32
+      crossValidationPercent:
+        type: integer
+        format: int32
+      pages:
+        type: array
+        items:
+          $ref: '#/definitions/PageTrainInput'
+  PageTrainInput:
+    type: object
+    properties:
+      page:
+        type: integer
+        format: int32
+      pageInfo:
+        type: object
+        properties:
+          bookTitle:
+            type: string
+          perek:
+            type: string
+          pasuk:
+            type: string
+          word:
+            type: integer
+            format: int32
+          lines:
+            type: integer
+            format: int32
+      nextPageInfo:
+        type: object
+        properties:
+          bookTitle:
+            type: string
+          perek:
+            type: string
+          pasuk:
+            type: string
+          word:
+            type: integer
+            format: int32
+          lines:
+            type: integer
+            format: int32
   LettersCollection:
     type: object
     properties:
@@ -423,6 +567,9 @@ definitions:
       part:
         type: integer
         format: int32
+      maxLettersPerPage:
+        type: integer
+        format: int32
   LettersSelector:
       type: object
       properties:
@@ -434,6 +581,8 @@ definitions:
             - SFARAD
             - TEMAN
             - MEGILA_TEMAN
+            - MEGILA_TEMAN_21
+            - MEGILA_TEMAN_11
         letterId:
           required: false
           type: integer

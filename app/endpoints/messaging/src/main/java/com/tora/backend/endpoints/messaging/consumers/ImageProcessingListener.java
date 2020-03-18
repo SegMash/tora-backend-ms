@@ -10,7 +10,6 @@ import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.messaging.ImageProcessingRequest;
 import com.tora.backend.domain.messaging.StatusUpdateRequest;
 import com.tora.backend.domain.model.enums.ImageStatusEnum;
-import com.tora.backend.domain.response.UploadResponse;
 import com.tora.backend.endpoints.messaging.bindings.ImageProcessingInputBindings;
 import com.tora.backend.services.api.ToraService;
 import org.slf4j.Logger;
@@ -43,9 +42,8 @@ public class ImageProcessingListener {
     public void handle(ImageProcessingRequest imageProcessingRequest) {
         logger.info("Accept imageProcessingRequest: " + imageProcessingRequest.toString());
         userProfileHolder.setUserProfile(imageProcessingRequest.getUserProfile());
-        UploadResponse uploadResponse=null;
         try {
-            uploadResponse = toraService.uploadImage(imageProcessingRequest);
+            toraService.uploadImage(imageProcessingRequest);
         } catch (RuntimeException e) {
             //TODO - don't catch all exceptions. Only logic exceptions. System/network exception should be throw to messaging system, and then there will be retry.
             //Broker retry policy default is 3.

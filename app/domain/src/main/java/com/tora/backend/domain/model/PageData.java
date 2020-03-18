@@ -13,7 +13,10 @@ public class PageData {
     private PasukType pasukType;
     private int wordIndex;
     private int numOfLines;
+    private int numOfLetters;
     private int firstLineSize;
+
+    public PageData() {}
 
     public PageData(HumashType humashType, PerekType perekType, PasukType pasukType, int wordIndex, int numOfLines, int firstLineSize) {
         this.humashType = humashType;
@@ -70,6 +73,14 @@ public class PageData {
 
     public void setFirstLineSize(int firstLineSize) {
         this.firstLineSize = firstLineSize;
+    }
+
+    public int getNumOfLetters() {
+        return numOfLetters;
+    }
+
+    public void setNumOfLetters(int numOfLetters) {
+        this.numOfLetters = numOfLetters;
     }
 }
 

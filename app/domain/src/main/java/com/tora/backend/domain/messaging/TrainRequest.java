@@ -16,15 +16,19 @@ public class TrainRequest implements Serializable {
     private Set<ToraCharacterType> specificLetters=null;
     private NeuralNetworkEnum neuralNetworkEnum;
     private int part;
+    private int crossValidationPercent;
+    private boolean override;
 
     public TrainRequest() {}
-    public TrainRequest(int numOfRequests, int psn, byte[] matrixBytes, Set<ToraCharacterType> specificLetters, NeuralNetworkEnum neuralNetworkEnum, int part) {
+    public TrainRequest(int numOfRequests, int psn, byte[] matrixBytes, Set<ToraCharacterType> specificLetters, NeuralNetworkEnum neuralNetworkEnum, int part, int crossValidationPercent, boolean override) {
         this.numOfRequests = numOfRequests;
         this.psn = psn;
         this.matrixBytes = matrixBytes;
         this.specificLetters = specificLetters;
         this.neuralNetworkEnum=neuralNetworkEnum;
         this.part = part;
+        this.crossValidationPercent = crossValidationPercent;
+        this.override = override;
     }
 
     public int getNumOfRequests() {
@@ -49,5 +53,13 @@ public class TrainRequest implements Serializable {
 
     public int getPart() {
         return part;
+    }
+
+    public int getCrossValidationPercent() {
+        return crossValidationPercent;
+    }
+
+    public boolean isOverride() {
+        return override;
     }
 }

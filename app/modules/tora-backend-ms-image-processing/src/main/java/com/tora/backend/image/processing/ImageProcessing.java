@@ -4,8 +4,8 @@ import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.model.ComparableImageData;
 import com.tora.backend.domain.model.LetterIndication;
-import com.tora.backend.domain.model.Page;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.model.image.objects.Grid;
 import com.tora.backend.domain.model.image.objects.LetterInfo;
 import com.tora.backend.domain.model.image.objects.Line;
@@ -52,8 +52,8 @@ public class ImageProcessing {
         this.toraDataManager=toraDataManager;
     }
 
-    public List<ComparableImageData> getComparableLetters(BufferedImage image, Page currentPage, boolean drawGrid, boolean fixBadWords) {
-        List<Line> lineList=extractLetters.extractLettersProcess(image,currentPage);
+    public List<ComparableImageData> getComparableLetters(BufferedImage image, ImageMetadata imageMetadata, boolean drawGrid, boolean fixBadWords) {
+        List<Line> lineList=extractLetters.extractLettersProcess(image,imageMetadata);
         if (lineList==null) {
             return null;
         }
@@ -64,14 +64,6 @@ public class ImageProcessing {
         for (Line line : lineList) {
             for (Grid grid : line.gridList) {
                 for (LetterInfo letterInfo : grid.letterInfoList) {
-                    /*while (queue.peek() instanceof ToraSpace) {
-                        queue.poll();
-                    }
-                    if (!queue.isEmpty()) {
-                        ToraItem toraItem = queue.poll();
-                        ToraCharacter toraCharacter = (ToraCharacter) toraItem;
-                        letterInfo.setToraCharacterType(toraCharacter.getToraCharacterType());
-                    }*/
                     letterInfo.letterIdxInPage = letterIdxInPage++;
                     grid.numOfLettersInCorrectWord++;
                     if (userProfileHolder.getUserProfile().isToRemoveTags()) { // && isTagLetter(letterInfo)) {
@@ -99,18 +91,7 @@ public class ImageProcessing {
         } else {
             maxLetterHeight=userProfileHolder.getUserProfile().getMaxOfLetterHeight();
         }
-
         for (Line line : lineList) {
-            /*maxLetterHeight=0;
-            for (Grid grid : line.gridList) {
-                for (LetterInfo letterInfo : grid.letterInfoList) {
-                    if (maxLetterHeight<letterInfo.ySize) {
-                        maxLetterHeight=letterInfo.ySize;
-                    }
-                }
-            }
-            logger.info(String.format("Line #%d     maxLetterHeight: %d",line.lineNumber,maxLetterHeight));*/
-
             //Step1: Find min & max values
             int minDistanceFromUpInLine = Integer.MAX_VALUE;
             int minDistanceFromDownInLine = Integer.MAX_VALUE;
@@ -146,7 +127,7 @@ public class ImageProcessing {
                 for (LetterInfo letterInfo : grid.letterInfoList) {
                     BufferedImage imgLetter=getImageLetterFromLetterInfo(image, line, grid, letterInfo, heightOfLetter, maxLetterHeight, averageOfLetterWidth, true);
 
-                    ComparableImageData comparableImageData=getComparableImageData(image, imgLetter, line, grid, letterInfo, currentPage, heightOfLetter, maxLetterHeight, averageOfLetterWidth);
+                    ComparableImageData comparableImageData=getComparableImageData(image, imgLetter, line, grid, letterInfo, imageMetadata, heightOfLetter, maxLetterHeight, averageOfLetterWidth);
 
                     comparableImageDataList.add(comparableImageData);
 
@@ -209,7 +190,7 @@ public class ImageProcessing {
         return imgLetter;
     }
 
-    private ComparableImageData getComparableImageData(BufferedImage image, BufferedImage imgLetter, Line line, Grid grid, LetterInfo letterInfo,Page currentPage, int heightOfLetter, int maxLetterHeight, int averageOfLetterWidth) {
+    private ComparableImageData getComparableImageData(BufferedImage image, BufferedImage imgLetter, Line line, Grid grid, LetterInfo letterInfo,ImageMetadata imageMetadata, int heightOfLetter, int maxLetterHeight, int averageOfLetterWidth) {
         ComparableImageData comparableImageData=new ComparableImageData();
         comparableImageData.setImage(imgLetter);
         //comparableImageData.setRepresentCharacter(letterInfo.getToraCharacterType());
@@ -220,7 +201,7 @@ public class ImageProcessing {
         comparableImageData.setyTop(letterInfo.top);
         comparableImageData.setWidth(letterInfo.right-letterInfo.left+1);
         comparableImageData.setHeight(letterInfo.bottom-letterInfo.top+1);
-        comparableImageData.setPsn(currentPage.getPageIndex());
+        comparableImageData.setPsn(imageMetadata.getPsn());
         comparableImageData.setLineNum(line.lineNumber+1);
         //Save Grid information
         comparableImageData.setGridLeft(grid.xLeft);
@@ -243,7 +224,7 @@ public class ImageProcessing {
                         //BufferedImage secondaryImgLetter=getImageLetterFromLetterInfo(image, line, secondaryGrid, secondaryLetterInfo, heightOfLetter, maxLetterHeight, averageOfLetterWidth,false);
                         //TODO - check why scaleLDHRT was false in case of secondary letter
                         BufferedImage secondaryImgLetter=getImageLetterFromLetterInfo(image, line, secondaryGrid, secondaryLetterInfo, heightOfLetter, maxLetterHeight, averageOfLetterWidth,true);
-                        ComparableImageData secondaryComparableImageData=getComparableImageData(image, secondaryImgLetter, line, secondaryGrid, secondaryLetterInfo, currentPage, heightOfLetter, maxLetterHeight, averageOfLetterWidth);
+                        ComparableImageData secondaryComparableImageData=getComparableImageData(image, secondaryImgLetter, line, secondaryGrid, secondaryLetterInfo, imageMetadata, heightOfLetter, maxLetterHeight, averageOfLetterWidth);
                         letterIndication.addComparableImageData(secondaryComparableImageData);
                         i++;
                     }

@@ -2,8 +2,8 @@ package com.tora.backend.image.processing;
 
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.model.LetterIndication;
-import com.tora.backend.domain.model.Page;
 import com.tora.backend.domain.model.enums.ResponseLetterReasonEnum;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.model.image.objects.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,24 +48,15 @@ public class ExtractLetters {
         saveGrid=new ThreadLocal<>();
     }
 
-    public List<Line> extractLettersProcess(BufferedImage image, Page page) {
-        int[] lineBorders = lineSeperator.findLinesBorders(image,page.getPageData());
+    public List<Line> extractLettersProcess(BufferedImage image, ImageMetadata imageMetadata) {
+        int[] lineBorders = lineSeperator.findLinesBorders(image,imageMetadata.getPageData().getNumOfLines());
         if (lineBorders==null) {
             return null;
         }
-        //Graphics g=image.getGraphics();
-        //g.setColor(Color.BLACK);
-        //g.drawLine(0, 3819, image.getWidth(), 3819);
-        //g.drawLine(0, 3832, image.getWidth(), 3832);
-        //g.setColor(Color.WHITE);
-        //g.drawLine(0, 3820, image.getWidth(), 3820);
-        //g.setColor(Color.BLACK);
-        //g.drawLine(0, 3821, image.getWidth(), 3821);
-        spaceWidthGetter.process(image,lineBorders, (page.getNumOfWords()>0?page.getNumOfWords():DEFAULT_NUM_OF_WORDS));
+        spaceWidthGetter.process(image,lineBorders, (imageMetadata.getNumOfExpectedLetters()>0?imageMetadata.getNumOfExpectedLetters()/3:DEFAULT_NUM_OF_WORDS));
         List<Line> lineList=new LinkedList<>();
         List<WordSpace> spaceList=new LinkedList<>();
         int minSpaceBetweenWords=userProfileHolder.getUserProfile().getMinSpaceBetweenWords();
-
         for (int i=0;i<lineBorders.length-1;i+=2) {
             int lineBorderUp=lineBorders[i];
             int lineBorderDown=lineBorders[i+1];
@@ -256,7 +247,53 @@ public class ExtractLetters {
     }
 
     private boolean signAllLinkedPoints(BufferedImage image, Grid grid, Point p, int letterNumber, MaxMinY maxMinY) {
-        try {
+        Stack<Point> stack=new Stack<>();
+        if (!checkSignedPoint(image, grid, p, letterNumber)) {
+            return false;
+        }
+        stack.push(p);
+        while (!stack.isEmpty()) {
+            p=stack.pop();
+            if (p.y < maxMinY.minY) {
+                maxMinY.minY = p.y;
+            }
+            if (p.y > maxMinY.maxY) {
+                maxMinY.maxY = p.y;
+            }
+            Point neibP = new Point(p.x - 1, p.y);
+            if (checkSignedPoint(image, grid, neibP, letterNumber)) {
+                stack.push(neibP);
+            }
+            neibP = new Point(p.x + 1, p.y);
+            if (checkSignedPoint(image, grid, neibP, letterNumber)) {
+                stack.push(neibP);
+            }
+            neibP = new Point(p.x, p.y - 1);
+            if (checkSignedPoint(image, grid, neibP, letterNumber)) {
+                stack.push(neibP);
+            }
+            neibP = new Point(p.x, p.y + 1);
+            if (checkSignedPoint(image, grid, neibP, letterNumber)) {
+                stack.push(neibP);
+            }
+            neibP = new Point(p.x - 1, p.y-1);
+            if (checkSignedPoint(image, grid, neibP, letterNumber)) {
+                stack.push(neibP);
+            }
+            neibP = new Point(p.x + 1, p.y-1);
+            if (checkSignedPoint(image, grid, neibP, letterNumber)) {
+                stack.push(neibP);
+            }
+            neibP = new Point(p.x + 1, p.y+1);
+            if (checkSignedPoint(image, grid, neibP, letterNumber)) {
+                stack.push(neibP);
+            }
+            neibP = new Point(p.x - 1, p.y+1);
+            if (checkSignedPoint(image, grid, neibP, letterNumber)) {
+                stack.push(neibP);
+            }
+        }
+        /*try {
             if (!checkSignedPoint(image, grid, p, letterNumber)) {
                 return false;
             } else {
@@ -267,14 +304,14 @@ public class ExtractLetters {
                     maxMinY.maxY = p.y;
                 }
             }
-            /*for (int px=p.x-1;px<=p.x+1;px++) {
+            *//*for (int px=p.x-1;px<=p.x+1;px++) {
                 for (int py=p.y-1;py<=p.y+1;py++) {
                     if (px!=p.x || py!=p.y) {
                         Point neibP=new Point(px,py);
                         signAllLinkedPoints(image, grid,neibP,letterNumber, maxMinY);
                     }
                 }
-            }*/
+            }*//*
             Point neibP = new Point(p.x - 1, p.y);
             signAllLinkedPoints(image, grid, neibP, letterNumber, maxMinY);
             neibP = new Point(p.x + 1, p.y);
@@ -292,10 +329,9 @@ public class ExtractLetters {
             neibP = new Point(p.x - 1, p.y+1);
             signAllLinkedPoints(image, grid, neibP, letterNumber, maxMinY);
         } catch (java.lang.StackOverflowError e) {
-            grid.printGrid();
-            throw e;
+            return true;
         }
-
+*/
         return true;
     }
     private boolean checkSignedPoint(BufferedImage image, Grid grid, Point p ,int letterNumber) {
@@ -470,50 +506,6 @@ public class ExtractLetters {
         }
         float checkCommonCurrent=countCurrentNumber>0?(float)countCommonNumber/(float)(countCurrentNumber+countCommonNumber):1;
         float checkCommonPrev=countPrevNumber>0?(float)countCommonNumber/(float)(countPrevNumber+countCommonNumber):1;
-        /*if (!userProfileHolder.getUserProfile().isDoClassify()) {
-            if   ((checkCommonCurrent>=commonFactor || checkCommonPrev>=commonFactor) &&
-                (maxMinY.minY < minYPrev+(float)(maxYPrev-minYPrev)*0.8f) &&
-                (maxMinY.maxY > minYPrev+(float)(maxYPrev-minYPrev)*0.85f) &&
-                (maxMinY.minY>wordSpace.yTop+wordSpace.height*0.24) &&
-                (maxMinY.maxY<wordSpace.yTop+wordSpace.height*1.5f+userProfileHolder.getUserProfile().getSpaceBetweenLines())) {
-                //Save the prev letter for He-Kuf Classification
-                int letterIndicationNum=prevLetter;
-                Grid secondaryGrid=grid.clone();
-                int[] letters=new int[]{letterIndicationNum};
-                resetGridForSpecificLetters(secondaryGrid, letters,true);
-                calculateLettersBordersInGrid(secondaryGrid);
-                LetterIndication letterIndication = new LetterIndication(ResponseLetterReasonEnum.TRAIN_HE_QUF_LETTER1,
-                        Math.min(minXPrev, minX),
-                        Math.max(maxXPrev, maxX),
-                        Math.min(minYPrev, maxMinY.minY),
-                        Math.max(minYPrev, maxMinY.maxY),
-                        letters);
-                letterIndication.setCommonPercent(Math.max(checkCommonCurrent,checkCommonPrev));
-                letterIndication.setSecondaryGrid(secondaryGrid);
-                addLetterIndication(grid, letterIndicationNum, letterIndication);
-
-                letterIndicationNum=letterNumber;
-                secondaryGrid=grid.clone();
-                letters=new int[]{letterIndicationNum};
-                resetGridForSpecificLetters(secondaryGrid, letters,true);
-                calculateLettersBordersInGrid(secondaryGrid);
-                letterIndication = new LetterIndication(ResponseLetterReasonEnum.TRAIN_HE_QUF_LETTER2,
-                        Math.min(minXPrev, minX),
-                        Math.max(maxXPrev, maxX),
-                        Math.min(minYPrev, maxMinY.minY),
-                        Math.max(minYPrev, maxMinY.maxY),
-                        new int[]{letterIndicationNum-1});
-                letterIndication.setCommonPercent(Math.max(checkCommonCurrent,checkCommonPrev));
-                letterIndication.setSecondaryGrid(secondaryGrid);
-                addLetterIndication(grid, letterIndicationNum-1, letterIndication);
-                return true;
-            } else {
-                if ((checkCommonCurrent>=0.66667f || checkCommonPrev>=0.66667f) && !checkOutOfLine(maxMinY.minY,maxMinY.maxY,grid) && !checkOutOfLine(minYPrev, maxYPrev, grid)) {
-                    return true;
-                }
-                return false;
-            }
-        }*/
         int minDistanceBetweenLetters=getMinDistanceBetweenLetters(grid,prevLetter,letterNumber);
         int minSizeOfLetter=userProfileHolder.getUserProfile().getDirtySize();
         if ((checkCommonCurrent>0 || checkCommonPrev>0) //it's not clear what's the idea of this condition but it's totally wrong! || minDistanceBetweenLetters<minSizeOfLetter)

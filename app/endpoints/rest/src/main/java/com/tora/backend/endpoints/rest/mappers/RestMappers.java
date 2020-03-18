@@ -1,7 +1,14 @@
 package com.tora.backend.endpoints.rest.mappers;
 
 import com.tora.backend.common.CommonMethods;
+import com.tora.backend.domain.local.UserProfile;
+import com.tora.backend.domain.messaging.FineTuningRequest;
 import com.tora.backend.domain.model.LetterImageInfo;
+import com.tora.backend.domain.model.PageData;
+import com.tora.backend.domain.model.enums.FineTuningAlgorithm;
+import com.tora.backend.domain.model.enums.HumashType;
+import com.tora.backend.domain.model.enums.PasukType;
+import com.tora.backend.domain.model.enums.PerekType;
 import com.tora.backend.domain.response.ClassifyResponse;
 import com.tora.backend.domain.response.LetterResponse;
 import com.tora.backend.domain.response.UploadResponse;
@@ -123,6 +130,25 @@ public class RestMappers {
             encodedImageArray.add(extendEncodedImage);
         }
         return encodedImageArray;
+    }
+
+    public static PageData mapPageInfoToPageData(PageTrainInputPageInfo pageInfo) {
+        HumashType humashType=HumashType.forHebrewName(pageInfo.getBookTitle());
+        PerekType perekType=PerekType.forHebrewName(pageInfo.getPerek());
+        PasukType pasukType=PasukType.forHebrewName(pageInfo.getPasuk());
+        PageData pageData=new PageData(humashType,perekType,pasukType,pageInfo.getWord(),pageInfo.getLines(),0);
+        return pageData;
+    }
+
+    public static FineTuningRequest mapFineThresholdTuningRequestToFineTuningRequest(UserProfile userProfile, int psn, FineThresholdTuningRequest fineThresholdTuningRequest) {
+        FineTuningRequest fineTuningRequest=new FineTuningRequest();
+        fineTuningRequest.setUserProfile(userProfile);
+        fineTuningRequest.setPsn(psn);
+        fineTuningRequest.setAlgorithm(FineTuningAlgorithm.valueOf(fineThresholdTuningRequest.getAlgoruthim().toString()));
+        fineTuningRequest.setMinThreshold(fineThresholdTuningRequest.getMinThreshold());
+        fineTuningRequest.setMaxThreshold(fineThresholdTuningRequest.getMaxThreshold());
+        fineTuningRequest.setJumpValue(fineThresholdTuningRequest.getJumpValue());
+        return fineTuningRequest;
     }
 }
 

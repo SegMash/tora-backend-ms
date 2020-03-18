@@ -60,6 +60,20 @@ public class StatusApiEndPoint implements StatusApi {
     }
 
     @Override
+    public ResponseEntity<ActionStatus> getFineTuningStatus(@Valid Boolean wait) {
+        ActionStatus actionStatus;
+        do {
+            actionStatus=getActionStatus(false);
+            try {
+                Thread.sleep(SLEEP_TIME_IN_MILLISECONDS);
+            } catch (InterruptedException e) {
+                return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        } while (wait && actionStatus!=null && actionStatus.getInProcessPages()>0);
+        return new ResponseEntity<ActionStatus>(actionStatus, HttpStatus.OK);
+    }
+
+    @Override
     public ResponseEntity<ActionStatus> getPagingStatus(@Valid Boolean wait) {
         return getClassifyStatus(wait);
     }
@@ -120,6 +134,8 @@ public class StatusApiEndPoint implements StatusApi {
                     break;
                 case PAGE_CLASSIFIED:
                 case PAGE_PAGINATION_SUCCESS:
+                case PAGE_PASS_FINE_THRESHOLD_TUNING:
+                    showTuningParams = true;
                     if (!trainMode) {
                         numOfDone++;
                     }
@@ -129,13 +145,16 @@ public class StatusApiEndPoint implements StatusApi {
                     showTuningParams=true;
                 case PAGE_CLASSIFIED_FAIL:
                 case PAGE_PAGINATION_FAILED:
+                case PAGE_FAIL_FINE_THRESHOLD_TUNING:
                     numOfFailed++;
                     break;
                 case PAGE_PROCESSED_PRE_CLASSIFIED:
                 case PAGE_LOADED_PRE_PROCESSED:
                 case PAGE_NOT_LOADED:
                 case PAGE_PAGINATION_PENDING:
+                case PAGE_PROCESS_FINE_THRESHOLD_TUNING:
                 case PAGE_PRE_PAGINATION:
+                case PAGE_PRE_FINE_THRESHOLD_TUNING:
                     numOfInProc++;
             }
             UploadStatusResponse uploadStatusResponse=new UploadStatusResponse();
@@ -144,31 +163,31 @@ public class StatusApiEndPoint implements StatusApi {
             uploadStatusResponse.setPageStatusDescription(statusUpdateRequest.getImageStatusEnum().toString());
 
             ImageMetadata imageMetadata=toraService.getImageMetadata(statusUpdateRequest.getPsn());
-
-            uploadStatusResponse.setAverageLetterWidth(imageMetadata.getAvgLetterWidth());
-            uploadStatusResponse.setMaxLetterHeight(imageMetadata.getMaxLetterHeight());
-            if (showTuningParams) {
-                uploadStatusResponse.setThreshold(imageMetadata.getThreshold());
-                uploadStatusResponse.setNumOfExpectedLetters(imageMetadata.getNumOfExpectedLetters());
-                uploadStatusResponse.setNumOfFetchLetters(imageMetadata.getNumOfFetchLetters());
-            }
-            //update page info
-            if (imageMetadata.getPageData()!=null && imageMetadata.getPageData().getHumashType()!=null) {
-                PageData pageData=imageMetadata.getPageData();
-                UploadStatusResponsePageInfo uploadStatusResponsePageInfo = new UploadStatusResponsePageInfo();
-                uploadStatusResponsePageInfo.bookTitle(pageData.getHumashType().toString());
-                uploadStatusResponsePageInfo.perek(pageData.getPerekType().toString());
-                uploadStatusResponsePageInfo.pasuk(pageData.getPasukType().toString());
-                uploadStatusResponsePageInfo.word(pageData.getWordIndex());
-                uploadStatusResponsePageInfo.lines(pageData.getNumOfLines());
-                int firstLineSize=DEFAULT_FIRST_LINE_SIZE;
-                if (pageData.getFirstLineSize()>0) {
-                    firstLineSize=pageData.getFirstLineSize();
+            if (imageMetadata!=null) {
+                uploadStatusResponse.setAverageLetterWidth(imageMetadata.getAvgLetterWidth());
+                uploadStatusResponse.setMaxLetterHeight(imageMetadata.getMaxLetterHeight());
+                //if (showTuningParams) {
+                    uploadStatusResponse.setThreshold(imageMetadata.getThreshold());
+                    uploadStatusResponse.setNumOfExpectedLetters(imageMetadata.getNumOfExpectedLetters());
+                    uploadStatusResponse.setNumOfFetchLetters(imageMetadata.getNumOfFetchLetters());
+                //}
+                //update page info
+                if (imageMetadata.getPageData() != null && imageMetadata.getPageData().getHumashType() != null) {
+                    PageData pageData = imageMetadata.getPageData();
+                    UploadStatusResponsePageInfo uploadStatusResponsePageInfo = new UploadStatusResponsePageInfo();
+                    uploadStatusResponsePageInfo.bookTitle(pageData.getHumashType().toString());
+                    uploadStatusResponsePageInfo.perek(pageData.getPerekType().toString());
+                    uploadStatusResponsePageInfo.pasuk(pageData.getPasukType().toString());
+                    uploadStatusResponsePageInfo.word(pageData.getWordIndex());
+                    uploadStatusResponsePageInfo.lines(pageData.getNumOfLines());
+                    int firstLineSize = DEFAULT_FIRST_LINE_SIZE;
+                    if (pageData.getFirstLineSize() > 0) {
+                        firstLineSize = pageData.getFirstLineSize();
+                    }
+                    uploadStatusResponsePageInfo.startWith(
+                            toraDataManager.getSectionText(imageMetadata.getNosachType(), pageData, 0, firstLineSize));
+                    uploadStatusResponse.setPageInfo(uploadStatusResponsePageInfo);
                 }
-                uploadStatusResponsePageInfo.startWith(
-                    toraDataManager.getSectionText(imageMetadata.getNosachType(),pageData,0,firstLineSize));
-                uploadStatusResponse.setPageInfo(uploadStatusResponsePageInfo);
-
             }
             uploadStatusCollection.add(uploadStatusResponse);
 

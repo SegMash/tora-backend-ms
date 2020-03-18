@@ -7,10 +7,9 @@ import com.tora.backend.content.readers.HumashMamreFileReader;
 import com.tora.backend.content.readers.PagesDataReader;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.model.Page;
-import com.tora.backend.domain.model.ToraCharacter;
-import com.tora.backend.domain.model.ToraItem;
+import com.tora.backend.domain.model.PageData;
 import com.tora.backend.domain.model.enums.NosachType;
-import com.tora.backend.domain.model.enums.ToraCharacterType;
+import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.domain.model.image.objects.Grid;
 import com.tora.backend.domain.model.image.objects.LetterInfo;
 import com.tora.backend.domain.model.image.objects.Line;
@@ -35,9 +34,9 @@ public class ExtractLettersTest {
     //private final static String IMAGE="8.jpg";
     private final static int THRESHOLD = 60;
     private final static float RESIZE_FACTOR=0.3f;
-    private final static String BASE_PATH_IMAGES_PATTERN="Maguri/%d.jpg";
-    private final static int NUM_OF_LINES=51;
-    private final static NosachType NOSACH=NosachType.TEMAN;
+    private final static String BASE_PATH_IMAGES_PATTERN="Zuberi/%d.jpg";
+    private final static int NUM_OF_LINES=21;
+    private final static NosachType NOSACH=NosachType.MEGILA_TEMAN_21;
 
     private LineSeperator lineSeperator;
     private ExtractLetters extractLetters;
@@ -53,17 +52,17 @@ public class ExtractLettersTest {
 
     //private int PAGES_TO_TEST[]=new int[]{1,3,4,7,11,13,14,15,17,20,24,26,5,21,27,29,30};
     //private int PAGES_TO_TEST[]=new int[]{1,3,4,7,11,13,17,20,25,26};
-    private int PAGES_TO_TEST[]=new int[]{103};
+    private int PAGES_TO_TEST[]=new int[]{2};
 
     @Before
     public void setUp() throws Exception {
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         UserProfileHolder userProfileHolder=new UserProfileHolder();
         userProfileHolder.setNumOfLines(NUM_OF_LINES);
-        userProfileHolder.setAverageOfLetterWidth(59);
+        //userProfileHolder.setAverageOfLetterWidth(59);
         userProfileHolder.setCommonFactor(0.24f);
         //userProfileHolder.setDoClassify(true);
-        userProfileHolder.setDirtySize(120);
+        userProfileHolder.setDirtySize(10);
         spaceWidthGetter = new SpaceWidthGetter(userProfileHolder);
         rotateProcessing = new RotateProcessing(userProfileHolder);
         lineSeperator = new LineSeperator(userProfileHolder,rotateProcessing);
@@ -95,39 +94,40 @@ public class ExtractLettersTest {
             File file = Paths.get(res.toURI()).toFile();
             image = ImageIO.read(file);
             BufferedImage grayImage=thresholdProcessing.getGrayScale(image);
-            image=thresholdProcessing.getThresholdImage(grayImage,THRESHOLD,null);
+            image=thresholdProcessing.getThresholdImage(grayImage,THRESHOLD);
             //Mat ocvImage = OpenCVStaticMethods.convertBufferedImageToMat(img);
             //Mat bwImage= OpenCVStaticMethods.toBlackWhite(ocvImage,THRESHOLD);
             //image=OpenCVStaticMethods.mat2Img(bwImage);
             Page currentPage=toraDataManager.getToraPagesData(NOSACH).get(i);
             image=rotateProcessing.splitRotateAndMergeImage(image,1, 60, NUM_OF_LINES);
-            List<Line> lineList=extractLetters.extractLettersProcess(image,currentPage);
+            int defaultNumOfLines=toraDataManager.getToraData(NOSACH).getNumOfLines();
+            if (currentPage==null) {
+                currentPage=new Page(i,new PageData(null,null,null,-1,defaultNumOfLines,0));
+            }
+            ImageMetadata imageMetadata=new ImageMetadata(NOSACH,i);
+            List<Line> lineList=extractLetters.extractLettersProcess(image,imageMetadata);
             //int countLetters=drawLetters(lineList, currentPage.getPageItemListNoSpaces(),false);
-            System.out.println(currentPage.getNumOfLetters());
+            System.out.println(currentPage.getPageData().getNumOfLetters());
             /*ocvImage=OpenCVStaticMethods.resizeMat(
                     ocvImage,
                     RESIZE_FACTOR);
             OpenCVStaticMethods.showWaitDestroy(imageFileName,ocvImage);*/
-            /*if (countLetters!=currentPage.getNumOfLetters()) {
-                //drawLetters(lineList, currentPage.getPageItemListNoSpaces(),true);
-                assert(false);
-            }*/
+            //if (countLetters!=currentPage.getNumOfLetters()) {
+                drawLetters(lineList, true);
+                //assert(false);
+            //}
 
 
         }
     }
 
-    private int drawLetters(List<Line> lineList, List<ToraItem> toraItems, boolean print) {
+    private int drawLetters(List<Line> lineList, boolean print) {
         Graphics g=image.getGraphics();
         g.setColor(Color.BLACK);
         int count=0;
         for (Line line : lineList) {
             for (Grid grid : line.gridList) {
                 for (LetterInfo letterInfo : grid.letterInfoList) {
-                    ToraCharacterType toraCharacterType=null;
-                    if (count<toraItems.size()) {
-                        toraCharacterType = ((ToraCharacter) toraItems.get(count)).getToraCharacterType();
-                    }
                     //letterInfo.setToraCharacterType(toraCharacterType);
                     g.drawRect(letterInfo.left,letterInfo.top,letterInfo.xSize,letterInfo.ySize);
                     count++;

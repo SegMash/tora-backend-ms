@@ -7,10 +7,7 @@ import com.tora.backend.common.helpers.ExecuteWithRetries;
 import com.tora.backend.content.managers.api.ToraDataManager;
 import com.tora.backend.domain.local.UserProfileHolder;
 import com.tora.backend.domain.messaging.PaginationProcessingRequest;
-import com.tora.backend.domain.model.ComparableImageData;
-import com.tora.backend.domain.model.LetterIndication;
-import com.tora.backend.domain.model.Page;
-import com.tora.backend.domain.model.PageData;
+import com.tora.backend.domain.model.*;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.image.ImageMetadata;
 import com.tora.backend.repositories.api.ToraRepository;
@@ -79,15 +76,23 @@ public class ClassifyPaging {
         };
 
         PageData prevPageData=executeWithRetries.run(1000,180,true);
+        ImageMetadata prevImageMetadata=toraRepository.getImageMetadata(psn-1);
 
         Page page=toraDataManager.searchPage(userProfileHolder.getUserProfile().getNosachType(),
                 paginationProcessingRequest.getPsn(),
                 prevPageData,
                 predictedClassesList,
-                0.8f);
+                0.8f,
+                paginationProcessingRequest.getMaxLettersPerPage());
+        prevImageMetadata.setPageData(prevPageData);
+        toraRepository.saveImageMetadata(prevImageMetadata);
         ImageMetadata imageMetadata=toraRepository.getImageMetadata(psn);
+        if (toraRepository.getImageMetadata(psn+1)==null) { //last page
+            page.getPageData().setNumOfLetters(toraDataManager.countPieceOfLetters(toraDataManager.getLettersFromCursor(userProfileHolder.getUserProfile().getNosachType(),page.getPageData(),null,paginationProcessingRequest.getMaxLettersPerPage())));
+        }
         imageMetadata.setPageData(page.getPageData());
         toraRepository.saveImageMetadata(imageMetadata);
+
         logger.info(String.format("Classify Paging of Page %d done.",psn));
     }
 

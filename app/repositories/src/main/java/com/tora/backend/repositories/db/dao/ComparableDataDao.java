@@ -374,16 +374,17 @@ public class ComparableDataDao {
             pst.setInt(4,imageMetadata.getAvgLetterWidth());
             pst.setInt(5,imageMetadata.getMaxLetterHeight());
             pst.setInt(6,imageMetadata.getThreshold());
-            pst.setInt(7,imageMetadata.getNumOfExpectedLetters());
             pst.setInt(8,imageMetadata.getNumOfFetchLetters());
             if (imageMetadata.getPageData()!=null) {
-                pst.setString(9,imageMetadata.getPageData().getHumashType().name());
-                pst.setString(10,imageMetadata.getPageData().getPerekType().name());
-                pst.setString(11,imageMetadata.getPageData().getPasukType().name());
+                pst.setInt(7,imageMetadata.getPageData().getNumOfLetters());
+                pst.setString(9,imageMetadata.getPageData().getHumashType()!=null?imageMetadata.getPageData().getHumashType().name():null);
+                pst.setString(10,imageMetadata.getPageData().getPerekType()!=null?imageMetadata.getPageData().getPerekType().name():null);
+                pst.setString(11,imageMetadata.getPageData().getPasukType()!=null?imageMetadata.getPageData().getPasukType().name():null);
                 pst.setInt(12,imageMetadata.getPageData().getWordIndex());
                 pst.setInt(13,imageMetadata.getPageData().getNumOfLines());
                 pst.setInt(14,imageMetadata.getPageData().getFirstLineSize());
             } else {
+                pst.setInt(7,0);
                 pst.setString(9,null);
                 pst.setString(10,null);
                 pst.setString(11,null);
@@ -515,13 +516,14 @@ public class ComparableDataDao {
                             rs.getInt("word"),
                             rs.getInt("numOfLines"),
                             rs.getInt("firstLineSize"));
+                    pageData.setNumOfLetters(rs.getInt("numOfExpectedLetters"));
                     imageMetadata.setPageData(pageData);
                 }
 
                 return imageMetadata;
 
             } else {
-                return new ImageMetadata(psn);
+                return null;
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -623,12 +625,13 @@ public class ComparableDataDao {
 
     public void insertImageHolder(int psn, ImageHolder imageHolder) {
         try {
-            String sql="Insert INTO upload_images (xuserid,psn,scale,imageBytes) values(?,?,?,?)";
+            String sql="Insert INTO upload_images (xuserid,psn,scale,imageBytes,origImageBytes) values(?,?,?,?,?)";
             PreparedStatement pst=connectionFactory.getConnection().prepareStatement(sql);
             pst.setString(1,getXUserUID());
             pst.setInt(2,psn);
             pst.setInt(3,imageHolder.getScale());
             pst.setBytes(4,CommonMethods.getImageBytes(imageHolder.getImage()));
+            pst.setBytes(5,CommonMethods.getImageBytes(imageHolder.getOrigImage()));
             pst.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -657,6 +660,7 @@ public class ComparableDataDao {
             if (rs.next()) {
                 ImageHolder imageHolder=new ImageHolder(
                         CommonMethods.getBufferedImage(rs.getBytes("imageBytes")),
+                        CommonMethods.getBufferedImage(rs.getBytes("origImageBytes")),
                         rs.getInt("scale"));
                 return imageHolder;
             } else {
@@ -719,7 +723,21 @@ public class ComparableDataDao {
         }
     }
 
-
+    public List<Integer> getBadPages() {
+        List<Integer> badPages=new LinkedList<>();
+        try {
+            String sql = "select psn from image_metadata where xuserid=? and numOfExpectedLetters<>image_metadata.numOfFetchLetters order by psn";
+            PreparedStatement pst = connectionFactory.getConnection().prepareStatement(sql);
+            pst.setString(1, getXUserUID());
+            ResultSet rs = pst.executeQuery();
+            while (rs.next()) {
+                badPages.add(rs.getInt("psn"));
+            }
+            return badPages;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     private List<LetterResponse> getLetterResponses(int psn) {
         List<LetterResponse> letterResponseList=new ArrayList<>();

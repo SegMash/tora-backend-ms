@@ -1,7 +1,6 @@
 package com.tora.backend.image.processing;
 
 import com.tora.backend.domain.local.UserProfileHolder;
-import com.tora.backend.domain.model.PageData;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -35,10 +34,9 @@ public class LineSeperator {
         this.rotateProcessing=rotateProcessing;
     }
 
-    public int[] findLinesBorders(BufferedImage image, PageData pageData) {
-        int NUM_OF_LINES=pageData.getNumOfLines();
+    public int[] findLinesBorders(BufferedImage image, int numOfLines) {
         //image.setData(rotateProcessing.splitRotateAndMergeImage(image,1, 60, NUM_OF_LINES).getData());
-        int [] lineBorders= new int[NUM_OF_LINES*2];
+        int [] lineBorders= new int[numOfLines*2];
         int sumOfBlacks[]=new int[image.getHeight()];
         //Step 1 - sumOfBlacks Per line
         for (int y=0;y<image.getHeight();y++) {
@@ -68,23 +66,23 @@ public class LineSeperator {
         int endY=y;
         //System.out.println("End Of Page:"+endY);
         //Step 4 - find estimate height of line
-        float heightOfLine=(float)(endY-startY)/NUM_OF_LINES;
+        float heightOfLine=(float)(endY-startY)/numOfLines;
         //System.out.println(heightOfLine);
         //Step 5 - fine tune border of each line - by local minimum
-        float[] centerOfLines = new float[NUM_OF_LINES+1];
+        float[] centerOfLines = new float[numOfLines+1];
         centerOfLines[0]=startY;
-        centerOfLines[NUM_OF_LINES]=endY;
-        for (int i=1;i<NUM_OF_LINES;i++) {
+        centerOfLines[numOfLines]=endY;
+        for (int i=1;i<numOfLines;i++) {
             centerOfLines[i]=centerOfLines[i-1]+heightOfLine;
         }
         int checkMinArroundCenter=(int)(heightOfLine/CHECK_MINIMUM_ARROUND_CENTER_FACTOR);
-        for (int i=1;i<NUM_OF_LINES;i++) {
+        for (int i=1;i<numOfLines;i++) {
             int min=Integer.MAX_VALUE;
             int minY=(int)centerOfLines[i];
             centerOfLines[i]=getLocalMin(sumOfBlacks,(int)centerOfLines[i]-checkMinArroundCenter,(int)centerOfLines[i]+checkMinArroundCenter);
         }
         //Step 6 - find first max after half and max before half
-        for (int i=0;i<NUM_OF_LINES;i++) {
+        for (int i=0;i<numOfLines;i++) {
             y=(int)centerOfLines[i];
             int maxYOfLine=getLocalMax(sumOfBlacks,y,y+(int)(heightOfLine/1.5f));
             int minYBetween2Max=getLocalMin(sumOfBlacks,maxYOfLine,maxYOfLine+(int)(heightOfLine/3));
@@ -97,25 +95,25 @@ public class LineSeperator {
         //System.out.println("Step 6 Start Of Page:"+lineBorders[0]);
         //System.out.println("Step 6 End Of Page:"+lineBorders[NUM_OF_LINES*2-1]);
         startY=lineBorders[0];
-        endY=lineBorders[NUM_OF_LINES*2-1];
+        endY=lineBorders[numOfLines*2-1];
         //Now repeat steps 4-6 with new values of start & end
-        heightOfLine=(float)(endY-startY)/NUM_OF_LINES;
+        heightOfLine=(float)(endY-startY)/numOfLines;
         //System.out.println(heightOfLine);
         //Step 5 - fine tune border of each line - by local minimum
-        centerOfLines = new float[NUM_OF_LINES+1];
+        centerOfLines = new float[numOfLines+1];
         centerOfLines[0]=startY;
-        centerOfLines[NUM_OF_LINES]=endY;
-        for (int i=1;i<NUM_OF_LINES;i++) {
+        centerOfLines[numOfLines]=endY;
+        for (int i=1;i<numOfLines;i++) {
             centerOfLines[i]=centerOfLines[i-1]+heightOfLine;
         }
         checkMinArroundCenter=(int)(heightOfLine/CHECK_MINIMUM_ARROUND_CENTER_FACTOR);
-        for (int i=1;i<NUM_OF_LINES;i++) {
+        for (int i=1;i<numOfLines;i++) {
             int min=Integer.MAX_VALUE;
             int minY=(int)centerOfLines[i];
             centerOfLines[i]=getLocalMin(sumOfBlacks,(int)centerOfLines[i]-checkMinArroundCenter,(int)centerOfLines[i]+checkMinArroundCenter);
         }
         //Step 6 - find first max after half and max before half
-        for (int i=0;i<NUM_OF_LINES;i++) {
+        for (int i=0;i<numOfLines;i++) {
             y=(int)centerOfLines[i];
             int maxYOfLine=getLocalMax(sumOfBlacks,y,y+(int)(heightOfLine/1.5f));
             int minYBetween2Max=getLocalMin(sumOfBlacks,maxYOfLine,maxYOfLine+(int)(heightOfLine/3));

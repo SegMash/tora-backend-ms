@@ -42,4 +42,6 @@ public interface ToraRepository {
     int countMatrixTrainRequest();
     List<byte[]> getAllMatrixTrainRequest();
     void insertPreTrainMatrix(TrainRequest trainRequest);
+
+    List<Integer> getBadPages();
 }

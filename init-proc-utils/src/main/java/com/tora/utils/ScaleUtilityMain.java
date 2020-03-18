@@ -13,8 +13,8 @@ import java.io.IOException;
  * Created by SEGEVM on 7/25/2019.
  */
 public class ScaleUtilityMain {
-    private static final String INPUT_FOLDER="C:\\Users\\Segevm\\Pictures\\MaguriAll";
-    private static final String OUT_FOLDER="C:\\Users\\Segevm\\Pictures\\MaguriAll_Small";
+    private static final String INPUT_FOLDER="C:\\Users\\Segevm\\Pictures\\2020-03-05\\ESTER2";
+    private static final String OUT_FOLDER="C:\\Users\\Segevm\\Pictures\\2020-03-05\\ESTER3";
     private static final float SCALE_FACTOR=0.5f;
     public static void main(String[] args) throws IOException {
         new ScaleUtilityMain().scaleImages();
@@ -35,6 +35,7 @@ public class ScaleUtilityMain {
             if (file.getName().endsWith(".jpg")) {
                 System.out.println("Process file: "+file.getName());
                 BufferedImage inputImage = ImageIO.read(file);
+
                 int scaledWidth=(int)(SCALE_FACTOR*inputImage.getWidth());
                 int scaledHeight=(int)(SCALE_FACTOR*inputImage.getHeight());
                 BufferedImage outputImage = new BufferedImage(scaledWidth, scaledHeight, inputImage.getType());
@@ -43,13 +44,15 @@ public class ScaleUtilityMain {
                 g2d.drawImage(inputImage, 0, 0, scaledWidth, scaledHeight, null);
                 g2d.dispose();
                 saveScalesImage(file.getName(),outputImage);
+                /*BufferedImage grayImage=toGrayScale(inputImage);
+                saveScalesImage(file.getName(),grayImage);*/
             }
         }
     }
 
 
     private static void saveScalesImage(String fileName, BufferedImage image) throws IOException {
-        String subImagesPath=String.format("%s/%s.jpg",OUT_FOLDER,fileName);
+        String subImagesPath=String.format("%s/%s",OUT_FOLDER,fileName);
         checkDir(subImagesPath);
         ImageIO.write(image, "jpg", new File(subImagesPath));
     }

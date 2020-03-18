@@ -18,17 +18,12 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_HEIGHT;
-import static com.tora.backend.common.profiles.ImageProcessingConstants.COMPARABLE_IMAGE_WIDTH;
-
 /**
  * Created by SEGEVM on 7/10/2019.
  */
 @Component
 public class NNToraCharacterClassification {
 
-    private float crossValidationPercent = 30; //TEMP for tests
-    private int numOfColls=COMPARABLE_IMAGE_HEIGHT * COMPARABLE_IMAGE_WIDTH+1;
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     public PostTrainRequest train(TrainRequest trainRequest, Matrix trainMatrix) throws Exception {
@@ -36,7 +31,7 @@ public class NNToraCharacterClassification {
 
         //Matrix trainMatrix=NNClassifyHelper.buildMatrix(comparableImageDataList, toraItemList, trainRequest.getSpecificLetters(), true,ImageAreasEnum.ALL);
         logger.info("Split Matrix...");
-        Matrix[] split = MatrixUtils.split(trainMatrix, crossValidationPercent, 0);
+        Matrix[] split = MatrixUtils.split(trainMatrix, trainRequest.getCrossValidationPercent(), 0);
         Matrix dataTrain = split[0];
         Matrix dataCV = split[1];
 
@@ -80,7 +75,8 @@ public class NNToraCharacterClassification {
                 countLettersMap.put(toraCharacterType,c);
             }
         }
-        System.out.println("Training set accuracy: " + String.format("%.5g", (double) correct/predictedClasses.length*100) + "%");
+        double trainingResult=(double) correct/predictedClasses.length*100;
+        System.out.println("Training set accuracy: " + String.format("%.5g",trainingResult) + "%");
 
         predictedClasses = nn.getPredictedClasses(xCV);
         correct = 0;
@@ -118,14 +114,17 @@ public class NNToraCharacterClassification {
 
         double crossValidationResult=(double) correct/predictedClasses.length*100;
         System.out.println("Crossvalidation set accuracy: " + String.format("%.5g", crossValidationResult) + "%");
-        PostTrainRequest postTrainRequest=new PostTrainRequest(crossValidationResult,
+        PostTrainRequest postTrainRequest=new PostTrainRequest(
+                trainingResult,
+                trainRequest.getCrossValidationPercent()>0?crossValidationResult:trainingResult,
                 trainRequest.getNeuralNetworkEnum(),
                 SerializationUtils.serialize(nn),
                 trainRequest.getSpecificLetters(),
                 mapPagesCoressValidation,
                 trainRequest.getPart(),
                 trainRequest.getNumOfRequests(),
-                CommonMethods.getMachineName());
+                CommonMethods.getMachineName(),
+                trainRequest.isOverride());
         return postTrainRequest;
     }
 

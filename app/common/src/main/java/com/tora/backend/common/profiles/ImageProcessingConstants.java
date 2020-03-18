@@ -9,11 +9,11 @@ public class ImageProcessingConstants {
     public static final int COMPARABLE_IMAGE_HEIGHT=28;
     public static final float NOT_IN_LINE_FACTOR=0.2f;
 
-    public static final int MAX_LETTERS_PER_PAGE=2000; //TODO - should be define by nosach type
+    public static final int MAX_LETTERS_PER_PAGE=500; //TODO - for training only should be define by nosach type
     public static final int MAX_LETTERS_FOR_PAGING_CLASSIFY=30;
 
     public static final int DEFAULT_NUM_OF_WORDS=353; //TODO - shold be kepts in profile json
-    public static final int MAX_ESTIMATE_PAGE_NUM_OF_LETTERS=2000;
+    public static final int MAX_ESTIMATE_PAGE_NUM_OF_LETTERS=500;
 
     public static final int DEFAULT_FIRST_LINE_SIZE=20;
 

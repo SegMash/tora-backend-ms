@@ -9,10 +9,7 @@ import org.springframework.stereotype.Component;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.SortedSet;
-import java.util.TreeSet;
+import java.util.*;
 
 import static com.tora.backend.image.processing.ImageHelper.countBlacks;
 
@@ -22,7 +19,6 @@ import static com.tora.backend.image.processing.ImageHelper.countBlacks;
 @Component
 public class RotateProcessing {
     private final float ROTATE_FACTOR=0.1f;
-    private final int MAX_ITERATION=20;
 
     private final UserProfileHolder userProfileHolder;
 
@@ -38,8 +34,8 @@ public class RotateProcessing {
         int h=image.getHeight()/num;
         int prevH=0;
         java.util.List<BufferedImage> images=new ArrayList<>();
-        while (true) {
-            h = prevH + h;
+        //while (true) {
+            //h = prevH + h;
             int newH;
             if (h+lineHeight<image.getHeight()) {
                 newH = getMinBlacksForSplit(image, h,lineHeight);
@@ -57,19 +53,20 @@ public class RotateProcessing {
             //System.out.println("t="+t);
             logger.info(String.format("Rotate Image with angle: %f",t));
             BufferedImage subRotatedImage=doRotate(subImage,t);
+            return subRotatedImage;
             //fixImageAfterRotate(subImage,subRotatedImage,t);
             //need to fill blacks after rotate
 
             //OpenCVStaticMethods.showWaitDestroy(""+prevH,OpenCVStaticMethods.img2Mat(subImage));
             //OpenCVStaticMethods.showWaitDestroy(""+prevH,OpenCVStaticMethods.img2Mat(subRotatedImage));
-            images.add(subRotatedImage);
-            prevH = newH;
-            if (newH==image.getHeight()) {
+            //images.add(subRotatedImage);
+            //prevH = newH;
+            /*if (newH==image.getHeight()) {
                 break;
-            }
-        }
+            }*/
+        //}
 
-        return mergeImages(images);
+        //return mergeImages(images);
     }
 
     private BufferedImage mergeImages(java.util.List<BufferedImage> images) {
@@ -124,55 +121,6 @@ public class RotateProcessing {
         }
         return bestAngle;
     }
-
-    private float fineRotateImage_OLD(BufferedImage image, int numOfLines) {
-        float finalAngle=0;
-        float angle=0;
-        BufferedImage rotatedImage;
-        int maxMapal=getMaxMapalBetweenLines(image, numOfLines);
-        angle=ROTATE_FACTOR;
-        finalAngle=0;
-        rotatedImage=doRotate(image,angle);
-        //Step 1. Find the first good direction
-        int direction=-1;
-        int mapalAfterRotate=getMaxMapalBetweenLines(rotatedImage, numOfLines);
-        if (mapalAfterRotate>maxMapal) {
-            maxMapal=mapalAfterRotate;
-            direction=1;
-        }
-        rotatedImage=image;
-        int iter=0;
-        while (iter++<MAX_ITERATION) {
-            angle=(ROTATE_FACTOR*direction);
-            rotatedImage=doRotate(rotatedImage,angle);
-            mapalAfterRotate=getMaxMapalBetweenLines(rotatedImage, numOfLines);
-            if (mapalAfterRotate<maxMapal) {
-                break;
-            } else {
-                maxMapal=mapalAfterRotate;
-                finalAngle=finalAngle+angle;
-            }
-        }
-        direction*=-1;
-        iter=0;
-        while (iter++<MAX_ITERATION) {
-            angle=(ROTATE_FACTOR*direction);
-            BufferedImage afterRotatedImage=doRotate(rotatedImage,angle);
-            mapalAfterRotate=getMaxMapalBetweenLines(afterRotatedImage, numOfLines);
-            if (mapalAfterRotate<maxMapal) {
-                break;
-            } else {
-                maxMapal=mapalAfterRotate;
-                finalAngle=finalAngle+angle;
-                rotatedImage=afterRotatedImage;
-            }
-        }
-        //System.out.println("Finally Mam Mapal After rotate:"+maxMapal);
-
-        //System.out.println("Total rotate angle:"+finalAngle);
-        return finalAngle;
-    }
-
 
     private BufferedImage doRotate(BufferedImage image,float angle) {
         //System.out.println("rotate angle:"+angle);

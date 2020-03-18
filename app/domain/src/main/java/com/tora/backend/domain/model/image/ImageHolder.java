@@ -14,6 +14,7 @@ import java.io.Serializable;
 public class ImageHolder implements Serializable {
     int scale;
     transient BufferedImage scaleImageBuffer;
+    transient BufferedImage origImage;
 
     public ImageHolder(BufferedImage image) {
         this.scale = image.getWidth()/1000+1;
@@ -23,9 +24,14 @@ public class ImageHolder implements Serializable {
         scaleImageBuffer=new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_BYTE_BINARY);
         scaleImageBuffer.getGraphics().drawImage(scaleImage,0,0,null);
     }
+    public ImageHolder(BufferedImage image, BufferedImage origImage) {
+        this(image);
+        this.origImage = origImage;
+    }
 
-    public ImageHolder(BufferedImage image, int scale) {
+    public ImageHolder(BufferedImage image, BufferedImage origImage, int scale) {
         this.scaleImageBuffer=image;
+        this.origImage=origImage;
         this.scale=scale;
     }
 
@@ -33,11 +39,14 @@ public class ImageHolder implements Serializable {
     private void writeObject(ObjectOutputStream out) throws IOException {
         out.defaultWriteObject();
         ImageIO.write(scaleImageBuffer, "png", out); // png is lossless
+        ImageIO.write(origImage, "png", out); // png is lossless
+
     }
 
     private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
-        in.defaultReadObject();
+        origImage=ImageIO.read(in);
         scaleImageBuffer=ImageIO.read(in);
+        in.defaultReadObject();
     }
 
     public BufferedImage getImage() {
@@ -46,6 +55,14 @@ public class ImageHolder implements Serializable {
 
     public void setImage(BufferedImage image) {
         this.scaleImageBuffer = image;
+    }
+
+    public BufferedImage getOrigImage() {
+        return origImage;
+    }
+
+    public void setOrigImage(BufferedImage origImage) {
+        this.origImage = origImage;
     }
 
     public int getScale() {
