@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: toradb-vol
+  namespace: tora
+  labels:
+    name: toradb-vol
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 30Gi
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    name: toradb-disk
+    namespace: tora
+  hostPath:
+    path: /dockerdata-nfs/tora
+    type: ""
+  persistentVolumeReclaimPolicy: Retain

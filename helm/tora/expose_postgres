@@ -1,0 +1,2 @@
+#!/bin/bash
+kubectl -n tora expose service tora-postgres --name=tora-postgres-remote --type=NodePort --port=5432 -o=jsonpath='{"\n\t"}NodePort: {.spec.ports[*].nodePort}{"\n\n"}'
