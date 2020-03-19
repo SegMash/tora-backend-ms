@@ -114,10 +114,9 @@
                 </file>
             </activation>
             <properties>
-                <docker.host>http://master:2376</docker.host>
+                <docker.host>http://localhost:2375</docker.host>
             </properties>
         </profile>
-
         <profile>
             <id>docker-install</id>
             <activation>
@@ -159,13 +158,13 @@
                                     <goal>build</goal>
                                 </goals>
                             </execution>
-                            <execution>
+                            <!--<execution>
                                 <id>push-images-install</id>
                                 <phase>install</phase>
                                 <goals>
                                     <goal>push</goal>
                                 </goals>
-                            </execution>
+                            </execution>-->
                         </executions>
                     </plugin>
                 </plugins>

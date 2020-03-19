@@ -115,7 +115,7 @@
                 </file>
             </activation>
             <properties>
-                <docker.host>http://master:2376</docker.host>
+                <docker.host>http://localhost:2375</docker.host>
             </properties>
         </profile>
 
