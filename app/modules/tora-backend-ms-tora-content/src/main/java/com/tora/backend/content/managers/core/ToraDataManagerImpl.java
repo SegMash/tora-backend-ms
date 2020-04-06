@@ -24,8 +24,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
-import static com.tora.backend.common.profiles.ImageProcessingConstants.MAX_ESTIMATE_PAGE_NUM_OF_LETTERS;
-
 /**
  * Created by SEGEVM on 7/16/2019.
  */
@@ -216,7 +214,7 @@ public class ToraDataManagerImpl implements ToraDataManager {
 
     //TODO - remove this function - use getLettersFromCursor
     @Override
-    public List<ToraCharacter> getEstimateFirstPageLetters(NosachType nosachType) {
+    public List<ToraCharacter> getEstimateFirstPageLetters(NosachType nosachType, int maxLettersPerPage) {
         //ESTIMATE_FIRST_PAGE_NUM_OF_LETTERS
         ToraData toraData=toraDataMap.get(nosachType);
         HumashData humashData=toraData.getHumashDataMap().values().toArray(new HumashData[] {})[0];
@@ -228,7 +226,7 @@ public class ToraDataManagerImpl implements ToraDataManager {
                     for (ToraItem toraItem : word.getToraItemMap().values()) {
                         if (toraItem instanceof ToraCharacter) {
                             toraItemList.add((ToraCharacter)toraItem);
-                            if (toraItemList.size() == MAX_ESTIMATE_PAGE_NUM_OF_LETTERS) {
+                            if (toraItemList.size() == maxLettersPerPage) {
                                 return toraItemList;
                             }
                         }

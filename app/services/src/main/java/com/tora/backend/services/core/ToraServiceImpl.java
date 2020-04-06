@@ -120,6 +120,8 @@ public class ToraServiceImpl implements ToraService {
             PageData pageData = imageMetadata.getPageData();
             if (pageData != null) {
                 currentPage.setPageData(pageData);
+            } else {
+                imageMetadata.setPageData(currentPage.getPageData());
             }
         } else {
             imageMetadata = new ImageMetadata(nosachType, psn);
@@ -167,7 +169,8 @@ public class ToraServiceImpl implements ToraService {
             List<ToraCharacter> toraItemList = getAllRepresentedLetters(preTrainRequest.getPsn(),
                     preTrainRequest.isFirstPage() && preTrainRequest.getPsn()==1,
                     preTrainRequest.getPageData(),
-                    preTrainRequest.getNextPageData());
+                    preTrainRequest.getNextPageData(),
+                    preTrainRequest.getMaxLettersPerPage());
             if (CommonMethods.isEmpty(comparableImageDataList)) {
                 this.updatePageTrainStatus(new TrainPageStatus(
                         preTrainRequest.getPsn(),
@@ -369,7 +372,7 @@ public class ToraServiceImpl implements ToraService {
             //ImageHolder imageHolder=new ImageHolder(CommonMethods.getBufferedImage(classifyProcessingRequest.getImageBytes()));
             List<LetterResponse> pageLetterResponses=null;
             //pageLetterResponses=nnClassifyManager.classifyHeQuf(toraProfile, psn, image, comparableImageDataList);
-            List<ToraCharacter> toraItemList = getAllRepresentedLetters(classifyProcessingRequest.getPsn(),false,null,null);
+            List<ToraCharacter> toraItemList = getAllRepresentedLetters(classifyProcessingRequest.getPsn(),false,null,null, -1);
             pageLetterResponses = nnClassifyManager.classify(classifyProcessingRequest,toraItemList);
             //toraDataManager.printResults(pageLetterResponses);
             List<LetterResponse> newLetterResponses=new ArrayList<>();
@@ -477,7 +480,7 @@ public class ToraServiceImpl implements ToraService {
         return lettersList;
     }
 
-    private List<ToraCharacter> getAllRepresentedLetters(int psn, boolean firstPage,PageData pageData, PageData nextPageData) {
+    private List<ToraCharacter> getAllRepresentedLetters(int psn, boolean firstPage,PageData pageData, PageData nextPageData, int maxLettersPerPage) {
         ImageMetadata imageMetadata=toraRepository.getImageMetadata(psn);
         if (imageMetadata==null) {
             updateActionStatus(new StatusUpdateRequest(
@@ -488,7 +491,7 @@ public class ToraServiceImpl implements ToraService {
         NosachType nosachType=imageMetadata.getNosachType();
         Page currentPage=toraDataManager.getToraPagesData(nosachType).get(psn);
         if (firstPage && (currentPage==null || CommonMethods.isEmpty(currentPage.getPageItemListNoSpaces()))) {
-            return toraDataManager.getEstimateFirstPageLetters(nosachType);
+            return toraDataManager.getEstimateFirstPageLetters(nosachType,maxLettersPerPage);
         } else {
             if (currentPage==null || CommonMethods.isEmpty(currentPage.getPageItemListNoSpaces())) {
                 ImageMetadata nextImageData=this.getImageMetadata(psn+1);

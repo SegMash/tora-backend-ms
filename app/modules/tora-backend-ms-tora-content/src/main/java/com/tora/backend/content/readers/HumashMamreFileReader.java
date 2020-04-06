@@ -91,7 +91,7 @@ public class HumashMamreFileReader {
                                         word.addToraItem(toraSpace);
                                     } else {
                                         ToraCharacterType toraCharacterType = ToraCharacterType.forHebrewName(wordStr.charAt(i));
-                                        ToraItem toraCharacter = new ToraCharacter(charIndex, toraCharacterType);
+                                        ToraItem toraCharacter = new ToraCharacter(charIndex, toraCharacterType,isSmall,isBig);
                                         word.addToraItem(toraCharacter);
                                     }
                                     charIndex++;

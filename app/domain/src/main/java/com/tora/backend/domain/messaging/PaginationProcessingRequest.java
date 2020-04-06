@@ -5,7 +5,7 @@ import com.tora.backend.domain.model.ComparableImageData;
 import java.io.Serializable;
 import java.util.List;
 
-import static com.tora.backend.common.profiles.ImageProcessingConstants.MAX_ESTIMATE_PAGE_NUM_OF_LETTERS;
+import static com.tora.backend.common.profiles.ImageProcessingConstants.DEFAULT_MAX_LETTERS_PER_PAGE;
 
 /**
  * Created by SEGEVM on 12/4/2019.
@@ -20,7 +20,7 @@ public class PaginationProcessingRequest implements Serializable{
 
     public PaginationProcessingRequest(int psn, List<ComparableImageData> comparableImageDataList) {
         this.psn = psn;
-        this.maxLettersPerPage=MAX_ESTIMATE_PAGE_NUM_OF_LETTERS;
+        this.maxLettersPerPage=DEFAULT_MAX_LETTERS_PER_PAGE;
         this.comparableImageDataList = comparableImageDataList;
     }
 

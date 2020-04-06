@@ -22,7 +22,7 @@ public interface ToraDataManager {
     Page searchPage(NosachType nosachType,int psn, PageData prevPageData, List<int[]> predictedClassesList, float precision, int maxLettersPerPage);
 
     PageData getFirstPageData(NosachType nosachType);
-    List<ToraCharacter> getEstimateFirstPageLetters(NosachType nosachType);
+    List<ToraCharacter> getEstimateFirstPageLetters(NosachType nosachType, int maxLettersPerPage);
     List<ToraCharacter> getLettersFromCursor(NosachType nosachType, PageData pageData, PageData nextPageData, int maxLettersPerPage);
 
     int countPieceOfLetters(List<ToraCharacter> list);

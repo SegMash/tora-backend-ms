@@ -11,105 +11,6 @@
       }
     },
     {
-      "page":"2",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "א",
-        "pasuk" : "יג",
-        "word" : "9"
-      }
-    },
-    {
-      "page":"3",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ב",
-        "pasuk" : "ג",
-        "word" : "2"
-      }
-    },
-    {
-      "page":"4",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ב",
-        "pasuk" : "יג",
-        "word" : "18"
-      }
-    },
-    {
-      "page":"5",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ג",
-        "pasuk" : "ב",
-        "word" : "6"
-      }
-    },
-    {
-      "page":"6",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ג",
-        "pasuk" : "יב",
-        "word" : "40"
-      }
-    },
-    {
-      "page":"7",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ד",
-        "pasuk" : "יא",
-        "word" : "3"
-      }
-    },
-    {
-      "page":"8",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ה",
-        "pasuk" : "ו",
-        "word" : "2"
-      }
-    },
-    {
-      "page":"9",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ו",
-        "pasuk" : "ד",
-        "word" : "2"
-      }
-    },
-    {
-      "page":"10",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ז",
-        "pasuk" : "ב",
-        "word" : "2"
-      }
-    },
-    {
-      "page":"11",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ח",
-        "pasuk" : "ג",
-        "word" : "5"
-      }
-    },
-    {
-      "page":"12",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ח",
-        "pasuk" : "יב",
-        "word" : "5"
-      }
-    },
-    {
       "page":"13",
       "data" : {
         "humash" : "אסתר",
@@ -117,33 +18,6 @@
         "pasuk" : "ו",
         "word" : "8",
         "numOfLines" : 11
-      }
-    },
-    {
-      "page":"14",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ט",
-        "pasuk" : "י",
-        "word" : "2"
-      }
-    },
-    {
-      "page":"15",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ט",
-        "pasuk" : "יט",
-        "word" : "3"
-      }
-    },
-    {
-      "page":"16",
-      "data" : {
-        "humash" : "אסתר",
-        "perek" : "ט",
-        "pasuk" : "כז",
-        "word" : "7"
       }
     }
   ]

@@ -10,9 +10,11 @@ public class ToraCharacter extends ToraItem {
     boolean isSmall=false;
     boolean isBig=false;
 
-    public ToraCharacter(int idx, ToraCharacterType toraCharacterType) {
+    public ToraCharacter(int idx, ToraCharacterType toraCharacterType, boolean isSmall, boolean isBig) {
         this.setIndex(idx);
         this.toraCharacterType = toraCharacterType;
+        this.isSmall = isSmall;
+        this.isBig = isBig;
     }
 
     public ToraCharacterType getToraCharacterType() {

@@ -332,24 +332,6 @@ paths:
           description: Successful operation.
           schema:
             type: string
-  /train/first:
-    post:
-      consumes:
-        - application/json
-      summary: Train First Page Only - for pagination
-      description: Train First Page Only - for pagination
-      operationId: trainFirstPage
-      parameters:
-        - name: psn
-          in: query
-          required: true
-          type: integer
-          format: int32
-      responses:
-        '200':
-          description: Successful operation.
-          schema:
-            type: string
   /classify:
     post:
       consumes:
@@ -454,7 +436,6 @@ definitions:
       removeTags:
         default: false
         type: boolean
-        default: false
   TrainInput:
     type: object
     properties:
@@ -468,6 +449,9 @@ definitions:
         type: integer
         format: int32
       crossValidationPercent:
+        type: integer
+        format: int32
+      maxLettersPerPage:
         type: integer
         format: int32
       pages:

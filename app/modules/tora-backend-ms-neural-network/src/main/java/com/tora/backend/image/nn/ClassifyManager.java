@@ -142,7 +142,7 @@ public class ClassifyManager {
                     //אותיות מסויימות שיש להן אותיות דומות לא יכולות להכלל בבדיקה הבאה. למשל ד-ר או ח-ת
                     boolean check=true;
                     if (check || !DO_NOT_CHECK_Y_OFFSET.contains(ToraCharacterType.forindexNumber(shouldBeLetter))) {
-                        int checkOffsetHeight = 0;//(int) (COMPARABLE_IMAGE_HEIGHT * NOT_IN_LINE_FACTOR);
+                        int checkOffsetHeight = 1;//(int) (COMPARABLE_IMAGE_HEIGHT * NOT_IN_LINE_FACTOR);
                         int checkOffsetWidth = 1;//(int) (COMPARABLE_IMAGE_WIDTH * 0.05f);
                         double maxCorrectChance = Integer.MIN_VALUE;
                         int maxCorrectOffset = 0;
@@ -181,7 +181,16 @@ public class ClassifyManager {
                         }
                         if (correctChance > MIN_VALUE_FOR_TRUST_LETTER) {
                             if (attachedLetterEnum!=null) {
-                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, attachedLetterEnum.toString(),1,!stepInto));
+                                String respText=attachedLetterEnum.toString();
+                                ComparableImageData respComparableImageData = currentComparableImageData;
+                                if (attachedLetterEnum==ResponseLetterReasonEnum.LETTER_COVER_LETTER) {
+                                    LetterIndication letterIndication=getLetterIndicationForAttachedLetters(currentComparableImageData);
+                                    respText=ResponseLetterReasonEnum.CUT_LETTER.toString() + "(" + letterIndication.getMinDistanceOfLetters() + ")";
+                                    respComparableImageData=letterIndication.getComparableImageDataList().get(0);
+                                    i+=(letterIndication.getLetters().length-1);
+                                    indent-=(letterIndication.getLetters().length-1);
+                                }
+                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, respComparableImageData, i, indent, respText, 1, !stepInto));
                             }
                             continue;
                         }
@@ -239,7 +248,16 @@ public class ClassifyManager {
                     }
                     if (step==0) {
                         if (attachedLetterEnum!=null) {
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, attachedLetterEnum.toString(),1,!stepInto));
+                            String respText=attachedLetterEnum.toString();
+                            ComparableImageData respComparableImageData = currentComparableImageData;
+                            if (attachedLetterEnum==ResponseLetterReasonEnum.LETTER_COVER_LETTER) {
+                                LetterIndication letterIndication=getLetterIndicationForAttachedLetters(currentComparableImageData);
+                                respText=ResponseLetterReasonEnum.CUT_LETTER.toString() + "(" + letterIndication.getMinDistanceOfLetters() + ")";
+                                respComparableImageData=letterIndication.getComparableImageDataList().get(0);
+                                i+=letterIndication.getLetters().length;
+                                indent-=letterIndication.getLetters().length;
+                            }
+                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, respComparableImageData, i, indent, respText, 1, !stepInto));
                         }
                         LetterIndication letterIndicationMaxNum=getLerrerIndicationMaxNum(currentComparableImageData, true);
                         if (letterIndicationMaxNum!=null) {
@@ -374,7 +392,11 @@ public class ClassifyManager {
                     }
                     if (correctAnswer!=null) {
                         if (attachedLetterEnum!=null) {
-                            letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, attachedLetterEnum.toString(),1,!stepInto));
+                            if (attachedLetterEnum==ResponseLetterReasonEnum.DOWN_ATTACHED_LETTERS
+                                    || attachedLetterEnum==ResponseLetterReasonEnum.UP_ATTACHED_LETTERS) {
+
+                                letterResponses.add(letterResponseHelper.createLetterResponse(maxCol, shouldBeLetter, correctChance, currentComparableImageData, i, indent, attachedLetterEnum.toString(), 1, !stepInto));
+                            }
                         }
                         i += (correctAnswer.letterIndication.getLetters().length - 1);
                         indent -= (correctAnswer.letterIndication.getLetters().length - 1);
@@ -513,8 +535,24 @@ public class ClassifyManager {
             return null;
         }
         for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
-            if (letterIndication.getReasonEnum()==ResponseLetterReasonEnum.DOWN_ATTACHED_LETTERS || letterIndication.getReasonEnum()==ResponseLetterReasonEnum.UP_ATTACHED_LETTERS) {
+            if (letterIndication.getReasonEnum()==ResponseLetterReasonEnum.DOWN_ATTACHED_LETTERS
+                    || letterIndication.getReasonEnum()==ResponseLetterReasonEnum.UP_ATTACHED_LETTERS
+                    || letterIndication.getReasonEnum()==ResponseLetterReasonEnum.LETTER_COVER_LETTER && letterIndication.getCommonPercent()==1) {
                 return letterIndication.getReasonEnum();
+            }
+        }
+        return null;
+    }
+
+    private LetterIndication getLetterIndicationForAttachedLetters(ComparableImageData comparableImageData) {
+        if (CommonMethods.isEmpty(comparableImageData.getLetterIndications())) {
+            return null;
+        }
+        for (LetterIndication letterIndication : comparableImageData.getLetterIndications()) {
+            if (letterIndication.getReasonEnum()==ResponseLetterReasonEnum.DOWN_ATTACHED_LETTERS
+                    || letterIndication.getReasonEnum()==ResponseLetterReasonEnum.UP_ATTACHED_LETTERS
+                    || letterIndication.getReasonEnum()==ResponseLetterReasonEnum.LETTER_COVER_LETTER && letterIndication.getCommonPercent()==1) {
+                return letterIndication;
             }
         }
         return null;

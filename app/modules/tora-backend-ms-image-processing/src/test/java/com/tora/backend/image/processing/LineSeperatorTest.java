@@ -13,6 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
+import org.opencv.imgproc.Imgproc;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -27,11 +28,11 @@ import java.nio.file.Paths;
 
 public class LineSeperatorTest {
     //private final static String IMAGE="8.jpg";
-    private final static int THRESHOLD = 100;
-    private final static float RESIZE_FACTOR=0.2f;
-    private final static String BASE_PATH_IMAGES_PATTERN="Harel/%d.jpg";
-    private final static int NUM_OF_LINES=11;
-    private final static NosachType nosach=NosachType.MEGILA_TEMAN_11;
+    private final static int THRESHOLD = 50;
+    private final static float RESIZE_FACTOR=0.1f;
+    private final static String BASE_PATH_IMAGES_PATTERN="Megila_108/%d.jpg";
+    private final static int NUM_OF_LINES=28;
+    private final static NosachType nosach=NosachType.MEGILA_TEMAN;
 
     private LineSeperator lineSeperator;
     private RotateProcessing rotateProcessing;
@@ -44,7 +45,7 @@ public class LineSeperatorTest {
     private ToraDataManager toraDataManager;
     private BufferedImage image;
     private Mat canny;
-    private int PAGES_TO_TEST[]=new int[]{2};
+    private int PAGES_TO_TEST[]=new int[]{1};
 
     @Before
     public void setUp() throws Exception {
@@ -84,10 +85,10 @@ public class LineSeperatorTest {
             image=thresholdProcessing.getThresholdImage(grayImage,THRESHOLD);
             //OpenCVStaticMethods.showWaitDestroy(imageFileName,OpenCVStaticMethods.img2Mat(image));
 
-            //canny=new Mat();
-            //Imgproc.Canny(OpenCVStaticMethods.img2Mat(image), canny, 0, 1, 3, false);
-            //Core.bitwise_not(canny,canny);
-            //image=OpenCVStaticMethods.mat2Img(canny);
+            canny=new Mat();
+            Imgproc.Canny(OpenCVStaticMethods.img2Mat(image), canny, 0, 1, 3, false);
+            Core.bitwise_not(canny,canny);
+            image=OpenCVStaticMethods.mat2Img(canny);
 
 
             //float t=rotateProcessing.fineRotateImage(image);

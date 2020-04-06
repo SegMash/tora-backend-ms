@@ -73,8 +73,15 @@ public class NNClassifyHelper {
             /*if (printJump>0) {
                 CommonMethods.logProgress(logger, step++, printJump, comparableImageDataList.size());
             }*/
-            ToraCharacterType toraCharacterType=(toraItemList!=null && itemIdx<toraItemList.size())?((ToraCharacter)toraItemList.get(itemIdx)).getToraCharacterType():null;
+            ToraCharacter toraCharacter=(toraItemList!=null && itemIdx<toraItemList.size())?((ToraCharacter)toraItemList.get(itemIdx)):null;
+            ToraCharacterType toraCharacterType=toraCharacter!=null?toraCharacter.getToraCharacterType():null;
             BufferedImage image=comparableImageData.getImage();
+            if (toraCharacter!=null && toraCharacter.isSmall()) {
+                BufferedImage croppedImage=autoCropSmallImage(image);
+                Image scaleImage = croppedImage.getScaledInstance(COMPARABLE_IMAGE_WIDTH,COMPARABLE_IMAGE_HEIGHT,Image.SCALE_SMOOTH);
+                image=new BufferedImage(COMPARABLE_IMAGE_WIDTH,COMPARABLE_IMAGE_HEIGHT, BufferedImage.TYPE_BYTE_BINARY);
+                image.getGraphics().drawImage(scaleImage,0,0,null);
+            }
 
 
             //int[] letterPixels=new int[numOfColls];
@@ -136,6 +143,35 @@ public class NNClassifyHelper {
             }
         }
         return matrix;
+    }
+
+    private static BufferedImage autoCropSmallImage(BufferedImage bufferedImage) {
+        int minX=Integer.MAX_VALUE;
+        int maxX=Integer.MIN_VALUE;
+        int minY=Integer.MAX_VALUE;
+        int maxY=Integer.MIN_VALUE;
+        int black = Color.BLACK.getRGB();
+        for (int py = 0; py < bufferedImage.getHeight(); py++) {
+            for (int px = 0; px < bufferedImage.getWidth(); px++) {
+                if (bufferedImage.getRGB(px,py)==black) {
+                    if (minX>px) {
+                        minX=px;
+                    }
+                    if (maxX<px) {
+                        maxX=px;
+                    }
+                    if (minY>py) {
+                        minY=py;
+                    }
+                    if (maxY<py) {
+                        maxY=py;
+                    }
+                }
+            }
+        }
+        int padUp=minY/2;
+        int padDown=(COMPARABLE_IMAGE_HEIGHT-maxY)/2;
+        return bufferedImage.getSubimage(minX, minY-padUp, (maxX-minX+1), (maxY-minY+1)+padDown);
     }
 
     private static void addLetter(List<int[]> lettersList,BufferedImage bufferedImage, int numOfColls, int psn, int letterIndexType, int xOffset, int yOffset, Map<Integer,Integer> letterNumClassNumMap) {

@@ -1,5 +1,6 @@
 package com.tora.backend.domain.messaging;
 
+import com.tora.backend.common.profiles.ImageProcessingConstants;
 import com.tora.backend.domain.model.PageData;
 import com.tora.backend.domain.model.enums.NeuralNetworkEnum;
 import com.tora.backend.domain.model.enums.ToraCharacterType;
@@ -23,6 +24,7 @@ public class PreTrainRequest implements Serializable{
     private PageData pageData;
     private PageData nextPageData;
     private int crossValidationPercent;
+    private int maxLettersPerPage;
     private boolean override;
 
     public PreTrainRequest() {}
@@ -33,6 +35,7 @@ public class PreTrainRequest implements Serializable{
         this.maxPerLetter = maxPerLetter;
         this.part = part;
         this.crossValidationPercent = crossValidationPercent;
+        this.maxLettersPerPage = ImageProcessingConstants.DEFAULT_MAX_LETTERS_PER_PAGE;
     }
 
     public int getPsn() {
@@ -128,5 +131,13 @@ public class PreTrainRequest implements Serializable{
 
     public void setOverride(boolean override) {
         this.override = override;
+    }
+
+    public int getMaxLettersPerPage() {
+        return maxLettersPerPage;
+    }
+
+    public void setMaxLettersPerPage(int maxLettersPerPage) {
+        this.maxLettersPerPage = maxLettersPerPage;
     }
 }
