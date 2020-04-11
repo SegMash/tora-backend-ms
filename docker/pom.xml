@@ -115,7 +115,7 @@
                 </file>
             </activation>
             <properties>
-                <docker.host>http://localhost:2375</docker.host>
+                <docker.host>tcp://192.168.99.100:2376</docker.host>
             </properties>
         </profile>
 
@@ -151,6 +151,7 @@
                                     </build>
                                 </image>
                             </images>
+                            <certPath>${project.basedir}/../cert</certPath>
                         </configuration>
                         <executions>
                             <execution>
@@ -205,6 +206,7 @@
                                     </build>
                                 </image>
                             </images>
+                            <certPath>${project.basedir}/../cert</certPath>
                         </configuration>
                         <executions>
                             <execution>
