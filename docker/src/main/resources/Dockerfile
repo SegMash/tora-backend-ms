@@ -1,10 +1,10 @@
 FROM sgrio/java:jre_8_centos
 RUN yum-config-manager --add-repo https://yum.repos.intel.com/setup/intelproducts.repo
 RUN yum install intel-mkl -y
-RUN rm -rf /opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/ia32 \
-           /opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/ia32_lin \
-           /opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64/*.a
-ENV LD_PRELOAD=/opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64_lin/libmkl_def.so:/opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64_lin/libmkl_avx2.so:/opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64_lin/libmkl_core.so:/opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64_lin/libmkl_intel_lp64.so:/opt/intel/compilers_and_libraries_2020.0.166/linux/mkl/lib/intel64_lin/libmkl_intel_thread.so:/opt/intel/compilers_and_libraries_2020.0.166/linux/compiler/lib/intel64_lin/libiomp5.so
+RUN rm -rf /opt/intel/compilers_and_libraries/linux/mkl/lib/ia32 \
+           /opt/intel/compilers_and_libraries/linux/mkl/lib/ia32_lin \
+           /opt/intel/compilers_and_libraries/linux/mkl/lib/intel64/*.a
+ENV LD_PRELOAD=/opt/intel/compilers_and_libraries/linux/mkl/lib/intel64_lin/libmkl_def.so:/opt/intel/compilers_and_libraries/linux/mkl/lib/intel64_lin/libmkl_avx2.so:/opt/intel/compilers_and_libraries/linux/mkl/lib/intel64_lin/libmkl_core.so:/opt/intel/compilers_and_libraries/linux/mkl/lib/intel64_lin/libmkl_intel_lp64.so:/opt/intel/compilers_and_libraries/linux/mkl/lib/intel64_lin/libmkl_intel_thread.so:/opt/intel/compilers_and_libraries/linux/lib/intel64_lin/libiomp5.so
 RUN yum install epel-release -y
 RUN yum install openblas openblas-devel -y
 RUN yum install lapack-devel -y

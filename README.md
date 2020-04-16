@@ -74,10 +74,10 @@ edit main values.yaml
     
 > helm install -n tora .
 Resize nodes num: 
-> gcloud container clusters resize cluster-1 --num-nodes=2 --zone europe-west6-a
+> gcloud container clusters resize cluster-tora --num-nodes=1 --zone=asia-south1-a
 
 To shutdown the nodes:
-> gcloud container clusters resize cluster-1 --num-nodes=0 --zone europe-west6-a
+> gcloud container clusters resize cluster-tora --num-nodes=0 --zone=asia-south1-a
 
 
 
